@@ -14,3 +14,5 @@ export const TABLE = [
 	{ cells: 24, last: 8.3, learned: 38, crashed: 1 },
 	{ cells: 40, last: 4.1, learned: 1, crashed: 0 }
 ];
+/** 5분치를 기억할 때, 목표를 내는 사본을 둔 신경망과 두지 않은 신경망. first 는 처음으로 다섯 판을 내리 10초 버틴 판의 평균 */
+export const COPIED = { with: { first: 48.1, learned: 40 }, without: { first: 48, learned: 40 } };

@@ -110,6 +110,78 @@ def one_by_one(m, rows, batch=256):
     return out
 
 
+# ───────────────────────── 재기 ─────────────────────────
+NOTES = {'params': '가중치의 수', 'stories': '잰 이야기의 수 (배우지 않은 것)', 'kinds': '조각을 하나씩 가리고(마침표 빼고) 맞힌 비율. n 은 가린 자리의 수, bert 는 앞뒤를 모두 볼 때, gpt 는 같은 자리를 이야기 GPT 가 앞만 보고 맞힐 때',
+         'few': '이야기의 주제 10가지 나누기. 주제마다 이름표를 붙인 이야기 k 편만 보여 주고, 배우지 않은 이야기 1,000편을 맞힌 비율(20번 평균). bert 는 미리 배운 BERT 의 숫자(자리마다의 숫자 64개를 평균)에, raw 는 배우지 않은 같은 신경망의 숫자에, words 는 낱말 점수(TF-IDF)에 로지스틱 회귀를 얹은 것',
+         'history': '학습 기록 [걸음, 그동안 배운 묶음의 평균 손실, 안 배운 이야기의 손실]'}
+
+
+def group(kind, first):
+    """화면에 보일 갈래"""
+    if kind == '이름': return '처음 나온 이름' if first else '다시 나온 이름'
+    return {'조사': '조사', '움직임': '움직임', '물건': '물건과 음식', '음식': '물건과 음식', '곳': '때와 곳', '때': '때와 곳'}.get(kind)
+
+
+@torch.no_grad()
+def kinds(m, D, S):
+    from story_gpt import read_gpt
+    g = read_gpt(); rows = D.ids(S); B = one_by_one(m, rows); c = {}
+    for s in range(0, len(rows), 200):
+        p = g(padded(rows[s:s + 200])).argmax(-1).tolist()
+        for i, r in enumerate(rows[s:s + 200]):
+            seen = set()
+            for t in range(1, len(r) - 1):
+                k = D.tok.kinds[r[t]]
+                if k == '부호': continue
+                for name in ('전체', group(k, r[t] not in seen)):
+                    if name: a = c.setdefault(name, [0, 0, 0]); a[0] += 1; a[1] += B[s + i][t - 1][0] == r[t]; a[2] += p[i][t - 1] == r[t]
+                seen.add(r[t])
+    return {k: dict(n=n, bert=round(a / n, 4), gpt=round(b / n, 4)) for k, (n, a, b) in c.items()}
+
+
+@torch.no_grad()
+def means(m, rows):
+    """이야기마다 자리의 숫자를 평균 낸 것 (<시작> 과 <끝> 까지)"""
+    out = []
+    for i in range(0, len(rows), 250): x = padded(rows[i:i + 250]); w = (x != PAD)[..., None].float(); out.append((m.vectors(x) * w).sum(1) / w.sum(1))
+    return torch.cat(out).numpy()
+
+
+def few(m, D, sizes=(1, 2, 4, 8, 16, 32), times=20):
+    from sklearn.feature_extraction.text import TfidfTransformer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+    r = np.random.default_rng(0); test = [D.test[i] for i in r.permutation(len(D.test))[:1000]]; pool = [D.train[i] for i in r.permutation(len(D.train))[:6000]]
+    torch.manual_seed(1); raw = Bert(len(D.tok.pieces), **SIZE).eval(); y = lambda S: np.array([TOPICS.index(s.topic) for s in S]); Y, Yt = y(pool), y(test); X = {}
+    for name, q in (('bert', m), ('raw', raw)): a, b = means(q, D.ids(pool)), means(q, D.ids(test)); s = StandardScaler().fit(a); X[name] = (s.transform(a), s.transform(b), .1)
+    def bag(S):
+        Z = np.zeros((len(S), len(D.tok.pieces)))
+        for i, row in enumerate(D.ids(S)): np.add.at(Z[i], row[1:-1], 1)
+        return Z
+    t = TfidfTransformer(sublinear_tf=True).fit(bag(D.train[:6000])); X['words'] = (t.transform(bag(pool)).toarray(), t.transform(bag(test)).toarray(), 10.)
+    out = dict(k=list(sizes), **{n: [] for n in X})
+    for k in sizes:
+        hit = {n: [] for n in X}
+        for q in range(times):
+            g = np.random.default_rng(100 + q); at = np.concatenate([g.permutation(np.flatnonzero(Y == c))[:k] for c in range(len(TOPICS))])
+            for n, (a, b, C) in X.items(): hit[n].append((LogisticRegression(C=C, max_iter=3000).fit(a[at], Y[at]).predict(b) == Yt).mean())
+        for n in X: out[n].append(round(float(np.mean(hit[n])), 4))
+    return out
+
+
+@torch.no_grad()
+def reference(m, D):
+    """TypeScript 셈과 견줄 기준값: 안 배운 이야기 네 편의 몇 자리를 가리고 얻은 점수, 본 비율, 자리마다의 숫자"""
+    from story_gpt import b64
+    out = []
+    for i in (0, 77, 555, 1999):
+        r = D.ids([D.test[i]])[0]
+        for t in (1, len(r) // 2, len(r) - 3):
+            x = torch.tensor([r]); x[0, t] = MASK; at = []; z = m.vectors(x, attn=at)[0]
+            out.append(dict(ids=r, at=t, z=b64(z[t]), score=b64(z[t] @ m.wte.T), attn=b64(torch.stack(at)[:, 0, :, t]), mean=b64(z.mean(0))))
+    return out
+
+
 if __name__ == '__main__':
     what = sys.argv[1]; D = load(60000); torch.set_num_threads(int(os.environ.get('STORY_THREADS', 1))); V = len(D.tok.pieces)
     if what in ('bert', 'more'):
@@ -118,3 +190,9 @@ if __name__ == '__main__':
         print(name, f'{sum(p.numel() for p in m.parameters()):,}개', flush=True); done = hist[-1][0] if hist else 0
         hist = hist + [(done + i, a, b) for i, a, b in fit(m, D, seed=seed, loss=blank_loss, score=blank_score, feed=Pages(D, 64, seed), log=500, threads=torch.get_num_threads(), **plan)]
         torch.save(dict(state=m.state_dict(), hist=hist), out_dir() / f'{name}.pt')
+    elif what == 'export':
+        q = torch.load(out_dir() / sys.argv[2]); m = Bert(V, **SIZE); m.load_state_dict(q['state']); before = blank_score(m, D, 2960)
+        save(m.state_dict(), OUT / 'bert.json'); m = read_bert(); print(f'안 배운 이야기에서 15% 를 가린 손실 {before:.4f} → 8비트 {blank_score(m, D, 2960):.4f}')
+        S = D.test[:int(os.environ.get('STORIES', len(D.test)))]; out = dict(params=sum(p.numel() for p in m.parameters()), stories=len(S), kinds=kinds(m, D, S), few=few(m, D), history=[[i, round(a, 4), round(b, 4)] for i, a, b in q['hist']])
+        (OUT / 'measured.ts').write_text('/* tools/train/story_bert.py 가 잰 값. 배우지 않은 이야기에서 내보낸(8비트) 모델로 쟀다 */\nexport const MEASURED = {\n' + ',\n'.join(f'\t/** {NOTES[k]} */\n\t{k}: {json.dumps(v, ensure_ascii=False)}' for k, v in out.items()) + '\n} as const;\n')
+        (ROOT / 'tests/bert.ref.json').write_text(json.dumps(reference(m, D), ensure_ascii=False, separators=(',', ':'))); print(json.dumps({k: v for k, v in out.items() if k != 'history'}, ensure_ascii=False, indent=1))

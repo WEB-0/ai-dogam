@@ -103,7 +103,7 @@
 
 	{#snippet formula()}
 		<Formula html={tex`\text{점수}_j=\hand{q}\cdot\model{k_j}=\live{s}{0.0}\qquad a_j=\frac{e^{\,\text{점수}_j}}{\sum_i e^{\,\text{점수}_i}}=\live{a}{100\%}`} live={{ s: eye === 'all' ? fmt(out.scores[t][top], 1) : '–', a: eye === 'all' ? pct(look[top]) : '–' }} say="점수는 물음 q와 이름표 k를 칸끼리 곱해 더한 것, 비율 a는 점수를 소프트맥스에 넣은 것">
-			<M t={itex`\hand{q}`} />는 <span class="k-hand">물음</span>, <M t={itex`\model{k_j}`} />는 원문 <M t={itex`j`} />번째 낱말의 <span class="k-model">이름표</span>입니다. 둘 다 숫자 8개씩이고, 칸끼리 곱해 더하면 점수입니다. <M t={itex`a_j`} />는 그 점수들을 소프트맥스에 넣어 합이 1이 되게 바꾼 비율입니다. {#if eye === 'all'}숫자는 <b>{word}</b> 자리의 물음과 ‘{pair.ko[top]}’의 이름표를 넣은 값입니다.{:else}마지막 줄만 볼 때는 점수를 내지 않습니다.{/if}
+			<M t={itex`\hand{q}`} />는 <span class="k-hand">물음</span>, <M t={itex`\model{k_j}`} />는 원문 <M t={itex`j`} />번째 낱말의 <span class="k-model">이름표</span>입니다. 둘 다 숫자 8개씩이고, 칸끼리 곱해 더하면 점수입니다. <M t={itex`a_j`} />는 그 점수들을 소프트맥스에 넣어 합이 1이 되게 바꾼 비율입니다. {#if eye === 'all'}등호 뒤의 숫자는 <b>{word}</b> 자리의 물음과 ‘{pair.ko[top]}’의 이름표로 셈한 값입니다.{:else}마지막 줄만 볼 때는 점수를 내지 않습니다.{/if}
 		</Formula>
 		<Formula html={tex`\model{c_t}=\sum_j a_j\,h_j`} say="t번째 말을 쓸 때 볼 줄 c t는 비율 a와 기억 h를 곱해 모두 더한 것">
 			<M t={itex`h_j`} />는 원문을 <M t={itex`j`} />번째 낱말까지 읽은 기억이고, 비율만큼 더한 <M t={itex`\model{c_t}`} />가 그림 아래의 섞은 한 줄입니다. 앞 편에서는 이 줄이 문장마다 하나였고 여기서는 쓰는 말마다 하나입니다.

@@ -65,6 +65,7 @@
 	const first = $derived(cols[0]), last = $derived(cols[DEPTH - 1]);
 	const each = $derived((last.size / first.size) ** (1 / (DEPTH - 1))); // 한 층마다 값의 크기가 몇 배가 되었나
 	const mode = $derived(last.size < 0.05 ? 'low' : act === 'relu' ? (last.size > 3 ? 'high' : 'mid') : last.edge > 0.3 ? 'high' : 'mid');
+	const dead = $derived(cols.findIndex((c) => c.off > 0.999) + 1); // 칸이 모두 0으로 꺼진 층의 번호. 아주 작게 시작해 배우면 10층이 이렇게 된다
 	const g = $derived(gain(act, sd));
 	const good = $derived(runs.filter((r) => r.act === act && r.seed === seed && r.right >= 195).map((r) => r.sd).sort((a, b) => a - b));
 	const lines = $derived([
@@ -105,7 +106,7 @@
 			<p>{#if same}모두 똑같은 숫자로 시작 <b class="num k-hand">{fmt(SAME, 3)}</b>{:else}시작하는 숫자의 크기 <b class="num k-hand">{fmt(sd, 3)}</b>{/if}</p>
 			<p class="so">{#if fixed}<span class="num">{fixed}번 고침</span>{#if broken}<b>숫자가 넘쳐 멈춤</b>{:else}<b class="num">{right}/{N}장 맞힘</b>{/if}{:else}<span>아직 배우지 않음</span>{/if}</p>
 		</div>
-		<Ruler {sd} {act} {touched} onmove={move} live={same ? null : right} runs={runs.map((r) => ({ ...r, mine: r.act === act }))} other="세모는 {act === 'relu' ? 'tanh' : 'ReLU'}" hint={same ? undefined : '학습시키면 맞힌 그림 수가 여기에 섭니다'} />
+		<div class={{ idle: same }}><Ruler {sd} {act} {touched} onmove={move} live={same ? null : right} runs={runs.map((r) => ({ ...r, mine: r.act === act }))} other="세모는 {act === 'relu' ? 'tanh' : 'ReLU'}" hint={same ? undefined : '학습시키면 맞힌 그림 수가 여기에 섭니다'} /></div>
 	{/snippet}
 
 	{#snippet controls()}
@@ -121,6 +122,7 @@
 			{:else}
 				<p>가중치 4만 1,600개를 모두 {fmt(SAME, 3)}으로 놓고 시작했습니다. 한 층의 칸 64개가 같은 값을 내고 같은 탓을 받으니 고쳐지는 만큼도 같습니다.</p>
 			{/if}
+			<p>주황 점이 있는 자는 지금 쓰지 않습니다. 점을 옮기면 다시 저마다 다른 숫자를 뽑아 시작합니다.</p>
 		{:else if run.done && tour}
 			<p>{josa(NAME[act], '으로')} 일곱 자리에서 따로따로 배웠습니다. 거의 다 맞힌 자리는 <b class="num">{good.map((v) => fmt(v, 3)).join(', ')}</b>입니다.</p>
 		{:else if tour}
@@ -131,6 +133,8 @@
 		{:else if run.done && right !== null}
 			{#if right >= 195}
 				<p>300번 고치니 배운 그림 {N}장 가운데 <b class="num">{right}</b>장을 맞힙니다. 값과 탓이 열 층을 모두 지나다녀서 어느 층이나 고쳐졌습니다.</p>
+			{:else if right <= 30 && dead}
+				<p>300번을 고치는 사이에 {dead}층의 칸 64개가 모두 0으로 꺼졌습니다. 꺼진 층은 값도 탓도 지나가지 못하게 막습니다. {N}장 가운데 <b class="num">{right}</b>장만 맞히는데, 아무거나 찍어도 20장은 맞으니 배운 것이 없습니다.</p>
 			{:else if right <= 30}
 				<p>300번을 고쳤는데도 {N}장 가운데 <b class="num">{right}</b>장만 맞힙니다. 0부터 9까지 아무거나 찍어도 20장은 맞으니 배운 것이 없습니다.</p>
 			{:else}
@@ -192,5 +196,6 @@
 	.bar p { margin: 0; font-size: 15px; font-weight: 550; line-height: 1.5; }
 	.bar .so { font-size: 14px; font-weight: 500; color: var(--ink3); text-align: right; }
 	.so b { margin-left: 8px; color: var(--ink); }
+	.idle { opacity: 0.45; } /* 모두 같은 숫자로 시작했을 때는 자에서 고른 크기를 쓰지 않는다 */
 	@media (max-width: 560px) { .bar { margin-top: 4px; } .bar .so { font-size: 13px; } }
 </style>

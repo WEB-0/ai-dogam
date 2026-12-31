@@ -5,21 +5,24 @@
 	   <Chance h={shot.h} was={앞 판까지의 θ} u={walk(shot.round).u} push={shot.round.push} {ride} label="…" />
 	   was 를 주면 고치기 전의 곡선을 점선으로, 매듭마다 움직인 만큼을 초록 화살표로 그린다
 	   shown 을 주면 그만큼의 걸음만 찍는다(ride.shown: 판을 다시 달리는 중)
+	   praise 를 주면 걸음마다 받은 칭찬(+)과 꾸중(−)으로 점을 나눈다: 초록 점이 칭찬, 먹색 빈 점이 꾸중이고 클수록 크게 받은 것이다(A2C, PPO)
 	   onbend 를 주면 매듭마다 주황 점이 붙어 독자가 위아래로 끌 수 있다. (매듭 번호, 확률)을 돌려준다 */
 	import { Handle, Plot, alpha, type Scale } from '#kit';
-	import { chance, KNOTS, lean, sigmoid } from './curve';
+	import { chance, KNOTS, sigmoid } from './curve';
 	import type { Ride } from './ride.svelte';
 	interface Props {
 		h: ArrayLike<number>; was?: ArrayLike<number>;
-		u?: ArrayLike<number>; push?: ArrayLike<number>; shown?: number;
+		u?: ArrayLike<number>; push?: ArrayLike<number>; shown?: number; praise?: ArrayLike<number>;
 		ride?: Ride; onbend?: (k: number, p: number) => void; label: string;
 		/** 그림의 높이와, 휴대전화에서의 높이 */ height?: number; small?: number;
 	}
-	let { h, was, u, push, shown = Infinity, ride, onbend, label, height = 300, small = 262 }: Props = $props();
+	let { h, was, u, push, shown = Infinity, praise, ride, onbend, label, height = 300, small = 262 }: Props = $props();
 	let width = $state(0);
 	/** 가로의 끝(도)과, 점을 찍는 띠의 자리(확률 눈금으로) */
 	const R = 15, NEAR = 0.05, FAR = 0.23;
 	const inside = (v: number) => Math.max(-R, Math.min(R, v));
+	/** 이 판에서 가장 큰 칭찬이나 꾸중 */
+	const most = $derived.by(() => { let m = 1e-9; if (praise) for (let k = 0; k < praise.length; k++) m = Math.max(m, Math.abs(praise[k])); return m; });
 
 	function draw(g: CanvasRenderingContext2D, s: Scale) {
 		const c = s.c, n = Math.ceil((s.r - s.l) / 3), at = Array.from({ length: n + 1 }, (_, i) => s.l + ((s.r - s.l) * i) / n);
@@ -32,12 +35,13 @@
 		if (was) { line(was); g.strokeStyle = c.ink2; g.lineWidth = 1.6; g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]); }
 		line(h); g.strokeStyle = c.ink; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke();
 		if (u && push) {
-			const m = Math.min(u.length, shown), r = u.length > 160 ? 1.9 : 3, high = s.y(1 + NEAR) - s.y(1 + FAR) - 2 * r - 2;
+			const m = Math.min(u.length, shown), r = u.length > 160 ? 1.9 : 3, wide = praise ? 1.4 * r : r, high = s.y(1 + NEAR) - s.y(1 + FAR) - 2 * wide - 2;
 			g.lineWidth = r > 2 ? 1.5 : 1.1;
 			for (let k = 0; k < m; k++) {
-				const a = push[k], x = s.x(inside(u[k])), y = s.y(a ? 1 + FAR : -NEAR) + 1 + r + high * ((k * 0.618034) % 1), tone = a ? c.err : c.model;
-				g.beginPath(); g.arc(x, y, r, 0, 7);
-				if (u[k] > 0 !== a > 0) { g.fillStyle = c.paper; g.fill(); g.strokeStyle = tone; g.stroke(); } else { g.fillStyle = tone; g.fill(); }
+				const a = push[k], x = s.x(inside(u[k])), y = s.y(a ? 1 + FAR : -NEAR) + 1 + wide + high * ((k * 0.618034) % 1);
+				const d = praise?.[k], tone = d === undefined ? (a ? c.err : c.model) : d < 0 ? c.ink : c.good;
+				g.beginPath(); g.arc(x, y, d === undefined ? r : r * (0.6 + 0.8 * Math.sqrt(Math.abs(d) / most)), 0, 7);
+				if (d === undefined ? u[k] > 0 !== a > 0 : d < 0) { g.fillStyle = c.paper; g.fill(); g.strokeStyle = tone; g.stroke(); } else { g.fillStyle = tone; g.fill(); }
 			}
 		}
 		if (was) KNOTS.forEach((v, i) => {
@@ -46,8 +50,7 @@
 			for (const [tone, w] of [[c.paper, 6], [c.good, 3]] as const) { g.strokeStyle = g.fillStyle = tone; g.lineWidth = w; g.beginPath(); g.moveTo(x, a); g.lineTo(x, b - d * 5); g.stroke(); g.beginPath(); g.moveTo(x, b); g.lineTo(x - 6, b - d * 8); g.lineTo(x + 6, b - d * 8); g.closePath(); if (w > 3) { g.lineWidth = 3; g.stroke(); } g.fill(); }
 		});
 	}
-	/* 한 걸음 밀 때마다 각도가 1.7도쯤 튀므로, 지금 막대는 화면 여덟 번(0.07초)의 평균 자리에 찍는다 */
-	const now = $derived.by(() => { if (!ride) return null; const t = ride.trail.slice(-8), v = t.length ? t.reduce((q, [a, w]) => q + lean([0, 0, a, w]), 0) / t.length : lean(ride.s); return { u: inside(v), p: chance(h, v), down: ride.down }; });
+	const now = $derived(ride ? { u: inside(ride.soon), p: chance(h, ride.soon), down: ride.down } : null);
 	/* 색의 뜻을 그 색이 넓은 자리에 적는다 */
 	const names = $derived([{ at: -8.6, up: true, text: '왼쪽으로' }, { at: 8.6, up: true, text: '왼쪽으로' }, { at: -8.6, up: false, text: '오른쪽으로' }, { at: 8.6, up: false, text: '오른쪽으로' }].map((q) => { const p = chance(h, q.at); return { ...q, y: q.up ? (1 + p) / 2 : p / 2, room: q.up ? 1 - p : p }; }).filter((q) => q.room > 0.42));
 </script>

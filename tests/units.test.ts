@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { glueTemplate, glueUnits } from '../tools/units-plugin.ts';
+import { sixDigits } from '../src/kit/theme.svelte.ts';
+import { glueTemplate, glueUnits, unitsPlugin } from '../tools/units-plugin.ts';
 
 const dot = (s: string) => glueUnits(s).replace(/\u00a0/g, '·');
 
@@ -30,4 +31,15 @@ test('이름 속 붙임표에서 줄이 바뀌지 않게 하고, 주소와 class
 	const bar = (s: string) => glueTemplate(s).replace(/\u2060/g, '|');
 	expect(bar('<p>K-평균과 t-SNE, Q-러닝, TF-IDF, VQ-VAE, 3-gram, GPT-2, Top-k, Mask R-CNN</p>')).toBe('<p>K-|평균과 t-|SNE, Q-|러닝, TF-|IDF, VQ-|VAE, 3-|gram, GPT-|2, Top-|k, Mask R-|CNN</p>');
 	for (const s of ['<a href="/sim/n-gram/">글</a>', '<p class="top-k u-net">1-2</p>', '<script>const K = "K-평균";</script>', '<p>{a-b} {K-1} {N-n}</p>']) expect(glueTemplate(s)).toBe(s);
+});
+
+test('스타일은 따로 들어와도 건드리지 않는다', () => {
+	const run = unitsPlugin().transform as (code: string, id: string) => { code: string } | undefined;
+	const css = 'figure.svelte-17vk53g { margin: 0; }', at = '/a/src/routes/First.svelte';
+	expect(run(css, `${at}?svelte&type=style&lang.css`)).toBeUndefined();
+	expect(run(`<p>53g</p><style>${css}</style>`, at)?.code).toBe(`<p>53\u00a0g</p><style>${css}</style>`);
+});
+
+test('빌드가 줄인 세 자리 색을 여섯 자리로 읽는다', () => {
+	expect([sixDigits('#fff'), sixDigits('#1a2'), sixDigits('#1f5fe0'), sixDigits('')]).toEqual(['#ffffff', '#11aa22', '#1f5fe0', '']);
 });

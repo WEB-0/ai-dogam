@@ -8,6 +8,7 @@
    ride.go()                  멈춘 수레를 이어서 달리게 한다. 판이 끝나 멈췄으면 새로 세운다
    ride.hits lost forget()    독자가 친 횟수, 그러고 넘어진 횟수, 둘을 0으로
    ride.s time down trail     지금 모습, 버틴 시간(초), 넘어졌는가, 지도에 그릴 자취 [기울기, 빠르기]
+   ride.soon                  곡선 그림에 찍을 ‘0.1초 뒤의 기울기’(도). 떨리지 않게 고른 것
    ride.calm                  0.5초에 한 번만 바뀌는 모습. 글과 식에 넣는 숫자는 이것으로 쓴다
    mine.best                  독자가 가장 오래 버틴 시간. 다섯 편이 함께 쓴다
 
@@ -15,7 +16,7 @@
 import { Runner } from '#kit/runner.svelte.ts';
 import { rng, type Rng } from '#kit/rng.ts';
 import { clamp } from '#kit/math.ts';
-import type { Round } from './curve.ts';
+import { lean, type Round } from './curve.ts';
 import { DT, FORCE, glide, poke, start, step, tipped, type State } from './physics.ts';
 import { wind } from './trial.ts';
 
@@ -48,6 +49,8 @@ export class Ride {
 	hits = $state(0); lost = $state(0);
 	/** 적어 둔 판을 다시 달리는 중인가, 그 판에서 지금까지 민 걸음, 빨리 감는 배수(1이면 감지 않는다) */
 	replaying = $state(false); shown = $state(0); quick = $state(1);
+	/** 한 걸음 밀 때마다 각도가 1.7도쯤 튀므로, 화면 여덟 번(0.07초)의 평균 자리를 쓴다 */
+	get soon() { const t = this.trail.slice(-8); return t.length ? t.reduce((q, [a, w]) => q + lean([0, 0, a, w]), 0) / t.length : lean(this.s); }
 	readonly run: Runner;
 	#push: (s: State) => number;
 	#r: Rng;

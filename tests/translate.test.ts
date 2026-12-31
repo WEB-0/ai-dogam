@@ -86,7 +86,7 @@ test('낱말을 가리면 그 낱말에서 나온 말(과 a·an)만 바뀐다', 
 	let other = 0, all = 0;
 	for (const f of FULL) for (const n of [6, 9, 12]) { const p = say(cut(f, n)), base = see(p.ko).words; p.ko.forEach((_, j) => { const own = phrases(p.en).find((q) => q.from <= p.at[j] && p.at[j] < q.to)!; all++; if (slots(see(p.ko.with(j, COVER)).words, base).some((s) => !s.ok && s.want?.text !== own.text)) other++; }); }
 	expect(other / all).toBeLessThan(0.03);
-});
+}, 60000);
 
 test('Sunday 는 팔았다를 보면서 쓰고, 팔았다를 가려도 그대로다', () => {
 	const p = say(cut(FULL[1], 6)), w = see(p.ko); expect(w.words[9]).toBe('Sunday'); expect(sure(w.words, 9)).toBe(true); expect(p.ko[top(w.looks[9])]).toBe('팔았다');

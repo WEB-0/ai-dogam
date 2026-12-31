@@ -2,10 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import ref from './n-gram.ref.json';
 import { rng } from '../src/kit/rng.ts';
-import { BOS, EOS, VOCAB, begin, encode, piece } from '../src/worlds/story/tokens.ts';
+import { BOS, EOS, UNK, VOCAB, begin, encode, piece } from '../src/worlds/story/tokens.ts';
 import { LEAST, LONGEST } from '../src/sims/n-gram/algo.ts';
-import { KEPT, LEARNED, ROOM, copying, exam, grams as g, pen } from '../src/sims/n-gram/pile.ts';
-import { COPY, EXAM, FOUR } from '../src/sims/n-gram/measured.ts';
+import { KEPT, LEARNED, ROOM, copying, exam, grams as g, pen, shared } from '../src/sims/n-gram/pile.ts';
+import { BAR, COPY, EXAM, FOUR, NEW } from '../src/sims/n-gram/measured.ts';
 
 const NS = [1, 2, 3, 4, 5] as const, HOME = '예은이는 딸기를';
 /** 기준값에 적힌 이름. 앞말에 붙는 조각은 '##' 를 단 채다 */
@@ -72,6 +72,26 @@ describe('그래프', () => {
 		const p = (a: number, b: number) => Math.round((a / b) * 100);
 		expect([p(EXAM.hit[1], EXAM.all), p(EXAM.hit[2], EXAM.all), p(COPY.old[2], COPY.made[2]), p(COPY.old[4], COPY.made[4])]).toEqual([45, 55, 14, 94]);
 	});
+});
+
+describe('베꼈다고 치는 기준', () => {
+	/** 똑같은 낱말 L 개짜리 창에 한 번이라도 든 낱말의 수. copied 와 따로, 배운 글의 창을 모두 모아 놓고 센다 */
+	const wins = (L: number) => { const S = new Set<string>(); for (const { text } of LEARNED) { const t = encode(text); for (let i = 0; i + L <= t.length; i++) S.add(t.slice(i, i + L).join()); } return S; };
+	const inside = (t: readonly number[], L: number, S: Set<string>) => { const m = new Uint8Array(t.length); for (let i = 0; i + L <= t.length; i++) if (S.has(t.slice(i, i + L).join())) m.fill(1, i, i + L); return m.reduce((a, b) => a + b, 0); };
+	it('기준을 6낱말로 낮추면 두 낱말을 볼 때 72%, 15낱말로 높이면 네 낱말을 볼 때 74%', () => {
+		for (const [n, L, want] of [[3, BAR.low, BAR.two], [5, BAR.high, BAR.four]] as const) {
+			const S = wins(L); let old = 0;
+			for (let s = 1; s <= COPY.times; s++) old += inside(g.write([BOS], n, pen(s, n), 1 + ROOM).filter((x) => x !== BOS && x !== EOS), L, S);
+			expect(old).toBe(want); expect(copying(n, COPY.times, L).old).toBe(want);
+		}
+		expect([BAR.two / COPY.made[2], BAR.four / COPY.made[4]].map((v) => Math.round(v * 100))).toEqual([72, 74]);
+	});
+	it('떼어 둔 이야기에서도 낱말의 31%가 배운 글과 10낱말 이상 똑같은 구간에 든다', () => {
+		const S = wins(LEAST), t = KEPT.map((s) => encode(s.text));
+		expect({ all: t.reduce((a, x) => a + x.length, 0), old: t.reduce((a, x) => a + inside(x, LEAST, S), 0) }).toEqual(NEW);
+		expect(shared()).toEqual(NEW); expect(Math.round((NEW.old / NEW.all) * 100)).toBe(31);
+	});
+	it('띄어 적은 조사와 마침표도 배운 글에 있다', () => { for (const w of ['를', '는', '.']) { expect(encode(w)).toEqual([UNK]); expect(g.flat.filter((x) => x === idOf.get('##' + w)).length).toBeGreaterThan(100); } });
 });
 
 describe('베낀 구간', () => {

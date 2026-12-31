@@ -21,13 +21,19 @@ export function exam(n: number): { hit: number; back: number; all: number } {
 	}
 	return { hit, back, all };
 }
-/** 첫 낱말부터 times 편을 쓰게 하고, 쓴 낱말과 그 가운데 배운 글과 똑같은 구간에 든 낱말을 센다 */
-export function copying(n: number, times: number): { made: number; old: number } {
+/** 첫 낱말부터 times 편을 쓰게 하고, 쓴 낱말과 그 가운데 배운 글과 least 낱말 이상 똑같은 구간에 든 낱말을 센다 */
+export function copying(n: number, times: number, least?: number): { made: number; old: number } {
 	let made = 0, old = 0;
 	for (let s = 1; s <= times; s++) {
 		const ids = grams.write([BOS], n, pen(s, n), 1 + ROOM);
 		made += ids.length - 1 - (ids[ids.length - 1] === EOS ? 1 : 0);
-		for (const x of grams.copied(ids, 1)) old += x.b - x.a;
+		for (const x of grams.copied(ids, 1, least)) old += x.b - x.a;
 	}
 	return { made, old };
+}
+/** 떼어 둔 이야기에서 배운 글과 똑같은 구간에 든 낱말. 틀로 지은 이야기라 새 글에도 똑같은 데가 있다 */
+export function shared(): { all: number; old: number } {
+	let all = 0, old = 0;
+	for (const s of KEPT) { const ids = [BOS, ...encode(s.text), EOS]; all += ids.length - 2; for (const x of grams.copied(ids, 1)) old += x.b - x.a; }
+	return { all, old };
 }

@@ -55,7 +55,8 @@
 		held.far = turning = true;
 		turn(held.pose.az - dx * k, held.pose.el + dy * k * 0.7);
 	}
-	function up(e: PointerEvent) { if (held && !held.far && pick && e.type === 'pointerup') pick = spot(e); held = null; turning = false; }
+	/* 손가락이 쪽을 미는 것으로 바뀌면(pointercancel) 돌리기 전으로 되돌린다 */
+	function up(e: PointerEvent) { if (held && e.type === 'pointercancel') pose = held.pose; else if (held && !held.far && pick) pick = spot(e); held = null; turning = false; }
 	const WAY: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 	function key(e: KeyboardEvent) { const d = WAY[e.key], k = e.shiftKey ? 15 : 5; if (!d || e.target !== box) return; e.preventDefault(); turn(pose.az + d[0] * k, pose.el + d[1] * k); }
 	/* 고리 */

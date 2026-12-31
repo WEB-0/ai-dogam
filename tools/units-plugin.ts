@@ -17,9 +17,8 @@ const TIGHT = new RegExp(`${BEFORE}(?=(?:${LONG})${END}|m${STRICT})`, 'g');
 /** fmt(v, 1) + 'mm' 처럼 더하기로 이은 단위 */
 const ADDED = new RegExp(`(\\+ ?['"\`])(?=(?:${BOTH})(?:['"\`,.)]|[ 가-힣]))`, 'g');
 
-export function glueUnits(code: string): string {
-	return code.replace(SPACED, '$1\u00a0').replace(TIGHT, '$1\u00a0').replace(ADDED, '$1\u00a0');
-}
+const glue = (text: string): string => text.replace(SPACED, '$1\u00a0').replace(TIGHT, '$1\u00a0').replace(ADDED, '$1\u00a0');
+export const glueUnits = (code: string): string => code.split(/(<style[\s\S]*?<\/style>)/).map((part, i) => (i % 2 ? part : glue(part))).join('');
 
 /*
   부호 뒤에 바로 붙은 토씨가 다음 줄로 떨어지지 않게 한다. ‘기차’를, (라쏘)는, 8%의, 30°로, A*는.
@@ -42,6 +41,8 @@ export function unitsPlugin(): Plugin {
 		name: 'glue-units',
 		enforce: 'pre',
 		transform(code, id) {
+			// 스타일만 따로 들어올 때가 있다(First.svelte?type=style). svelte-17vk53g 같은 이름의 ‘53g’를 단위로 읽으면 안 된다
+			if (/[?&]type=style\b|\.css(\?|$)/.test(id)) return;
 			if (id.includes('node_modules') || !/\/src\/(sims|routes|data|worlds)\/.*\.(svelte|ts)(\?|$)/.test(id)) return;
 			// 글자로 담은 큰 자료(base64)가 든 파일은 건드리지 않는다
 			if (/[^\s]{400,}/.test(code)) return;

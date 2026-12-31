@@ -10,6 +10,9 @@ const FALLBACK: Colors = {
 	c1: '#1f9a78', c2: '#bb77d0', c3: '#8e2b67', c4: '#b38600', c5: '#194305'
 };
 
+/* 빌드하면 스타일의 #ffffff 가 #fff 로 줄어든다. 색을 섞는 곳은 모두 여섯 자리로 읽으므로 읽어 올 때 늘려 둔다 */
+export const sixDigits = (v: string): string => (/^#[\da-f]{3}$/i.test(v) ? v.replace(/[\da-f]/gi, '$&$&') : v);
+
 class Theme {
 	dark = $state(false);
 	c = $state.raw<Colors>(FALLBACK);
@@ -20,7 +23,7 @@ class Theme {
 		this.dark = root.getAttribute('data-theme') === 'dark';
 		const css = getComputedStyle(root);
 		const next = {} as Colors;
-		for (const t of TONES) next[t] = css.getPropertyValue('--' + t).trim() || FALLBACK[t];
+		for (const t of TONES) next[t] = sixDigits(css.getPropertyValue('--' + t).trim()) || FALLBACK[t];
 		this.c = next;
 	}
 	toggle() {
@@ -39,7 +42,7 @@ const cache = new Map<string, [number, number, number]>();
 export function rgb(hex: string): [number, number, number] {
 	let v = cache.get(hex);
 	if (!v) {
-		const h = hex.replace('#', '');
+		const h = sixDigits(hex).replace('#', '');
 		v = [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 		cache.set(hex, v);
 	}

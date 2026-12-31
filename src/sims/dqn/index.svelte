@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { Sim, Player, Slider, Choice, Btn, Bars, Formula, tex, fmt, int, rgb, theme, type Tone } from '#kit';
+	import { Sim, Player, Slider, Choice, Btn, Bars, Formula, M, tex, itex, fmt, int, rgb, theme, type Tone } from '#kit';
 	import Plane from '../../worlds/cartpole/Plane.svelte';
 	import Pole from '../../worlds/cartpole/Pole.svelte';
 	import Rounds from '../../worlds/cartpole/Rounds.svelte';
@@ -8,7 +8,7 @@
 	import { mine, Ride } from '../../worlds/cartpole/ride.svelte';
 	import { Lesson, recent, Tape } from '../../worlds/cartpole/tape.svelte';
 	import { cell, crashes, Dqn, force, GAMMA, Grid, KEEPS, LEFT, learned, RIGHT, scores, SPAN, WIDE, type NetShot } from './algo';
-	import { CARTS, LAST, MEMORY, TABLE } from './measured';
+	import { CARTS, COPIED, LAST, MEMORY, TABLE } from './measured';
 
 	/* 설정마다 수레 40대의 평균과 가장 비슷하게 배우는 축에 드는 씨앗(tools/train/pole_dqn.mts) */
 	const HOME = 7, TOTAL = 150, FULL = KEEPS.length - 1;
@@ -92,9 +92,9 @@
 		{ title: '방금 겪은 3초만 기억하기', look: '61판에 다섯 판을 내리 10초 버티고, 그 뒤로도 거의 모든 판을 버팁니다. 그러다 121판부터 여덟 판을 내리 1초도 못 버팁니다. 점선은 5분치를 기억한 신경망입니다.', run: () => remember(0) },
 		{ title: '무너진 때의 지도 보기', look: '124판을 배운 때입니다. 신경망 지도의 오른쪽이 파란색, 왼쪽이 자홍색입니다. 막대가 기우는 쪽의 반대로 밀어서 더 빨리 넘어뜨립니다. 주황 점을 119판으로 옮기면 두 색이 제자리에 있습니다.', run: () => remember(0, 124) },
 		{ title: '점수표를 40×40칸으로 나누기', look: '150판을 배워도 1,600칸 가운데 883칸에만 점수가 있습니다. 점수표는 끝내 다섯 판을 내리 버티지 못하는데, 신경망은 59판에 해냈습니다.', run: () => slice(40) },
-		{ title: '점수표를 12×12칸으로 나누기', look: '점수표는 49판, 신경망은 59판에 처음으로 다섯 판을 내리 10초 버팁니다. 칸이 144개뿐이면 금방 다 가 보므로 표가 신경망에 뒤지지 않습니다.', run: () => slice(12) }
+		{ title: '점수표를 12×12칸으로 나누기', look: '점수표는 49판, 신경망은 59판에 처음으로 다섯 판을 내리 10초 버팁니다. 칸이 144개뿐이면 금방 다 가 보므로 배우는 빠르기는 신경망에 뒤지지 않습니다.', run: () => slice(12) }
 	]}
-	pre="기억의 양에 따른 막대그래프(수레 {CARTS}대씩 미리 가르쳐 센 값)"
+	pre="기억의 양에 따른 막대그래프와 글에 적은 수레 {CARTS}대의 결과"
 >
 	{#snippet intro()}
 		<p>수레를 좌우로 밀어 막대가 넘어지지 않게 받쳐야 합니다. Q-러닝의 로봇은 칸에서 칸으로 걸었지만 막대의 기울기에는 칸이 없습니다. 2.1도와 2.2도 사이에도 값이 끝없이 많습니다.</p>
@@ -152,19 +152,19 @@
 	{#snippet how()}
 		<p>막대의 모습은 기울기와 기우는 빠르기, 두 숫자입니다. 점수표는 지도를 칸으로 잘라 칸마다 왼쪽과 오른쪽 점수를 적습니다. 칸이 크면 다른 모습이 한 칸에 섞이고, 잘면 그 많은 칸을 다 가 봐야 합니다. <b>DQN</b>은 표 대신 신경망에 두 숫자를 넣어 두 점수를 얻습니다. 안 가 본 자리의 점수도 이어서 어림합니다.</p>
 		<p>대신 한 자리의 점수를 고치면 다른 자리도 움직입니다. 방금 겪은 일만 배우면 앞서 맞춰 둔 점수가 틀어집니다. 그래서 지난 걸음을 모아 두고 서른두 개씩 아무렇게나 뽑아 배웁니다. 이것이 <b>경험 재생</b>입니다.</p>
-		<p>목표 점수는 잠깐 멈춰 둔 사본이 냅니다. 배우는 신경망이 내면 점수를 고칠 때마다 목표도 움직이기 때문입니다.</p>
+		<p>목표 점수는 잠깐 멈춰 둔 사본이 냅니다. 배우는 신경망이 내면 점수를 고칠 때마다 목표도 움직이기 때문입니다. 이 작은 문제에서는 사본이 없어도 비슷하게 배웁니다. 수레 {CARTS}대가 처음으로 다섯 판을 내리 버틴 때는 사본이 있으나 없으나 평균 {fmt(COPIED.without.first, 0)}판이었습니다.</p>
 	{/snippet}
 
 	{#snippet formula()}
 		<div class="fit">
 			<Formula html={tex`\model{Q_\theta}\bigl(\live{a}{0.0}^\circ,\ \live{w}{0}^\circ\text{/초}\bigr)=\bigl(\text{왼쪽}\ \model{\live{l}{50.0}},\ \text{오른쪽}\ \model{\live{r}{50.0}}\bigr)`} live={{ a: fmt(lean, 1), w: fmt(spin, 0), l: fmt(now2[0], 1), r: fmt(now2[1], 1) }} say="큐 세타에 기울기와 빠르기를 넣으면 왼쪽 점수와 오른쪽 점수가 나온다">
-				지금 막대의 기울기와 빠르기를 넣었을 때 신경망이 내놓는 점수입니다. {who === 'net' ? '점수가 큰 쪽으로 밉니다.' : ''} <span class="k-model">θ</span>는 신경망 속 숫자(가중치) 82개입니다. {cells}×{cells}칸 점수표에는 숫자 {int(2 * cells * cells)}개를 적어야 합니다.
+				지금 막대의 기울기와 빠르기를 넣었을 때 신경망이 내놓는 점수입니다. {who === 'net' ? '점수가 큰 쪽으로 밉니다.' : ''} <M t={itex`\model{\theta}`} />는 신경망 속 숫자(가중치) 82개입니다. {cells}×{cells}칸 점수표에는 숫자 {int(2 * cells * cells)}개를 적어야 합니다.
 			</Formula>
 			<Formula html={shot.held ? GOAL : tex`\good{y}=r+\gamma\max_b Q_{\bar\theta}(s',b)`} live={{ y: fmt(one.want, 1), p: fmt(one.r, 1), m: one.end ? '0' : num(one.best) }} say="목표 와이는, 받은 점수 알 더하기, 감마 곱하기 사본이 어림한 다음 모습의 가장 큰 점수">
-				{shot.held ? '기억에서 마지막으로 뽑은 걸음의' : '기억에서 뽑은 걸음 하나의'} <span class="k-good">목표 y</span>입니다.{shot.held ? '' : ' ‘배우기’를 누르면 숫자가 들어갑니다.'} r은 그 걸음에 받은 점수로, 막대가 똑바로 설수록 크고 3점까지 받습니다. {one.end ? '이 걸음에서 막대가 넘어졌으므로 앞으로 받을 점수는 0입니다.' : 'max는 다음 모습 s′의 두 점수 가운데 큰 것이고, 사본 θ̄가 냅니다.'} γ는 먼 점수를 깎는 할인율 0.97입니다.
+				{shot.held ? '기억에서 마지막으로 뽑은 걸음의' : '기억에서 뽑은 걸음 하나의'} <span class="k-good">목표</span> <M t={itex`\good{y}`} />입니다.{shot.held ? '' : ' ‘배우기’를 누르면 숫자가 들어갑니다.'} <M t={itex`r`} />은 그 걸음에 받은 점수로, 막대가 똑바로 설수록 크고 3점까지 받습니다. {#if one.end}이 걸음에서 막대가 넘어졌으므로 앞으로 받을 점수는 0입니다.{:else}max는 다음 모습 <M t={itex`s'`} />에서 왼쪽과 오른쪽(<M t={itex`b`} />)의 점수 가운데 큰 것이고, 사본 <M t={itex`\bar\theta`} />가 냅니다.{/if} <M t={itex`\gamma`} />는 먼 점수를 깎는 할인율 0.97입니다.
 			</Formula>
 			<Formula html={tex`L(\model{\theta})=\frac{1}{32}\sum_{i=1}^{32}\bigl(\good{y_i}-\model{Q_\theta(s_i,a_i)}\bigr)^2`} say="틀린 정도 엘은, 뽑은 서른두 걸음마다 목표에서 신경망의 점수를 뺀 값을 제곱해 평균한 것">
-				뽑은 서른두 걸음의 빗나간 만큼을 제곱해 평균한 값이 틀린 정도(손실)입니다. 이 값이 줄어드는 쪽으로 <span class="k-model">θ</span>를 조금씩 고칩니다.{shot.held ? ` 위의 걸음에서는 ${num(one.want)} − ${num(one.had)} = ${fmt(one.want - one.had, 1)}점이 빗나갔습니다.` : ''}
+				<M t={itex`s_i`} />는 뽑은 걸음의 막대 모습, <M t={itex`a_i`} />는 그때 민 쪽입니다. 서른두 걸음의 빗나간 만큼을 제곱해 평균한 값이 틀린 정도(손실)입니다. 이 값이 줄어드는 쪽으로 <M t={itex`\model{\theta}`} />를 조금씩 고칩니다.{shot.held ? ` 위의 걸음에서는 ${num(one.want)} − ${num(one.had)} = ${fmt(one.want - one.had, 1)}점이 빗나갔습니다.` : ''}
 			</Formula>
 		</div>
 	{/snippet}

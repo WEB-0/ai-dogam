@@ -5,3 +5,7 @@ export const EXAM = { all: 1712, hit: [212, 766, 950, 1041, 1066], back: [0, 15,
 export const COPY = { times: 1000, made: [28151, 29610, 30881, 34468, 38268], old: [0, 0, 4375, 22957, 35922] } as const;
 /** 네 낱말짜리 앞말: 낱말의 가짓수, 배운 글에 나온 앞말의 가짓수, n = 5 로 1,000편을 쓰는 동안 다음 낱말이 한 가지뿐이던 비율 */
 export const FOUR = { words: 612, kinds: 4448, forced: 0.808 } as const;
+/** COPY 와 같은 글에서 베꼈다고 치는 기준만 바꾸어 센 것. two: 두 낱말을 보고 쓴 글을 low 낱말로, four: 네 낱말을 보고 쓴 글을 high 낱말로 */
+export const BAR = { low: 6, two: 22170, high: 15, four: 28326 } as const;
+/** 배우지 않고 떼어 둔 이야기 40편의 낱말과, 그 가운데 배운 글과 10낱말 이상 똑같은 구간에 든 낱말 */
+export const NEW = { all: 1672, old: 521 } as const;

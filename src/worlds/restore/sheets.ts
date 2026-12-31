@@ -8,7 +8,7 @@
 */
 import { rng } from '../../kit/rng.ts';
 import { open } from '../digits/image.ts';
-import { paint, SIDE, stroke, type Point } from '../digits/brush.ts';
+import { SIDE, stroke, type Point } from '../digits/brush.ts';
 import { PEOPLE } from './people.ts';
 
 export const CELLS = SIDE * SIDE, EACH = 4;
@@ -42,4 +42,3 @@ export function differ(a: ArrayLike<number>, b: ArrayLike<number>): number {
 	for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 0.5) n++;
 	return n;
 }
-export { paint };

@@ -1,18 +1,19 @@
 <script lang="ts">
-	import { Sim, Player, Slider, Chart, Formula, Runner, tex, fmt, int, pct, josa } from '#kit';
+	import { Sim, Player, Slider, Chart, Formula, M, Runner, tex, itex, fmt, int, pct, josa } from '#kit';
 	import { STORY_SOURCE } from '../../worlds/story/corpus';
-	import { BOS, EOS, glued, piece, tokenize } from '../../worlds/story/tokens';
+	import { BOS, EOS, UNK, glued, idOf, piece, tokenize } from '../../worlds/story/tokens';
 	import Passage from '../../worlds/counts/Passage.svelte';
 	import { LEAST } from './algo';
 	import { KEPT, LEARNED, ROOM, grams as g, pen } from './pile';
-	import { COPY, EXAM, FOUR } from './measured';
+	import { BAR, COPY, EXAM, FOUR, NEW } from './measured';
 
 	/** 처음 펼쳐 둘 글의 시작과 씨앗, 표에 보일 줄의 수 */
 	const HOME = '예은이는 딸기를', SEED = 1986, ROWS = 10;
 	const DIGITS = ['한', '두', '세', '네'];
 
 	let ask = $state(HOME), n = $state(3);
-	const start = $derived(tokenize(ask.replace(/[^\p{L}\p{N}.\s]/gu, ' '))), given = $derived(start.length + 1);
+	/* 조사나 마침표를 띄어 적으면(딸기 를) 배운 글의 그 조사로 친다. 그냥 두면 ‘를’이 나온 적 없는 낱말이 된다 */
+	const start = $derived(tokenize(ask.replace(/[^\p{L}\p{N}.\s]/gu, ' ')).map((t) => (t.id === UNK && idOf(t.text, true) >= 0 ? { ...t, id: idOf(t.text, true) } : t))), given = $derived(start.length + 1);
 	const first = () => [BOS, ...start.map((t) => t.id)];
 
 	let seed = SEED, hold = pen(SEED, 3);
@@ -149,10 +150,10 @@
 		{ title: '앞말을 보지 않고 쓰기', look: '‘딸기를’ 뒤에 ‘를’이 또 나왔습니다. 많이 나온 낱말을 차례 없이 뽑아 놓을 뿐이라 문장이 되지 않습니다. 어느 낱말을 눌러도 아래 표의 횟수는 그대로입니다.', run: () => set({ n: 1, seed: SEED, at: 5 }) },
 		{ title: '두 글이 이어 붙은 자리', look: '배가 아픈 사람은 예은이인데 할머니는 도윤이의 배를 만져 주십니다. ‘아팠다. 할머니가’ 다음 자리는 두 곳으로, 하나에는 ‘예은이’, 하나에는 ‘도윤이’가 왔습니다. 여기서 120번 글을 떠나 126번 글로 넘어갔습니다.', run: () => set({ n: 5, seed: 411, at: 20 }) },
 		{ title: '배운 글에 없는 말로 시작하기', look: '‘펭귄’은 배운 글에 없는 낱말입니다. ‘펭귄이 빵을’도 ‘이 빵을’도 셀 것이 없어 ‘빵을’까지 줄이고서야 3곳을 찾았습니다.', run: () => set({ ask: '펭귄이 빵을', n: 5, seed: 2, at: 5 }) },
-		{ title: '잃어버린 우산 찾기', look: '우산을 잃어버린 사람은 민수인데, 예은이가 찾아다니고 목도리가 나옵니다. ‘함께 찾아 주셨다.’ 뒤에 온 낱말은 ‘마침내’, ‘연필’, ‘목도리’뿐이라 우산은 뽑힐 수 없습니다. 14장의 GPT에서 같은 말로 시작해 견주어 보세요.', run: () => set({ ask: '민수는 노란 우산을 잃어버렸다.', n: 5, seed: 19, at: 26 }) }
+		{ title: '잃어버린 우산 찾기', look: '우산을 잃어버린 사람은 민수인데, 예은이가 찾아다니고 목도리가 나옵니다. ‘함께 찾아 주셨다.’ 뒤에 온 낱말은 ‘마침내’, ‘연필’, ‘목도리’뿐이라 우산은 뽑힐 수 없습니다. GPT 편에서 같은 말로 시작해 견주어 보세요.', run: () => set({ ask: '민수는 노란 우산을 잃어버렸다.', n: 5, seed: 19, at: 26 }) }
 	]}
 	data="{STORY_SOURCE}. 배운 이야기 {LEARNED.length}편과 떼어 둔 이야기 {KEPT.length}편."
-	pre="그래프와 예상하기 답의 비율(n마다 {int(COPY.times)}편을 쓰게 하고, 떼어 둔 이야기에서 다음 낱말을 {int(EXAM.all)}번 맞혀 본 결과)"
+	pre="그래프와 예상하기 답의 비율(n마다 {int(COPY.times)}편을 쓰게 하고, 떼어 둔 이야기에서 다음 낱말을 {int(EXAM.all)}번 맞혀 본 결과), 기준을 바꾸었을 때의 비율"
 >
 	{#snippet intro()}
 		<p>짧은 이야기 {LEARNED.length}편을 낱말로 나누어 두었습니다. 글을 이어 쓸 때마다 바로 앞의 몇 낱말(앞말)이 똑같은 자리를 모두 찾아, 그 뒤에 온 낱말 하나를 뽑아 붙입니다. 뜻은 모른 채 횟수만 셉니다.</p>
@@ -206,13 +207,13 @@
 
 	{#snippet how()}
 		<p>배운 글에서 지금 앞말과 <b>똑같은 자리를 모두 찾습니다.</b> 그 가운데 한 곳을 제비로 뽑아, 바로 뒤에 온 낱말을 이어 씁니다. 많이 나온 낱말일수록 자주 뽑힙니다. 조사와 마침표, 글의 끝도 한 낱말로 칩니다.</p>
-		<p>앞말에 다음 낱말을 더한 길이가 n입니다. 앞의 두 낱말을 보면 세 낱말짜리 덩어리를 세는 셈이라 <span class="nb">3-gram</span>이라고 부릅니다. 이렇게 앞말을 보고 다음 낱말의 확률을 내는 것을 <b>언어 모델</b>이라고 합니다.</p>
+		<p>앞말에 다음 낱말을 더한 길이가 <M t={itex`n`} />입니다. 앞의 두 낱말을 보면 세 낱말짜리 덩어리를 세는 셈이라 <span class="nb">3-gram</span>이라고 부릅니다. 이렇게 앞말을 보고 다음 낱말의 확률을 내는 것을 <b>언어 모델</b>이라고 합니다.</p>
 		<p>앞말이 배운 글에 한 번도 없으면 셀 것이 없습니다. 이때는 먼 쪽부터 한 낱말씩 줄여, 나온 적이 있는 앞말로 물러납니다.</p>
 	{/snippet}
 
 	{#snippet formula()}
 		<Formula html={tex`\model{P(w\mid h)}=\frac{c(h,w)}{c(h)}`} say="앞말 에이치 다음에 낱말 더블유가 올 확률은, 에이치 뒤에 더블유가 온 횟수를 에이치가 나온 횟수로 나눈 값">
-			h는 앞말, 곧 앞의 n−1낱말이고 w는 다음 낱말입니다. c(h)는 앞말이 배운 글에 나온 횟수, c(h, w)는 그 뒤에 w가 온 횟수입니다.
+			<M t={itex`h`} />는 앞말, 곧 앞의 <M t={itex`n-1`} />낱말이고 <M t={itex`w`} />는 다음 낱말입니다. <M t={itex`c(h)`} />는 앞말이 배운 글에 나온 횟수, <M t={itex`c(h,w)`} />는 그 뒤에 <M t={itex`w`} />가 온 횟수입니다.
 		</Formula>
 		<Formula html={tex`\frac{\live{a}{2}}{\live{b}{10}}=\model{\live{p}{0.200}}`} live={{ a: int(picked.n), b: int(total), p: fmt(picked.n / total, 3) }} say="지금 고른 자리에서 센 횟수를 넣은 식">
 			지금 고른 자리에서 {look.used ? `‘${phrase}’ 뒤에` : '배운 글 전체에'} {call(picked.id, '이')} 온 횟수를 넣었습니다.
@@ -220,14 +221,15 @@
 	{/snippet}
 
 	{#snippet graph()}
-		<Chart label="n에 따라 처음 보는 글의 다음 낱말을 맞힌 비율과, 쓴 글에서 베낀 구간의 비율" series={[{ name: '처음 보는 글에서 맞힌 비율', data: HITS, tone: 'model' }, { name: '베낀 비율', data: OLDS, tone: 'ink' }]} x={[1, 5]} y={[0, 100]} height={240} xlabel="n" fx={(v) => (Number.isInteger(v) ? String(v) : '')} fy={per} vline={{ at: n, text: `n = ${n}` }} />
+		<Chart label="n에 따라 처음 보는 글의 다음 낱말을 맞힌 비율과, 쓴 글에서 베낀 구간의 비율" series={[{ name: '처음 보는 글에서 맞힌 비율', data: HITS, tone: 'model' }, { name: '베낀 비율', data: OLDS, tone: 'ink' }]} x={[1, 5]} y={[0, 100]} height={240} xlabel="n (앞에서 볼 낱말 수 + 1)" fx={(v) => (Number.isInteger(v) ? String(v) : '')} fy={per} vline={{ at: n, text: `n = ${n}` }} />
 		<p class="more">떼어 둔 이야기 {KEPT.length}편에서 가장 많이 온 낱말을 답으로 내게 했습니다. 앞의 한 낱말만 보아도 다음 낱말의 {per(HITS[1][1])}를 맞히고, 두 낱말을 보면 {per(HITS[2][1])}를 맞힙니다. 그 뒤로는 조금씩만 오르는데 베낀 비율은 {per(OLDS[2][1])}에서 {per(OLDS[4][1])}로 뜁니다.</p>
+		<p class="more">베꼈다고 치는 {LEAST}낱말은 여기서 정한 기준입니다. {BAR.low}낱말만 똑같아도 베꼈다고 치면 두 낱말을 볼 때도 {per((BAR.two / COPY.made[2]) * 100)}가 되고, {BAR.high}낱말로 높이면 네 낱말을 볼 때 {per((BAR.four / COPY.made[4]) * 100)}로 내려갑니다.</p>
 	{/snippet}
 
 	{#snippet limit()}
-		<p>문장이 매끄러운 것은 뜻을 알아서가 아니라, 배운 글을 조각째 옮겨서입니다. 그래서 몇 낱말 앞에 나온 이름도 잊습니다. 앞말을 모두 보고 확률을 계산하는 방법은 14장의 GPT에서 봅니다.</p>
+		<p>문장이 매끄러운 것은 뜻을 알아서가 아니라, 배운 글을 조각째 옮겨서입니다. 그래서 몇 낱말 앞에 나온 이름도 잊습니다. 앞말을 모두 보고 확률을 계산하는 방법은 GPT 편에서 봅니다.</p>
 		<p>앞말이 길면 처음 보는 앞말도 많아집니다. 낱말 {FOUR.words}가지로 만들 수 있는 네 낱말짜리 앞말은 약 1,400억 가지인데, 배운 글에는 {int(FOUR.kinds)}가지만 나옵니다. 그래서 글을 되도록 많이 모읍니다. 구글이 2006년에 공개한 자료는 웹에서 모은 약 1조 낱말을 다섯 낱말 덩어리까지 센 것입니다.</p>
-		<p>여기 이야기들은 정해진 틀로 지어 같은 문장이 자주 나옵니다. 맞힌 비율도 그만큼 높게 나왔습니다.</p>
+		<p>여기 이야기들은 정해진 틀로 지어 같은 문장이 자주 나옵니다. 맞힌 비율도 베낀 비율도 그만큼 높습니다. 배우지 않고 떼어 둔 이야기에서도 낱말의 {per((NEW.old / NEW.all) * 100)}가 배운 글과 {LEAST}낱말 이상 똑같은 구간에 듭니다.</p>
 	{/snippet}
 
 	{#snippet history()}

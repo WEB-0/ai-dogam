@@ -183,7 +183,7 @@ const T: Record<number, Row> = {
 	72: ['optimizers', '옵티마이저', 'Momentum · RMSProp · Adam', '같은 골짜기를 누가 가장 빨리 내려갈까?', 1964, 'live', 2],
 	73: ['init', '가중치 초기화', 'Xavier · He', '시작하는 숫자를 잘못 고르면 무슨 일이 생길까?', 2010, 'live', 2],
 	74: ['dropout', '드롭아웃', 'Dropout', '배우는 동안 일부러 몇 칸을 끄면 왜 더 잘할까?', 2012, 'live', 2],
-	75: ['normalization', '배치·층 정규화', 'BatchNorm · LayerNorm', '층을 지날 때마다 값을 다시 고르면 무엇이 좋아질까?', 2015, 'live', 2],
+	75: ['normalization', '배치·층 정규화', 'BatchNorm · LayerNorm', '층을 지날 때마다 값을 다시 고르게 맞추면 무엇이 좋아질까?', 2015, 'live', 2],
 	76: ['distillation', '지식 증류', 'Knowledge Distillation', '정답보다 선생의 망설임을 배우는 편이 나을까?', 2015, 'mini', 2],
 	77: ['maml', 'MAML', 'MAML', '무엇이든 빨리 배울 수 있는 출발점이 있을까?', 2017, 'mini', 3],
 	78: ['federated', '연합 학습', 'FedAvg', '자료를 한곳에 모으지 않고 함께 배울 수 있을까?', 2016, 'live', 2],

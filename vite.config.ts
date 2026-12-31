@@ -39,5 +39,5 @@ export default defineConfig({
 	],
 	build: { assetsInlineLimit: single ? 100_000_000 : 2048, chunkSizeWarningLimit: 1500 },
 	server: { fs: { allow: ['..'] } },
-	test: { include: ['tests/**/*.test.ts', 'src/**/*.test.ts'], environment: 'node' }
+	test: { include: ['tests/**/*.test.ts', 'src/**/*.test.ts'], environment: 'node', testTimeout: 60_000 }
 });

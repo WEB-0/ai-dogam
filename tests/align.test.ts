@@ -102,6 +102,17 @@ describe('화면의 글에 적은 숫자', () => {
 		const kind = at(by('kind'), 2.5);
 		expect([kind.good, kind.p[6]]).toEqual(['4.1', '95.9']);
 	});
+	it('맞는 답 셋을 먼저 고르는 취향 36가지: 짧은 답을 가장 좋아하는 12가지에서만 줄지 않는다', () => {
+		const mix = (a: readonly number[]): number[][] => (a.length < 2 ? [[...a]] : a.flatMap((x) => mix(a.filter((y) => y !== x)).map((r) => [x, ...r])));
+		const all = mix([1, 3, 5]).flatMap((g) => mix([0, 2, 4]).map((b) => [...g, ...b])), fall = (o: number[]) => {
+			const { good, best } = sweep(grade(learn(PAIRS.map(([a, b]) => (o.indexOf(a) < o.indexOf(b) ? { win: a, lose: b } : { win: b, lose: a })))));
+			return good[best][1] - good[good.length - 1][1];
+		};
+		expect(all).toHaveLength(36);
+		const short = all.filter((o) => o[0] === 1).map(fall), rest = all.filter((o) => o[0] !== 1).map(fall);
+		expect([short.length, rest.length]).toEqual([12, 24]);
+		expect(Math.max(...short)).toBeLessThan(0.01); expect(Math.min(...rest)).toBeGreaterThan(0.2);
+	});
 	it('답에 든 문장의 수는 글과 같다', () => {
 		expect([COUNT[6][8], COUNT[7][4]]).toEqual([4, 5]);
 	});

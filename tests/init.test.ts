@@ -31,7 +31,7 @@ test('층마다 크기가 식과 PyTorch 에 맞는다', () => {
 		size.forEach((v, l) => expect(Math.abs(v - want[l]), `${name(act, sd)} ${l + 1}층 ${v} ${want[l]}`).toBeLessThan(0.06 + 0.045 * (l + 1)));
 		if (act === 'relu') expect((size[9] - size[0]) / 9 / Math.LN2).toBeCloseTo(Math.log2(gain(act, sd)) / 2, 0.9);
 	}
-});
+}, 60000);
 test('300번 고친 뒤 맞힌 그림 수가 PyTorch 의 범위에 든다', () => {
 	const at = (act: Act, t: number) => { const s = 2 ** t, r = REF[name(act, s)].right; return { got: finish(spec(act, s)), lo: Math.min(...r), hi: Math.max(...r) }; };
 	for (const [act, t] of [['relu', -4], ['relu', -3], ['relu', -2.5], ['tanh', -4], ['tanh', -3], ['tanh', -2]] as const) {

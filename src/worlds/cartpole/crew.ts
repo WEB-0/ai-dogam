@@ -2,6 +2,7 @@
 
    const crew = new Crew(20, 400, (i) => new Reinforce(i + 1, 0.03));   배우는 쪽은 go(), out, curve, doubt 를 갖춘 것이면 된다
    crew.work(ms, 100)                 모두 100판까지, 길어도 ms 동안 배운다. crew.ready 는 모두가 마친 판 수. Lesson 에 그대로 넘겨도 된다
+   crew.outs                          수레마다, 판마다 버틴 시간 → <Rounds lines={[{ …, crowd: crew.outs }]} /> 로 겹쳐 그린다
    crew.look(100)                     100판을 마친 때의 모습들 → <Carts items={…} /> */
 import type { Curve } from './curve.ts';
 import { KNOTS } from './curve.ts';
@@ -21,6 +22,7 @@ export class Crew {
 	/** 수레마다, 판마다 [θ 일곱, 버틴 시간, 반대쪽을 해 볼 확률] */
 	#log: Float32Array | null = null;
 	constructor(size: number, total: number, make: (i: number) => Learner) { this.size = size; this.total = total; this.#team = Array.from({ length: size }, (_, i) => make(i)); }
+	get outs(): readonly (readonly number[])[] { return this.#team.map((c) => c.out); }
 	#write(i: number, n: number) { const c = this.#team[i], k = (i * (this.total + 1) + n) * (K + 2); this.#log!.set(c.curve.h, k); this.#log![k + K] = n ? c.out[n - 1] : 0; this.#log![k + K + 1] = c.doubt; }
 	work(ms: number, until = this.total) {
 		const end = performance.now() + ms, most = Math.min(until, this.total);

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Sim, Btn, Chart, Formula, Player, Runner, Slider, tex, fmt, josa, pct } from '#kit';
+	import { Sim, Btn, Chart, Formula, M, Player, Runner, Slider, tex, itex, fmt, josa, pct } from '#kit';
 	import type { Packed } from '#kit/nn.ts';
 	import { rng } from '../../kit/rng';
 	import Reading from '../../worlds/memory/Reading.svelte';
@@ -63,19 +63,20 @@
 	const names = (list: number[]) => list.map((i) => PEOPLE[i]).join('와 ');
 	const result = $derived(!said ? '' : !bad.length ? (known.length === 1 ? `${names(ok)}의 자리를 맞힙니다.` : `${known.length === 3 ? '세 사람' : names(ok)}의 자리를 모두 맞힙니다.`)
 		: bad.length === 1 ? `${names(bad)}가 ${PLACES[said[bad[0]]]}에 있다고 답합니다. 틀렸습니다. ${names(bad)}는 ${PLACES[real[bad[0]]]}에 있습니다.`
-		: ok.length ? `${names(ok)}의 자리만 맞히고 ${names(bad)}의 자리는 틀립니다.` : '아무의 자리도 맞히지 못합니다.');
+		: ok.length ? `${names(ok)}의 자리만 맞히고 ${names(bad)}의 자리는 틀립니다.` : '누구의 자리도 맞히지 못합니다.');
 	/** 손으로 바꾼 문 하나가 답을 바꾸지 못했을 때의 까닭 */
 	function why({ t, g, v }: { t: number; g: number; v: number }): string {
 		if (g > 2 || bad.includes(g)) return '';
 		const before = lines.some((l, i) => i < t && l.who === g), after = lines.some((l, i) => i >= t && i <= at && l.who === g);
 		if (!before) return v ? ` ${PEOPLE[g]}가 처음 움직인 문장이라 지울 옛 자리가 없었습니다.` : ` 아직 ${PEOPLE[g]}의 자리를 적기 전이라 지울 것이 없었습니다.`;
-		return v ? '' : after ? ` ${PEOPLE[g]}가 그 뒤에 움직인 자리는 새로 적었습니다.` : ' 다른 칸에 남은 흔적으로 되살렸습니다.';
+		return v ? '' : after ? ` ${PEOPLE[g]}가 그 뒤에 움직인 자리는 새로 적었습니다.` : ' 닫기 바로 앞에 내보낸 값과 다른 칸에 남은 흔적으로 되살렸습니다.';
 	}
 	const last = $derived(lines[at]);
 	const t0 = $derived(Math.floor((read - 1) / 3)), w0 = $derived((read - 1) % 3), line0 = $derived(lines[t0]);
-	/** 식에 넣을 낱말: 재생 중에는 지금 읽는 낱말, 다 읽었으면 마지막 문장의 첫 낱말 */
+	/** 식에 넣을 낱말: 재생 중에는 지금 읽는 낱말, 다 읽었으면 마지막 문장의 첫 낱말. 적힌 숫자끼리 셈이 맞도록 둘째 자리까지 반올림한 값으로 계산한다 */
 	const k0 = $derived(pos === null ? 3 * at : read - 1);
-	const sums = $derived(SAMPLE.map((j) => ({ f: steps[k0].keep![j], c: k0 ? steps[k0 - 1].line![j] : 0, i: steps[k0].write![j], g: steps[k0].fresh![j], v: steps[k0].line![j] })));
+	const two = (v: number) => Math.round(v * 100) / 100;
+	const sums = $derived(SAMPLE.map((j) => { const f = two(steps[k0].keep![j]), c = two(k0 ? steps[k0 - 1].line![j] : 0), i = two(steps[k0].write![j]), g = two(steps[k0].fresh![j]); return { f, c, i, g, v: f * c + i * g }; }));
 	/** 모든 문을 같은 비율로 맞췄을 때 처음 보는 이야기에서 맞힌 비율 */
 	const same = $derived(all === null ? null : score(m, STORIES, () => Math.cbrt(all! / 100)));
 	const series = $derived([{ name: 'RNN', data: RNN, tone: 'ink3' as const, dash: true }, { name: 'LSTM', data: LSTM, tone: 'model' as const }, ...(same ? [{ name: `모든 문을 ${all}%로`, data: same.by.map((v) => v * 100), tone: 'hand' as const }] : [])]);
@@ -92,7 +93,7 @@
 		ask: '유나가 병원으로 옮겨 갔다는 문장을 읽습니다. 기계는 기억 24칸을 어떻게 다룰까요?',
 		options: ['모두 지우고 새로 적는다', '유나의 자리가 적힌 칸만 지우고 새로 적는다', '지우지 않고 빈칸을 찾아 적는다'],
 		answer: 1,
-		because: '이 문장에서 유나 칸은 앞의 기억을 0% 남기고, 민수 칸은 92%, 태오 칸은 91%를 남깁니다. 어느 칸에 누구를 적을지는 사람이 정해 주지 않았습니다.',
+		because: '이 문장에서 유나 칸은 앞의 기억을 거의 다 지우고, 민수 칸과 태오 칸은 90%쯤 남깁니다. 어느 칸에 누구를 적을지는 사람이 정해 주지 않았습니다.',
 		check: '띠를 가로막은 문을 찾아보세요. 유나가 움직인 문장에서는 유나 칸의 문이, 태오가 움직인 문장에서는 태오 칸의 문이 닫혀 있습니다.'
 	}}
 	tries={[
@@ -105,19 +106,19 @@
 	pre="식 옆의 그래프에서 RNN과 LSTM의 줄(저마다 기계 10대가 처음 보는 이야기 4,000편을 읽은 평균), GRU와 48칸 RNN, 120문장짜리 이야기에서 맞힌 비율"
 >
 	{#snippet intro()}
-		<p>RNN과 같은 이야기를 읽지만 기억 칸마다 문이 있습니다. 문이 닫히면 앞의 기억이 지워지고, 열려 있으면 아래로 그대로 이어집니다.</p>
+		<p><span class="long">RNN처럼 이야기를 한 낱말씩 읽으며 세 사람의 자리를 기억합니다.</span> 기억 칸마다 문이 있어, 닫히면 앞의 기억이 지워지고 열려 있으면 아래로 그대로 이어집니다.</p>
 	{/snippet}
 
 	{#snippet stage()}
-		<Reading {lines} bind:at {cells} {answer} title="기억 24칸" groups={GROUPS} group={who} ongroup={(g) => (who = g)} {gate} ongate={flip} narrow reading={pos === null ? null : read - 1}
+		<div class="fit"><Reading {lines} bind:at {cells} {answer} title="기억 24칸" groups={GROUPS} group={who} ongroup={(g) => (who = g)} {gate} ongate={flip} narrow reading={pos === null ? null : read - 1}
 			onat={() => run.reset()} onplace={(p) => { to = p; run.reset(); }}>
-			{#snippet sideHead()}<span class="top">{PEOPLE[who]} 칸의 문 세 개</span><span class="gates tag"><span>남기기</span><span>쓰기</span><span>내보내기</span></span>{/snippet}
+			{#snippet sideHead()}<span class="top">{PEOPLE[who]} 칸의 문 세 개(진할수록 열림)</span><span class="gates tag"><span>남기기</span><span>쓰기</span><span>내보내기</span></span>{/snippet}
 			{#snippet side(t)}
 				<span class="gates" role="img" aria-label="{PEOPLE[who]} 칸의 문이 낱말마다 열린 정도. 남기기 {[0, 1, 2].map((w) => pct(open[3 * t + w][0])).join(', ')}. 쓰기 {[0, 1, 2].map((w) => pct(open[3 * t + w][1])).join(', ')}. 내보내기 {[0, 1, 2].map((w) => pct(open[3 * t + w][2])).join(', ')}">
 					{#each GATES as g, i (g)}<span>{#each [0, 1, 2] as w (w)}<i class={{ mine: i === 0 && t > 0 && (all !== null || `${t}-${who}` in hand) }} style:--v="{read > 3 * t + w ? (open[3 * t + w][i] * 100).toFixed(0) : 0}%"></i>{/each}</span>{/each}
 				</span>
 			{/snippet}
-		</Reading>
+		</Reading></div>
 	{/snippet}
 
 	{#snippet controls()}
@@ -128,7 +129,7 @@
 
 	{#snippet now()}
 		{#if !said}
-			<p>{josa(`‘${line0.words[w0]}’`, '을')} 읽었습니다. {t0 === 0 && w0 !== 1 ? '아직 지우거나 남길 앞의 기억이 없습니다.' : line0.who >= 0 && w0 === 0 ? `${PEOPLE[line0.who]} 칸은 앞의 기억을 ${pct(keep(t0, line0.who))}만 남깁니다.` : line0.who >= 0 && w0 === 1 ? `${PEOPLE[line0.who]} 칸에 새 자리를 적습니다.` : `앞의 기억을 민수 칸은 ${pct(keep(t0, 0))}, 유나 칸은 ${pct(keep(t0, 1))}, 태오 칸은 ${pct(keep(t0, 2))} 남깁니다.`}</p>
+			<p>{josa(`‘${line0.words[w0]}’`, '을')} 읽었습니다. {t0 === 0 && w0 !== 1 ? '아직 지우거나 남길 앞의 기억이 없습니다.' : line0.who >= 0 && w0 === 0 ? `${PEOPLE[line0.who]} 칸은 앞의 기억을 ${pct(keep(t0, line0.who))}${keep(t0, line0.who) < 0.5 ? '만' : ''} 남깁니다.` : line0.who >= 0 && w0 === 1 ? `${PEOPLE[line0.who]} 칸에 새 자리를 적습니다.` : `앞의 기억을 민수 칸은 ${pct(keep(t0, 0))}, 유나 칸은 ${pct(keep(t0, 1))}, 태오 칸은 ${pct(keep(t0, 2))} 남깁니다.`}</p>
 		{:else if all !== null}
 			<p>모든 문을 <b class="num">{all}%</b>로 맞췄습니다. {all === 0 ? '문장을 읽을 때마다 앞의 기억이 모두 지워집니다.' : all === 100 ? '아무것도 지우지 않아 새 자리가 옛 자리 위에 겹쳐 쌓입니다.' : `문장을 하나 읽을 때마다 앞의 기억이 ${all}%로 줄어듭니다.`}</p>
 			<p>{result}</p>
@@ -143,17 +144,17 @@
 	{/snippet}
 
 	{#snippet how()}
-		<p>기억 칸의 값은 위에서 아래로 그대로 내려옵니다. 낱말을 읽을 때마다 문 세 개가 0%에서 100% 사이로 열려, 앞의 값을 얼마나 남길지, 새 내용을 얼마나 쓸지, 답에 얼마나 내보낼지 정합니다.</p>
-		<p>남기는 문의 본래 이름은 ‘잊기 문(forget gate)’입니다. 이름과 거꾸로 1이면 다 남기고 0이면 다 지웁니다. 어느 낱말에서 문을 닫을지는 배우면서 스스로 정했습니다. 화면에는 같은 사람을 맡은 칸끼리 모아 그렸고, 맡은 사람이 흐릿하면 ‘나머지’에 넣었습니다.</p>
+		<p>세로줄 하나가 기억 칸 하나이고, 그 값은 위에서 아래로 내려옵니다. 낱말을 읽을 때마다 문 세 개가 0%에서 100% 사이로 열려, 앞의 값을 얼마나 남길지, 새 내용을 얼마나 쓸지, 밖으로 얼마나 내보낼지 정합니다. <span class="long">그림 오른쪽 표에 그 열린 정도가 있습니다. 한 문장에 세 칸씩인 것은 낱말이 셋이기 때문입니다.</span></p>
+		<p>남기는 문의 본래 이름은 ‘잊기 문(forget gate)’입니다. 이름과 거꾸로 1이면 다 남기고 0이면 다 지웁니다. 어느 낱말에서 문을 닫을지는 배우면서 스스로 정했습니다. 화면에는 같은 사람을 맡은 칸끼리 모아 그렸고, 누구를 맡았는지 뚜렷하지 않은 칸은 ‘나머지’에 넣었습니다.</p>
 		<p>GRU는 문을 두 개로 줄여, 쓰는 비율이 1에서 남기는 비율을 뺀 값으로 저절로 정해집니다. 이 문제에서는 GRU 열 대도 모두 100%를 맞혔습니다.</p>
 	{/snippet}
 
 	{#snippet formula()}
 		<Formula html={tex`\hand{f_t}=\sigma(W_f\,x_t+U_f\,h_{t-1}+b_f)`} say="남기는 비율 f t는 방금 읽은 낱말과 바로 앞의 기억에 가중치를 곱해 더한 값을 시그모이드에 넣은 것">
-			<span class="k-hand">f</span>가 남기는 비율입니다. 방금 읽은 낱말 x와 바로 앞에서 내보낸 기억 h로 계산하고, σ가 0과 1 사이로 눌러 줍니다. 쓰는 비율 i와 내보내는 비율 o도 가중치만 다른 같은 식입니다.
+			<M t={itex`\hand{f}`} />가 남기는 비율입니다. 방금 읽은 낱말 <M t={itex`x`} />와 바로 앞에서 내보낸 값 <M t={itex`h`} />에 배운 가중치 <M t={itex`W,U`} />를 곱해 더하고, <M t={itex`\sigma`} />가 그 합을 0과 1 사이로 누릅니다. <M t={itex`b`} />는 늘 더하는 값입니다. 쓰는 비율 <M t={itex`i`} />와 내보내는 비율 <M t={itex`o`} />도 가중치만 다른 같은 식입니다.
 		</Formula>
 		<Formula html={tex`\model{c_t}=\hand{f_t}\,c_{t-1}+i_t\,g_t\qquad h_t=o_t\tanh(c_t)`} say="새 기억 c t는 남기는 비율에 앞의 기억을 곱하고, 쓰는 비율에 새 내용을 곱해 더한 값. 내보내는 값 h t는 내보내는 비율에 c t의 하이퍼볼릭 탄젠트를 곱한 값">
-			c는 기억 칸의 값, g는 새 내용입니다. 띠에는 c를 tanh로 눌러 −1과 1 사이로 만든 값을 칠했습니다. 아래는 ‘{lines[Math.floor(k0 / 3)].words[k0 % 3]}’{josa(lines[Math.floor(k0 / 3)].words[k0 % 3], '을').slice(-1)} 읽을 때 칸 셋의 계산입니다.
+			<M t={itex`\model{c}`} />는 기억 칸의 값, <M t={itex`g`} />는 방금 읽은 낱말로 만든 새 내용입니다. 띠에는 <M t={itex`\model{c}`} />를 <M t={itex`\tanh`} />로 눌러 −1과 1 사이로 만든 값을 칠했습니다. 내보낸 <M t={itex`h`} />는 답을 고르고 다음 낱말의 문을 계산하는 데 씁니다. 아래는 ‘{lines[Math.floor(k0 / 3)].words[k0 % 3]}’{josa(lines[Math.floor(k0 / 3)].words[k0 % 3], '을').slice(-1)} 읽을 때 칸 셋의 계산입니다.
 			<span class="sums">
 				{#each sums as s, i (i)}<span>{PEOPLE[i]} 칸 하나</span><span class="num"><b class="k-hand">{fmt(s.f, 2)}</b> × {s.c < 0 ? `(${fmt(s.c, 2)})` : fmt(s.c, 2)} + {fmt(s.i, 2)} × {s.g < 0 ? `(${fmt(s.g, 2)})` : fmt(s.g, 2)} = <b class="k-model">{fmt(s.v, 2)}</b></span>{/each}
 			</span>
@@ -169,7 +170,7 @@
 	{/snippet}
 
 	{#snippet history()}
-		<p>1997년 호흐라이터와 슈미트후버가 순환 신경망이 오래전 정보를 잘 배우지 못하는 문제를 풀려고 발표했습니다. 호흐라이터가 1991년에 분석한 대로, 배울 때 되돌려 보내는 오차 신호가 앞쪽으로 갈수록 줄어드는 것이 원인이라고 보았습니다. 남기는 문은 1999년에 게르스와 슈미트후버, 커민스가 더했고, GRU는 2014년 조경현 연구진이 번역에 쓰려고 내놓았습니다.</p>
+		<p>호흐라이터와 슈미트후버가 순환 신경망이 오래전 정보를 잘 배우지 못하는 문제를 풀려고 1995년에 보고서로 먼저 내고, 고쳐서 1997년 학술지에 발표했습니다. 호흐라이터가 1991년에 분석한 대로, 배울 때 되돌려 보내는 오차 신호가 앞쪽으로 갈수록 줄어드는 것이 원인이라고 보았습니다. 남기는 문은 1999년에 게르스와 슈미트후버, 커민스가 더했고, GRU는 2014년 조경현 연구진이 번역에 쓰려고 내놓았습니다.</p>
 	{/snippet}
 </Sim>
 
@@ -182,4 +183,10 @@
 	.tag { font-size: 12px; height: auto; font-weight: 400; white-space: nowrap; }
 	.sums { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin-top: 8px; }
 	.sums .num { white-space: nowrap; }
+	/* 휴대전화 첫 화면에서 답 줄까지 보이도록 */
+	@media (max-width: 700px) {
+		.long { display: none; }
+		.fit :global(.reading) { --rh: 26px; }
+		.fit :global(.grip) { min-height: 28px; }
+	}
 </style>

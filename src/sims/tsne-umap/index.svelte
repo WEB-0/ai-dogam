@@ -40,8 +40,8 @@
 		rate: 45,
 		step() {
 			if (settled) begin();
-			/* 무리가 모이는 처음은 천천히, 갈수록 빨리 보여 준다 */
-			const n = way === 'umap' ? 3 : moves < EARLY + 10 ? 1 : moves < 150 ? 2 : 6;
+			/* 무리가 모이는 처음은 천천히, 갈수록 빨리 보여 준다. 이웃이 많으면 이은 선도 많아 한 번에 덜 옮긴다 */
+			const n = way === 'umap' ? (count > 30 ? 2 : 3) : moves < EARLY + 10 ? 1 : moves < 150 ? 2 : 6;
 			let more = true;
 			for (let k = 0; k < n && more; k++) more = map.step();
 			show();
@@ -206,23 +206,23 @@
 	{#snippet how()}
 		<p>먼저 글씨마다 다른 글씨를 얼마나 이웃으로 볼지 매깁니다. 몇 장쯤까지 볼지 정하는 것이 ‘이웃의 수’이고, {SNE}에서는 퍼플렉서티(perplexity)라고 부릅니다. 점은 PCA 지도의 자리에서 출발합니다. 이웃끼리는 당기고 나머지는 밀어내면서 500번 조금씩 움직입니다.</p>
 		<p>UMAP은 가까운 이웃 몇 개만 선으로 이어 두고 이은 점끼리만 당깁니다. 밀어낼 점은 제비뽑기로 몇 개씩 고릅니다. 점이 두 배가 되면 모든 짝은 네 배로 늘지만 이은 선은 두 배만 늘어서, 점이 많아도 셈이 가볍습니다.</p>
-		<p>둘 다 이웃이 곁에 있는지만 따집니다. 이웃이 아니면 두 배 멀든 다섯 배 멀든 똑같이 다루니 무리 사이의 거리는 지도에 남지 않습니다. 점이 듬성듬성한 무리에서는 더 멀리까지 이웃으로 보아서 무리의 크기도 남지 않습니다.</p>
+		<p>둘 다 이웃이 곁에 있는지만 따집니다. 이웃이 아니면 두 배 멀든 다섯 배 멀든 똑같이 다루니 무리 사이의 거리는 지도에 제대로 남지 않습니다. 점이 듬성듬성한 무리에서는 더 멀리까지 이웃으로 보아서 무리의 크기도 마찬가지입니다.</p>
 	{/snippet}
 
 	{#snippet formula()}
 		{#if way === 'tsne'}
 			<Formula html={tex`p_{j|i}=\frac{\exp(-d_{ij}^2/2\hand{\sigma_i}^2)}{\sum_{k\ne i}\exp(-d_{ik}^2/2\hand{\sigma_i}^2)}`} say="글씨 i가 글씨 j를 이웃으로 보는 정도는, 거리의 제곱을 시그마 제곱의 두 배로 나눈 것이 클수록 빠르게 작아지고, 모두 더하면 1">
-				{unit} i가 {unit} j를 이웃으로 보는 정도입니다. d는 {key === 'digits' ? '64칸으로 잰' : '원래 자리에서 잰'} 거리이고, 모두 더하면 1이 되게 나눕니다. <span class="k-hand">σ(시그마)</span>는 어디까지 이웃으로 볼지 정하는 폭입니다. {unit}마다 이웃의 수에 맞추어 따로 정합니다. {josa(one, '은')} 지금 σ가 {fmt(share.width, 2)}이고, 거리가 {fmt(far[0], 2)}인 가장 가까운 {unit}을 <b class="num">{fmt(share.p, 3)}</b>만큼 이웃으로 봅니다.
+				{unit} <M t={itex`i`} />가 {unit} <M t={itex`j`} />를 이웃으로 보는 정도입니다. <M t={itex`d`} />는 {key === 'digits' ? '64칸으로 잰' : '원래 자리에서 잰'} 거리이고, 모두 더하면 1이 되게 나눕니다. <M t={itex`\hand{\sigma}`} />(시그마)는 어디까지 이웃으로 볼지 정하는 폭입니다. {unit}마다 이웃의 수에 맞추어 따로 정합니다. {josa(one, '은')} 지금 <M t={itex`\hand{\sigma}`} />가 {fmt(share.width, 2)}이고, 거리가 {fmt(far[0], 2)}인 가장 가까운 {josa(unit, '을')} <b class="num">{fmt(share.p, 3)}</b>만큼 이웃으로 봅니다.
 			</Formula>
 			<Formula html={tex`\model{q_{ij}}=\frac{(1+\lVert \model{y_i}-\model{y_j}\rVert^2)^{-1}}{\sum_{k\ne l}(1+\lVert \model{y_k}-\model{y_l}\rVert^2)^{-1}}`} say="지도 위의 두 점을 이웃으로 보는 정도는 1 더하기 거리 제곱의 역수를, 모든 짝에서 더한 값으로 나눈 것">
 				<span class="k-model">지도 위의 두 점</span>을 이웃으로 보는 정도입니다. 앞의 식보다 천천히 줄어드는 t 분포 곡선을 썼습니다. 조금 떨어진 점을 지도에서 넉넉히 떼어 놓아도 되어서 가운데로 몰리지 않습니다. {SNE}의 t가 이 곡선입니다.
 			</Formula>
 			<Formula html={tex`C=\sum_{i\ne j}p_{ij}\log\frac{p_{ij}}{\model{q_{ij}}}=\err{\live{C}{0.81}}`} live={{ C: fmt(loss, 2) }} say="C는 모든 짝에서 p 곱하기, p 나누기 q의 로그를 더한 값">
-				p와 <span class="k-model">q</span>가 어긋난 만큼을 모두 모은 <span class="k-err">틀린 정도(손실)</span>입니다. 이웃을 멀리 떼어 놓으면 크게 늘지만, 원래 먼 짝은 더 멀리 두든 덜 멀리 두든 거의 바뀌지 않습니다. 점은 이 값이 줄어드는 쪽으로 움직입니다. <M t={itex`p_{ij}`} say="피 아이 제이" />는 i와 j가 서로를 보는 정도를 평균한 것입니다.
+				<M t={itex`p`} />와 <M t={itex`\model{q}`} />가 어긋난 만큼을 모두 모은 <span class="k-err">틀린 정도(손실)</span>입니다. 이웃을 멀리 떼어 놓으면 크게 늘지만, 원래 먼 짝은 더 멀리 두든 덜 멀리 두든 거의 바뀌지 않습니다. 점은 이 값이 줄어드는 쪽으로 움직입니다. <M t={itex`p_{ij}`} say="피 아이 제이" />는 <M t={itex`i`} />와 <M t={itex`j`} />가 서로를 보는 정도를 평균한 것입니다.
 			</Formula>
 		{:else}
 			<Formula html={tex`v_{j|i}=\exp\!\left(-\frac{d_{ij}-\rho_i}{\hand{\sigma_i}}\right)`} say="i가 j에게 이은 선의 세기는, 거리에서 로를 뺀 것을 시그마로 나눈 값이 클수록 빠르게 작아진다">
-				{unit} i가 이웃 j에게 이은 선의 세기입니다. ρ(로)는 가장 가까운 이웃까지의 거리여서, 그 선의 세기는 언제나 1입니다. <span class="k-hand">σ(시그마)</span>는 이웃의 수에 맞추어 정합니다. {one}에서는 ρ가 {fmt(tied.rho, 2)}, σ가 {fmt(tied.s, 2)}이고, 거리가 {fmt(far[1], 2)}인 둘째로 가까운 {unit}에 이은 선의 세기가 <b class="num">{fmt(tied.w[1], 2)}</b>입니다. 이웃의 수를 넘어선 {unit}과는 잇지 않습니다.
+				{unit} <M t={itex`i`} />가 이웃 <M t={itex`j`} />에게 이은 선의 세기입니다. <M t={itex`\rho`} />(로)는 가장 가까운 이웃까지의 거리여서, 그 선의 세기는 언제나 1입니다. <M t={itex`\hand{\sigma}`} />(시그마)는 이웃의 수에 맞추어 정합니다. {one}에서는 <M t={itex`\rho`} />가 {fmt(tied.rho, 2)}, <M t={itex`\hand{\sigma}`} />가 {fmt(tied.s, 2)}이고, 거리가 {fmt(far[1], 2)}인 둘째로 가까운 {unit}에 이은 선의 세기가 <b class="num">{fmt(tied.w[1], 2)}</b>입니다. 이웃의 수를 넘어선 {josa(unit, '과')}는 잇지 않습니다.
 			</Formula>
 			<Formula html={tex`w_{ij}=v_{j|i}+v_{i|j}-v_{j|i}\,v_{i|j}`} say="두 점을 이은 선의 세기는 양쪽에서 매긴 세기를 더하고 둘의 곱을 뺀 값">
 				양쪽에서 이은 선을 하나로 합칩니다. 한쪽만 이웃으로 보아도 선이 남습니다. 센 선일수록 두 점을 자주 당깁니다.
@@ -234,7 +234,7 @@
 	{/snippet}
 
 	{#snippet graph()}
-		<Chart label="거리에 따라 이웃으로 보는 정도" series={lines} x={[0, key === 'three' ? WINDOW : far[far.length - 1]]} y={[0, 100]} zero height={260} vline={key === 'three' ? { at: 5, text: '기준에서 넓은 무리까지' } : undefined} xlabel="{key === 'three' ? '그 점' : one}에서 잰 거리 ({key === 'digits' ? '64칸' : '원래 자리'})" ylabel="이웃으로 보는 정도 (가장 가까운 {unit}을 100으로)" />
+		<Chart label="거리에 따라 이웃으로 보는 정도" series={lines} x={[0, key === 'three' ? WINDOW : far[far.length - 1]]} y={[0, 100]} zero height={260} vline={key === 'three' ? { at: 5, text: '기준에서 넓은 무리까지' } : undefined} xlabel="{key === 'three' ? '그 점' : one}에서 잰 거리 ({key === 'digits' ? '64칸' : '원래 자리'})" ylabel="이웃으로 보는 정도 (가장 가까운 {josa(unit, '을')} 100으로)" />
 		{#if key !== 'three'}
 			<p class="note">이웃의 수를 늘리면 곡선이 오른쪽으로 넓어집니다. 지금은 거리 {fmt(edge[0], 1)}보다 먼 {unit} {int(lost)}{key === 'digits' ? '장이' : '개가'} 모두 1에도 못 미칩니다. 이 {unit}들이 얼마나 먼지는 지도에 거의 전해지지 않습니다.</p>
 		{:else}

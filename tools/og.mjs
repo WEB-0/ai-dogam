@@ -9,7 +9,7 @@ let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = 
 let b; try { b = await pw.chromium.connect(fs.readFileSync(path.join(root, '.svelte-kit/browser.txt'), 'utf8'), { timeout: 4000 }); } catch { b = await pw.chromium.launch(); }
 const NAME = fs.readFileSync(path.join(root, 'src/data/site.ts'), 'utf8').match(/NAME = '([^']+)'/)[1];
 /* [쪽, 누를 해 보기(없으면 −1), 기다릴 시간(초), 그림의 가로 자리 0…1] */
-const PLATES = [['a-star', 0, 16, 0.5], ['gradient-descent', 0, 16, 0.35], ['svm', -1, 0, 0.5], ['gmm', -1, 0, 0.6], ['cnn', -1, 0, 0], ['attention', -1, 0, 0.5]];
+const PLATES = [['a-star', 0, 6, 0.5], ['gradient-descent', 0, 16, 0.35], ['svm', -1, 0, 0.5], ['gmm', -1, 0, 0.6], ['cnn', -1, 0, 0], ['attention', -1, 0, 0.5]];
 const W = 1200, H = 630, w = 232, h = 236;
 
 const shots = await Promise.all(PLATES.map(async ([slug, t, wait, at]) => {
