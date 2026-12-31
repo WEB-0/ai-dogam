@@ -150,7 +150,7 @@
 
 	{#snippet formula()}
 		<Formula html={tex`P=\sum_{k>M/2}\Pr(\text{M개 가운데 k개가 맞음})=\live{ind}{00\%}`} live={{ ind: pct(alone(crew.map((k) => score[k]))) }} say="절반 넘는 모델이 맞을 확률을 모두 더한 값">
-			모델들이 <b>서로 상관없이</b> 틀린다고 치고 저마다의 점수만으로 셈한 투표 점수입니다. 지금 켜 둔 모델이 실제로 투표하면 <span class="k-model">{pct(truth.filter((y, j) => vote(crew.map((k) => said[k][j])) === y).length / N)}</span>입니다. {#if M % 2}틀리는 펭귄이 겹칠수록 셈한 값에 못 미칩니다.{:else}표가 반으로 갈린 경우는 절반만 맞힌다고 셈했습니다. 실제로는 더 확신하는 쪽을 따르므로 셈한 값보다 높을 때도 있습니다.{/if}
+			모델들이 <b>서로 상관없이</b> 틀린다고 치고 저마다의 점수만으로 계산한 투표 점수입니다. 지금 켜 둔 모델이 실제로 투표하면 <span class="k-model">{pct(truth.filter((y, j) => vote(crew.map((k) => said[k][j])) === y).length / N)}</span>입니다. {#if M % 2}틀리는 펭귄이 겹칠수록 계산한 값에 못 미칩니다.{:else}표가 반으로 갈린 경우는 절반만 맞힌다고 계산했습니다. 실제로는 더 확신하는 쪽을 따르므로 계산한 값보다 높을 때도 있습니다.{/if}
 		</Formula>
 		<Formula html={tex`s=\sum_{m}\model{w_m}\,(2p_m-1)+\model{w_0}`} say="s는 모델마다 믿음 w와 답의 세기를 곱해 모두 더한 값">
 			스태킹이 답을 정하는 식입니다. p<sub>m</sub>은 모델 m이 말한 수컷일 확률입니다. 2p<sub>m</sub>−1은 틀림없이 수컷이라고 하면 1, 반반이라고 하면 0, 틀림없이 암컷이라고 하면 −1이 됩니다. <span class="k-model">w<sub>m</sub></span>은 그 모델을 믿는 정도로, 0보다 작아지지 않게 두었습니다. <span class="k-model">w<sub>0</sub></span>은 모두 반반이라고 할 때 어느 쪽으로 기울지 정하는 수입니다. s가 0보다 크면 수컷이라고 답합니다.

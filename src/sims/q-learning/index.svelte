@@ -29,7 +29,7 @@
 		reset() { n = 1; k = END; peek = own = false; run.rate = 8; }
 	});
 	function game() { whole = true; run.step(); whole = false; }
-	/* 비율을 정하면 끝까지 배운 결과가 바로 보인다. ‘배우기’를 누르면 처음부터 배운다 */
+	/* 비율을 정하면 끝까지 배운 결과가 바로 보인다. ‘학습시키기’를 누르면 처음부터 배운다 */
 	function result() { if (run.playing) return; run.count = 0; run.done = false; peek = true; n = ALL; k = END; }
 	function go(e: number, at: { n: number; k: number }) { eps = e; run.reset(); n = at.n; k = at.k; run.count = at.n; }
 
@@ -172,7 +172,7 @@
 	{/snippet}
 
 	{#snippet controls()}
-		<Player {run} play="배우기" step="한 걸음" always />
+		<Player {run} play="학습시키기" step="한 걸음" always />
 		<Btn onclick={game} disabled={run.done}>한 판</Btn>
 		<Slider label="아무 쪽으로나 가 보는 비율 ε (탐험)" bind:value={eps} min={0} max={0.5} step={0.05} f={(v) => pct(v)} ends={['늘 배운 대로', '절반은 아무렇게나']} onchange={result} />
 	{/snippet}
@@ -211,7 +211,7 @@
 				<b>Q-러닝.</b> Q(s, a)는 칸 s에 적어 둔 a 방향의 점수, α는 한 번에 고치는 정도로 여기서는 0.1입니다. <span class="k-err">r</span>은 이번 걸음에 받은 점수, <span class="k-model">max</span>는 다음 칸 s′에 적힌 네 점수 가운데 가장 큰 것입니다.
 			</Formula>
 			<Formula html={tex`\begin{aligned}&Q(s,a)\leftarrow Q(s,a)+\alpha\,\bigl(\err{r}+\model{Q(s',a')}-Q(s,a)\bigr)\\&\live{v}{0.0}+0.1\times\bigl(\err{-1}+\model{\live{u}{0.0}}-\live{w}{0.0}\bigr)=\live{n}{-0.1}\end{aligned}`} live={live(fB)} say="살사. 칸 에스에서 에이 쪽으로 가는 점수를, 알파 곱하기, 받은 점수 알 더하기 다음 칸에서 실제로 고른 방향의 점수에서 지금 점수를 뺀 만큼 고친다">
-				<b>SARSA.</b> <span class="k-model">a′</span>은 다음 칸에서 실제로 고른 방향입니다. {fB.seen < fB.top - 0.05 ? `다음 칸에서 가장 큰 점수는 ${fmt(fB.top, 1)}이지만, 실제로 고른 방향의 ${josa(fmt(fB.seen, 1), '을')} 썼습니다.` : '방금은 가장 큰 점수를 골랐으므로 Q-러닝과 셈이 같습니다.'}
+				<b>SARSA.</b> <span class="k-model">a′</span>은 다음 칸에서 실제로 고른 방향입니다. {fB.seen < fB.top - 0.05 ? `다음 칸에서 가장 큰 점수는 ${fmt(fB.top, 1)}이지만, 실제로 고른 방향의 ${josa(fmt(fB.seen, 1), '을')} 썼습니다.` : '방금은 가장 큰 점수를 골랐으므로 Q-러닝과 계산이 같습니다.'}
 			</Formula>
 		</div>
 	{/snippet}
@@ -236,7 +236,7 @@
 	{/snippet}
 
 	{#snippet history()}
-		<p>1989년 크리스 왓킨스가 케임브리지 대학교 박사 논문에서 Q-러닝을 내놓았습니다. 실제로 고른 방향의 점수를 쓰는 방법은 1994년 같은 대학교의 개빈 러머리와 마헤산 니란잔이 발표했습니다. 셈에 쓰는 칸 s, 방향 a, 점수 r, 다음 칸 s, 다음 방향 a를 늘어놓은 SARSA라는 이름은 리처드 서튼이 제안했습니다.</p>
+		<p>1989년 크리스 왓킨스가 케임브리지 대학교 박사 논문에서 Q-러닝을 내놓았습니다. 실제로 고른 방향의 점수를 쓰는 방법은 1994년 같은 대학교의 개빈 러머리와 마헤산 니란잔이 발표했습니다. 계산에 쓰는 칸 s, 방향 a, 점수 r, 다음 칸 s, 다음 방향 a를 늘어놓은 SARSA라는 이름은 리처드 서튼이 제안했습니다.</p>
 		<p>이 절벽 길은 서튼과 앤드루 바토가 쓴 강화 학습 교과서의 예제를 조금 줄이고, 떨어지면 출발점으로 돌아가는 대신 판이 끝나게 바꾼 것입니다.</p>
 	{/snippet}
 </Sim>

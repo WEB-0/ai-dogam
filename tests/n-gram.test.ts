@@ -155,7 +155,7 @@ describe('쪽에 적은 말', () => {
 		expect(piece(w.ids[26])).toBe('목도리'); expect(after('함께 찾아 주셨다.')).toEqual({ 마침내: 1, 연필: 1, 목도리: 1 });
 		expect(g.look(w.ids.slice(0, 26), 5).places).toHaveLength(3);
 	});
-	it('여기까지만 된다: 네 낱말의 가짓수', () => {
+	it('‘한계’: 네 낱말의 가짓수', () => {
 		const seen = new Set<string>();
 		for (let i = 4; i < g.flat.length; i++) { const c = g.flat.slice(i - 4, i); if (g.flat[i] !== BOS && !c.includes(BOS) && !c.includes(EOS)) seen.add(c.join()); }
 		expect(seen.size).toBe(FOUR.kinds);

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Sim, Btn, Chart, Formula, Player, Runner, Slider, tex, fmt, josa, pct } from '#kit';
+	import { Sim, Btn, Chart, Formula, M, Player, Runner, Slider, itex, tex, fmt, josa, pct } from '#kit';
 	import type { Packed } from '#kit/nn.ts';
 	import Reading from '../../worlds/memory/Reading.svelte';
 	import { best, Machine, trace } from '../../worlds/memory/cells';
@@ -54,8 +54,8 @@
 <Sim
 	legend={[
 		{ tone: 'hand', text: '묻는 자리(끌기)', mark: 'line' },
-		{ tone: 'model', text: '양수인 칸', mark: 'square' },
-		{ tone: 'err', text: '음수인 칸', mark: 'square' }
+		{ tone: 'model', text: '양수', mark: 'square' },
+		{ tone: 'err', text: '음수', mark: 'square' }
 	]}
 	predict={{
 		ask: '민수가 간 곳을 읽은 뒤로 문장을 계속 더 읽힙니다. 기계는 언제부터 민수의 자리를 틀릴까요?',
@@ -71,7 +71,8 @@
 		{ title: '운 좋게 배운 기계로 바꾸기', look: '같은 이야기로 똑같이 가르쳤고 처음 값만 달랐습니다. 이 기계는 열한 문장 뒤에도 민수의 자리를 맞힙니다. 한 대만 가르쳐 보고 RNN이 다 이렇다고 여기면 안 됩니다.', run: () => show({ at: 11, luck: true }) }
 	]}
 	change={{ from: 'mlp', text: '숨은 칸의 값(여기서는 기억 24칸)을 버리지 않고, 다음 낱말을 읽을 때 다시 넣습니다.' }}
-	pre="식 옆의 그래프와 그 아래의 비율, 예상하기의 풀이와 ‘한계’에 나오는 비율(기계 10대가 처음 보는 이야기를 읽은 결과)"
+	data="이야기 (직접 만듦, CC0)"
+	pre="기계의 가중치(이야기로 미리 배움), 식 옆의 그래프와 그 아래의 비율, 예상하기의 풀이와 ‘한계’에 나오는 비율(기계 10대가 처음 보는 이야기를 읽은 결과)"
 >
 	{#snippet intro()}
 		<p>세 사람이 이곳저곳으로 옮겨 다니는 이야기입니다. 기계는 한 낱말씩 읽으면서 숫자 24칸에 기억을 적습니다. 지나간 글은 다시 볼 수 없고, 답할 때는 이 24칸만 봅니다.</p>
@@ -87,9 +88,11 @@
 	{/snippet}
 
 	{#snippet controls()}
-		<Player {run} play="처음부터 읽기" step="한 낱말" reset="다 읽은 모습" />
-		<Slider label="민수가 움직인 뒤 더 읽은 문장" bind:value={at} min={0} max={LENGTH - 1} step={1} f={(v) => v + '개'} onchange={whole} />
-		<Btn onclick={() => { seed++; to = null; pick = { t: 0, w: 1 }; run.reset(); }}>다른 이야기</Btn>
+		<Player {run} play="처음부터 읽기" step="한 낱말" reset="끝까지" />
+		<div class="one">
+			<Slider label="민수가 움직인 뒤 읽은 문장" bind:value={at} min={0} max={LENGTH - 1} step={1} f={(v) => v + '개'} onchange={whole} />
+			<Btn onclick={() => { seed++; to = null; pick = { t: 0, w: 1 }; run.reset(); }}>다른 이야기</Btn>
+		</div>
 		{#if luck}<Btn onclick={() => { luck = false; run.reset(); }}>보통 기계로 돌아가기</Btn>{/if}
 	{/snippet}
 
@@ -117,7 +120,7 @@
 
 	{#snippet formula()}
 		<Formula html={tex`\model{h_t}=\tanh(W\,x_t+U\,\model{h_{t-1}}+b)`} say="새 기억 h t는 방금 읽은 낱말 x t와 바로 앞의 기억 h t 빼기 1에 가중치를 곱해 더하고 하이퍼볼릭 탄젠트에 넣은 값">
-			x는 방금 읽은 낱말을 나타내는 숫자 묶음이고, <span class="k-model">h</span>가 기억 24칸입니다. 아래에 붙은 t는 지금, t−1은 바로 앞을 가리킵니다. W는 낱말을, U는 앞의 기억을 얼마나 섞을지 정하는 가중치이고 b는 칸마다 더해 주는 수(편향)입니다. 셋 다 배울 때만 바뀌고 읽는 동안에는 늘 같습니다. tanh는 결과를 −1과 1 사이로 눌러 줍니다.
+			<M t={itex`x`} />는 방금 읽은 낱말을 나타내는 숫자 묶음이고, <M t={itex`\model{h}`} />가 기억 24칸입니다. 아래에 붙은 <M t={itex`t`} />는 지금, <M t={itex`t-1`} />은 바로 앞을 가리킵니다. <M t={itex`W`} />는 낱말을, <M t={itex`U`} />는 앞의 기억을 얼마나 섞을지 정하는 가중치이고 <M t={itex`b`} />는 칸마다 더해 주는 수(편향)입니다. 셋 다 배울 때만 바뀌고 읽는 동안에는 늘 같습니다. tanh는 결과를 −1과 1 사이로 눌러 줍니다.
 		</Formula>
 		<Formula html={tex`\frac{\text{지금 남은 흔적}}{\text{처음 흔적}}=\live{r}{0.92}^{\,\hand{\live{k}{5}}}=\model{\live{x}{0.57}}`} live={{ r: at > pick.t ? fmt(rate, 2) : '–', k: at > pick.t ? at - pick.t : '–', x: at > pick.t ? fmt(share, 2) : '–' }} say="지금 남은 흔적을 처음 흔적으로 나눈 값은 한 문장마다 남는 비율을 지나간 문장 수만큼 거듭 곱한 값">
 			고른 낱말의 흔적은 한 문장을 지날 때마다 평균 몇 배로 줄었을까요? 그 배수를 지나간 문장 수만큼 거듭 곱하면 지금 남은 양이 됩니다. 1보다 조금만 작아도 여러 번 곱하면 0에 가까워집니다.
@@ -143,4 +146,10 @@
 <style>
 	.note { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink2); }
 	.bar { display: block; height: 14px; min-width: 2px; background: var(--model); border-radius: 0 3px 3px 0; }
+	.one { display: contents; }
+	/* 휴대전화에서는 막대와 단추를 한 줄에 놓아 조작부를 낮춘다. 그래야 화면 아래에 붙고 답 줄도 덜 가린다 */
+	@media (max-width: 700px) {
+		.one { display: flex; flex: 1 1 100%; align-items: flex-end; gap: 14px; min-width: 0; }
+		.one > :global(:first-child) { flex: 1 1 0; min-width: 0; }
+	}
 </style>

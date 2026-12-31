@@ -21,7 +21,12 @@
 		const over = Math.max(0, down - (H - 9));
 		return a <= b ? { win: up - over, lose: down - over } : { win: down - over, lose: up - over };
 	});
-	const say = $derived(last ? `고른 것마다 고른 답과 버린 답의 확률이 처음의 몇 배인지 견준 그림. 마지막으로 고른 답 ${says(times[last.win])}, 버린 답 ${says(times[last.lose])}` : '고른 것마다 고른 답과 버린 답의 확률이 처음의 몇 배인지 견줄 그림. 아직 고른 것이 없다');
+	/* 고른 답까지 모두 처음보다 내려가면 가장 높은 점은 ‘처음 그대로’ 선에 붙어 보인다. 선 위가 비는 이때만 몇 배인지 적어 준다 */
+	const peak = $derived.by(() => {
+		const v = Math.max(0, ...list.flatMap((q) => [times[q.win], times[q.lose]])), i = list.findIndex((q) => times[q.win] === v);
+		return v < 0.995 && i >= 0 && list[i].win !== last.win ? { i, v } : null;
+	});
+	const say = $derived(last ? `고른 것마다 고른 답과 버린 답의 확률이 처음의 몇 배인지 견준 그림. 마지막으로 고른 답 ${says(times[last.win])}, 버린 답 ${says(times[last.lose])}${peak ? `. 가장 높은 점도 ${says(peak.v)}` : ''}` : '고른 것마다 고른 답과 버린 답의 확률이 처음의 몇 배인지 견줄 그림. 아직 고른 것이 없다');
 </script>
 
 <div class="gaps" role="img" aria-label={say} style:--h="{H}px">
@@ -37,6 +42,7 @@
 		{#if tags && last}
 			<span class="tag" style:left="{x(list.length - 1)}%" style:top="{tags.win}px"><b>고른 답 {says(times[last.win])}</b></span>
 			<span class="tag" style:left="{x(list.length - 1)}%" style:top="{tags.lose}px">버린 답 {says(times[last.lose])}</span>
+			{#if peak}<span class="tag" style:left="{Math.min(x(peak.i), 45)}%" style:top="{y(1) - 14}px">가장 높은 점도 <b>{says(peak.v)}</b></span>{/if}
 			<small class="end" style:left="{x(list.length - 1)}%">번째 고르기</small>
 		{:else}
 			<div class="pick none" style:left="{x(0)}%"><b style:top="{y(1)}px"></b></div>

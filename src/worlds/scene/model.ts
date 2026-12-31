@@ -136,7 +136,7 @@ const FILE: Record<Head | 'backbone', () => Promise<{ default: unknown }>> = {
 	mask: () => import('./weights/mask.json'), pose: () => import('./weights/pose.json'), prompt: () => import('./weights/prompt.json'), present: () => import('./weights/present.json')
 };
 /** 보폭 2, 벌림 2, ReLU 가 없는 층. 나머지는 보폭 1 · ReLU */
-const HALF = new Set(['c1', 'c2', 'c4', 'y0', 'r0']), WIDE = new Set(['c6', 'p2', 'q5']), BARE = new Set(['y2', 'r2', 'b2', 'g2', 'u3', 'n3', 'm3', 'p4', 'q2', 'q6', 's2']);
+const HALF = new Set(['c1', 'c2', 'c4', 'y0', 'r0']), WIDE = new Set(['c6', 'm2', 'm4', 'p2', 'q5']), BARE = new Set(['y2', 'r2', 'b2', 'g2', 'u3', 'n3', 'm6', 'p4', 'q2', 'q6', 's2']);
 export function layersOf(p: Packed): Record<string, Layer> {
 	const t = unpack(p), out: Record<string, Layer> = {};
 	for (const n of new Set(Object.keys(t).map((k) => k.slice(0, -2)))) {
@@ -180,6 +180,8 @@ function steps(n: number, w: number, from: number, to: number): { lo: Int32Array
 	for (let i = 0; i < n; i++) { const u = lim(((from + ((to - from) * (i + 0.5)) / n) * w) / 96 - 0.5, 0, w - 1); lo[i] = Math.floor(u); hi[i] = Math.min(w - 1, lo[i] + 1); t[i] = u - lo[i]; }
 	return { lo, hi, t };
 }
+/** 상자를 특징 지도의 칸(12×12 지도에서는 8)에 맞춰 반올림한다. 한 변은 적어도 한 칸 */
+export function snapBox(b: Box): Box { const r = (v: number) => Math.round(v / CELL) * CELL, x = r(b[0]), y = r(b[1]); return [x, y, Math.max(x + CELL, r(b[2])), Math.max(y + CELL, r(b[3]))]; }
 /** 상자를 품는 정사각형 */
 export function squareOf(b: Box, k = 1.15): Box { const x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2, s = (Math.max(b[2] - b[0], b[3] - b[1]) * k) / 2; return [x - s, y - s, x + s, y + s]; }
 
@@ -240,9 +242,10 @@ export function makeModel(W: Record<string, Layer>): SceneModel {
 	};
 
 	const maskHead = (f: Feat, box: Box, cls: number, { snap = false } = {}): MaskOut => {
-		/* snap: 특징 지도의 칸(12×12 지도에서는 8)에 맞춰 반올림한 자리를 읽고, 결과는 원래 상자에 놓는다 */
-		const r = (v: number) => Math.round(v / CELL) * CELL, from: Box = snap ? [r(box[0]), r(box[1]), Math.max(r(box[0]) + CELL, r(box[2])), Math.max(r(box[1]) + CELL, r(box[3]))] : box;
-		const o = L('m3', L('m2', up2(L('m1', L('m0', roiAlign([f.f48, f.f24, f.f12], from, 14)))))), prob = o.data.slice(cls * 784, (cls + 1) * 784).map(sig);
+		/* snap: 반올림한 자리를 읽고, 결과는 원래 상자에 놓는다 */
+		let x = roiAlign([f.f48, f.f24, f.f12], snap ? snapBox(box) : box, 14);
+		for (const k of ['m0', 'm1', 'm2', 'm3', 'm4']) x = L(k, x);
+		const prob = L('m6', L('m5', up2(x))).data.slice(cls * 784, (cls + 1) * 784).map(sig);
 		return { prob, size: 28, box, paste: (size = 96) => paste(prob, 28, box, size) };
 	};
 

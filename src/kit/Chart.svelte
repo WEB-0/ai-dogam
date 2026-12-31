@@ -103,7 +103,7 @@
 		<svg width={W} {height} viewBox="0 0 {W} {height}" role="img" aria-label={label} onpointermove={move} onpointerleave={() => (hover = null)} onpointerdown={move}>
 			{#each ty as v (v)}
 				<line class="grid" x1={L} x2={W - R} y1={B - ((v - yd[0]) / (yd[1] - yd[0])) * (B - T)} y2={B - ((v - yd[0]) / (yd[1] - yd[0])) * (B - T)} />
-				<text class="tick" x={L - 8} y={B - ((v - yd[0]) / (yd[1] - yd[0])) * (B - T) + 4.5} text-anchor="end">{log ? (v > 2.9 ? int(10 ** v) : String(Number((10 ** v).toPrecision(1)))) : fy ? fy(v) : tickText(v, step(ty))}</text>
+				<text class="tick" x={L - 8} y={B - ((v - yd[0]) / (yd[1] - yd[0])) * (B - T) + 4.5} text-anchor="end">{log ? (fy ? fy(10 ** v) : v > 2.9 ? int(10 ** v) : String(Number((10 ** v).toPrecision(1)))) : fy ? fy(v) : tickText(v, step(ty))}</text>
 			{/each}
 			<line class="axis" x1={L} x2={W - R} y1={B} y2={B} />
 			{#each tx as v (v)}{const t = $derived(fx ? fx(v) : tickText(v, step(tx)))}<text class="tick" x={Math.min(sx(v), W - roughWidth(t) / 2)} y={B + 18} text-anchor="middle">{t}</text>{/each}

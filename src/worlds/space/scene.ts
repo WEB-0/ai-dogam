@@ -21,7 +21,7 @@
 */
 import { ASPECT, orbit, type Cam, type Pose } from './camera.ts';
 
-export const SPACE_SOURCE = '집과 나무 모형은 직접 만듦, CC0';
+export const SPACE_SOURCE = '집과 나무 모형 (직접 만듦, CC0)';
 /** 모형의 길이 1이 몇 cm 인가 */
 export const CM = 10;
 

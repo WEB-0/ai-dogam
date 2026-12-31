@@ -21,6 +21,8 @@
 		cross?: boolean;
 		/** oncut 이 있을 때 누를 수 있는 줄인지. 주지 않으면 점선이 아닌 줄은 모두 눌린다. true 이면 손을 뗄 때 불려, 그 위로 쪽을 넘겨도 눌리지 않는다 */
 		tap?: boolean;
+		/** 점만큼 굵은 줄에. 줄을 점 한가운데까지 넣어, 모난 끝이 점 옆으로 삐져나오지 않게 한다 */
+		tuck?: boolean;
 	}
 	/** under·over 조각에 함께 넘기는 것: 사람의 화면 자리, 줄이 지나는 길, 크기 비율 */
 	export interface Tool { at: (i: number) => { x: number; y: number; r: number }; arc: (t: Tie, bend?: number) => Arc | null; k: number }
@@ -54,6 +56,7 @@
 	}
 	let { dots, ties, label, x = VIEW.x, y = VIEW.y, aspect = 1.39, maxHeight = 430, picked = null, onpick, drag = null, onjoin, onmove, ondrop, oncut, under, over }: Props = $props();
 
+	let quiet = $state(false); // 손으로 누른 점에는 키보드 초점 테두리를 두르지 않는다
 	let held = $state(-1), moved = $state(false), tip = $state.raw({ x: 0, y: 0 }), onto = $state(-1);
 	let from = $state(-1), focus = $state(-1); // 키보드로 이을 때
 	let press = { x: 0, y: 0 };
@@ -78,7 +81,7 @@
 		};
 		const arc = (t: Tie, bend?: number): Arc | null => {
 			const a = p[t.a], b = p[t.b], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
-			const start = a.r + (t.arrow ? 3 : 0), end = b.r + (t.arrow ? 4 : 0), room = L - start - end;
+			const start = t.tuck ? 0 : a.r + (t.arrow ? 3 : 0), end = t.tuck ? 0 : b.r + (t.arrow ? 4 : 0), room = L - start - end;
 			if (room < 3) return null;
 			const v = bend ?? lean(t, dx, dy, L), c: [number, number] = [(a.x + b.x) / 2 - dy * v, (a.y + b.y) / 2 + dx * v];
 			const w = t.width ?? 1.5, hl = t.arrow ? Math.min((7 + 1.5 * w) * Math.max(0.8, k), room * 0.7) : 0, hw = hl * 0.62;
@@ -94,6 +97,7 @@
 		held = i; moved = false; from = -1; press = tip = spot(e, s);
 		const el = e.currentTarget as SVGElement;
 		el.setPointerCapture(e.pointerId); el.focus({ preventScroll: true }); e.preventDefault();
+		quiet = true; // 앞에 있던 점이 초점을 잃으며 quiet 을 끈 다음이라야 한다
 	}
 	function move(e: PointerEvent, s: Scale) {
 		if (held < 0) return;
@@ -111,6 +115,7 @@
 		else if (drag === 'move') ondrop?.(i, { x: s.ix(tip.x), y: s.iy(tip.y) });
 	}
 	function key(e: KeyboardEvent, i: number) {
+		quiet = false;
 		if (e.key === 'Escape') { from = -1; return; }
 		if (e.key !== 'Enter' && e.key !== ' ') return;
 		e.preventDefault();
@@ -159,7 +164,7 @@
 		{#each dots as d, i (i)}
 			{const p = $derived(t.at(i))}
 			{#if live}
-				<g {@attach openSvg} data-grab={drag ? '' : undefined} class={['dot', { held: held === i, still: !drag }]} transform="translate({p.x} {p.y})" role="button" tabindex="0" aria-label={d.say} onpointerdown={(e) => down(e, i, s)} onpointermove={(e) => move(e, s)} onpointerup={() => up(s)} onpointercancel={() => { held = -1; onto = -1; }} onkeydown={(e) => key(e, i)} onfocus={() => (focus = i)} onblur={() => (focus = -1)}>
+				<g {@attach openSvg} data-grab={drag ? '' : undefined} class={['dot', { held: held === i, still: !drag, quiet }]} transform="translate({p.x} {p.y})" role="button" tabindex="0" aria-label={d.say} onpointerdown={(e) => down(e, i, s)} onpointermove={(e) => move(e, s)} onpointerup={() => up(s)} onpointercancel={() => { held = -1; onto = -1; }} onkeydown={(e) => key(e, i)} onfocus={() => (focus = i)} onblur={() => { focus = -1; quiet = false; }}>
 					<circle class="hit" r={Math.max(p.r, 20)} />
 					{@render body(d, i, p)}
 				</g>
@@ -190,7 +195,7 @@
 	.hit { fill: transparent; }
 	.picked { fill: none; stroke: var(--hand); stroke-width: 2.5; }
 	.seen { fill: none; stroke: none; }
-	.dot:focus-visible .seen { stroke: var(--ink); stroke-width: 2; }
+	.dot:not(.quiet):focus-visible .seen { stroke: var(--ink); stroke-width: 2; }
 	.pull { fill: none; stroke: var(--hand); stroke-width: 3; stroke-dasharray: 7 5; pointer-events: none; }
 	.tip { fill: var(--hand); pointer-events: none; }
 	.goal { fill: none; stroke: var(--hand); stroke-width: 3; pointer-events: none; }

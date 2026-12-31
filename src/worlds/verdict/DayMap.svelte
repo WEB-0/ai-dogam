@@ -46,7 +46,7 @@
 	const pick = $derived(onpick && ((p: { x: number; y: number }) => onpick(near(p.x, p.y))));
 </script>
 
-<Plot x={XR} y={YR} square xlabel="하루 평균 기온 (℃)" ylabel="하루 대여 수 (천 회)" aspect={1.26} {maxHeight} {label} {draw} onpress={pick} ondrag={pick} cursor={onpick ? 'pointer' : undefined}>
+<Plot x={XR} y={YR} square xlabel="하루 평균 기온 (℃)" ylabel="하루 대여 수 (천 회)" aspect={1.26} {maxHeight} {label} {draw} onpress={pick} ondrag={pick} browse cursor={onpick ? 'pointer' : undefined}>
 	{#snippet children(s)}
 		{#if picked !== undefined}{const q = $derived(DAYS[picked])}<circle class="pick" cx={s.x(q.x)} cy={s.y(q.y)} r="7.5" />{/if}
 		{@render more?.(s)}

@@ -4,7 +4,7 @@
 */
 import file from './vocab.json';
 
-export const STORY_SOURCE = '직접 쓴 틀과 낱말로 만든 이야기 (CC0)';
+export const STORY_SOURCE = '이야기 (직접 만듦, CC0)';
 
 /** 특수 조각의 번호. MASK 는 가린 낱말 맞히기(BERT)용이고 GPT 는 쓰지 않는다 */
 export const PAD = 0, UNK = 1, BOS = 2, EOS = 3, MASK = 4;

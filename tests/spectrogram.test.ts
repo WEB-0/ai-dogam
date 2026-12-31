@@ -1,6 +1,6 @@
 /* 스펙트로그램. SciPy 의 stft 와 견주고(만드는 법 tools/train/spectrogram_ref.py), 글에 쓴 사실이 정말 그런지 센다. */
 import { describe, expect, test } from 'vitest';
-import { above, ah, duet, evenness, GAP, hopOf, humps, LONG, share, SHORT, SIZES, slice, STEP, tally, valley, width } from '../src/sims/spectrogram/algo.ts';
+import { above, ah, duet, evenness, GAP, hopOf, humps, LONG, share, SHORT, SIZES, slice, STEP, strands, tally, valley, width } from '../src/sims/spectrogram/algo.ts';
 import { load, RATE } from '../src/worlds/sound/audio.ts';
 import { level, picture, strength } from '../src/worlds/sound/picture.ts';
 import ref from './fixtures/spectrogram.json';
@@ -90,10 +90,23 @@ describe('글에 쓴 사실', () => {
 		});
 	});
 	test('‘아’는 봉우리 여덟 개가 223 Hz 의 배수 자리에 선다', () => {
-		const x = ah(), h = humps(slice(x, at(0.3), 512, 2000), picture(x, { win: 512, hop: 64, top: 2000 }).ref, 0.1, 0.14);
+		const x = ah(), full = picture(x, { win: 512, hop: 64, top: 2000 }).ref, h = strands(slice(x, at(0.3), 512, 2000), full);
 		expect(h.length).toBe(8);
 		expect(Math.round(h[0].hz)).toBe(223);
 		h.forEach((q, i) => expect(Math.abs(q.hz / (h[0].hz * (i + 1)) - 1)).toBeLessThan(0.005));
+		/* 창을 어디에 두어도 센 봉우리 옆의 곁가지를 배음으로 세지 않는다. 2,000 Hz 위에도 배음이 더 있다 */
+		for (const win of [256, 512, 1024, 2048]) for (let t = 0.13; t < 0.86; t += 0.01) { const s = strands(slice(x, at(t), win, 2000), full); expect(s.length).toBeGreaterThan(5); expect(s.length).toBeLessThan(11); for (const q of s) expect(Math.abs(q.hz / s[0].hz - Math.round(q.hz / s[0].hz))).toBeLessThan(0.2); }
+		const high = strands(slice(x, at(0.3), 512, 8000), full); expect(high[high.length - 1].hz).toBeGreaterThan(2500);
+	});
+	test('화면이 두 음을 못 가른다고 말하는 것은, 두 음이 봉우리 폭의 1.6배 안에 있을 때뿐이다', () => {
+		const lv = (l: number) => 0.5 * l * l;
+		for (const [a, b] of [[0.95, 0.9], [0.95, 0.5], [0.32, 1], [1, 0.32]]) for (const win of [256, 512, 1024]) for (let d = 1.65; d < 9; d += 0.35) for (const f of [440, 930]) {
+			const g = f + (d * 2 * RATE) / win; if (g > 1900) continue;
+			const v = slice(cut(win, (t) => lv(a) * Math.sin(f * t) + lv(b) * Math.sin(g * t)), win / 2, win, 2000), h = humps(v, 0.5, 0.12);
+			for (const q of [f, g]) expect(h.some((p) => Math.abs(p.hz - q) < (g - f) / 4)).toBe(true);
+			/* 화면에 적는 봉우리의 폭에 옆 봉우리가 섞이지 않는다 */
+			for (const q of h) { const w = width(v, q.hz) / ((2 * RATE) / win); expect(w).toBeGreaterThan(0.6); expect(w).toBeLessThan(1.35); }
+		}
 	});
 	test('도레미파솔은 음마다 가장 센 봉우리가 그 음의 높이에 선다', () => {
 		const x = load('scale'), full = picture(x, { win: 512, hop: 64, top: 2000 }).ref;

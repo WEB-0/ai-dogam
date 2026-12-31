@@ -39,7 +39,7 @@ export const CHAPTERS: Chapter[] = [
 	] },
 	{ n: 4, part: 1, slug: 'regression', title: '회귀·시계열', question: '지난 기록에 꼭 맞는 선이 앞으로도 잘 맞을까?', sections: [
 		{ title: '회귀', items: [15, 16, 17, 18] },
-		{ title: '시계열', items: [63, 64, 65] }
+		{ title: '시계열', items: [63, 64, 65, 66] }
 	] },
 	{ n: 5, part: 1, slug: 'classification', title: '분류·앙상블', question: '규칙을 적어 주지 않아도, 예시만 보고 종류를 맞힐 수 있을까?', sections: [
 		{ title: '분류', items: [19, 20, 21, 23, 24] },
@@ -49,7 +49,7 @@ export const CHAPTERS: Chapter[] = [
 	{ n: 6, part: 1, slug: 'unsupervised', title: '비지도 학습', question: '정답을 알려 주는 사람이 없어도 배울 수 있을까?', sections: [
 		{ title: '군집', items: [35, 36, 37, 38, 39, 40] },
 		{ title: '이상 탐지', items: [47, 48, 49] },
-		{ title: '차원 축소', items: [42, 43, 44, 41, 46] }
+		{ title: '차원 축소', items: [42, 43, 44, 45, 41, 46] }
 	] },
 	{ n: 7, part: 1, slug: 'probability', title: '확률 모델', question: '단서가 모자라거나 틀릴 수도 있을 때, 얼마나 믿어야 할까?', sections: [
 		{ title: '베이즈 추론', items: [55, 22, 56, 62] },
@@ -60,9 +60,9 @@ export const CHAPTERS: Chapter[] = [
 		{ title: '연결망 분석', items: [53, 54] }
 	] },
 	{ n: 9, part: 2, slug: 'neural-networks', title: '신경망 기초', question: '고쳐야 할 숫자가 수천 개일 때, 무엇을 얼마나 고칠지 어떻게 알까?', sections: [
-		{ title: '신경망 구조', items: [67, 68] },
+		{ title: '신경망 구조', items: [67, 68, 71] },
 		{ title: '경사하강법·역전파', items: [69, 72, 70] },
-		{ title: '깊은 신경망 학습', items: [73, 75, 106, 74] }
+		{ title: '깊은 신경망 학습', items: [73, 75, 74] }
 	] },
 	{ n: 10, part: 2, slug: 'language', title: '자연어 처리', question: '‘배가 고프다’의 배와 ‘배를 탔다’의 배를 컴퓨터는 어떻게 구별할까?', sections: [
 		{ title: '텍스트 분석', items: [84, 86, 85] },
@@ -71,7 +71,7 @@ export const CHAPTERS: Chapter[] = [
 		{ title: '트랜스포머', items: [94, 95, 96, 97, 98, 99] }
 	] },
 	{ n: 11, part: 2, slug: 'vision', title: '컴퓨터 비전', question: '컴퓨터에게 사진은 숫자가 빼곡한 표인데, 거기서 사람과 공을 어떻게 찾을까?', sections: [
-		{ title: '합성곱 신경망', items: [104, 105, 107] },
+		{ title: '합성곱 신경망', items: [104, 105, 106, 107] },
 		{ title: '객체 탐지·분할', items: [111, 112, 113, 114, 115, 116] },
 		{ title: '적은 사진으로 배우기', items: [118, 117, 121, 77] },
 		{ title: '대조학습', items: [108, 119] },
@@ -81,8 +81,7 @@ export const CHAPTERS: Chapter[] = [
 		{ title: '그래프 신경망', items: [80, 81, 82, 83] }
 	] },
 	{ n: 13, part: 2, slug: 'sound', title: '음성 처리', question: '공기의 떨림에서 어떻게 말을 알아들을까?', sections: [
-		{ title: '소리 분석', items: [101, 45, 66] },
-		{ title: '음성 인식', items: [102, 103] },
+		{ title: '음성 인식', items: [101, 102, 103] },
 		{ title: '음성 합성', items: [153, 154] }
 	] },
 	{ n: 14, part: 3, slug: 'reinforcement', title: '강화학습 기초', question: '정답은 알려 주지 않고 점수만 알려 줘도 잘하게 될까?', sections: [
@@ -95,7 +94,7 @@ export const CHAPTERS: Chapter[] = [
 		{ title: '계획·모방·협력', items: [135, 136, 137, 134] }
 	] },
 	{ n: 17, part: 4, slug: 'images', title: '이미지·3D 생성', question: '그림 만드는 AI는 있는 그림을 오려 붙이는 걸까?', sections: [
-		{ title: '압축과 복원', items: [71, 138, 139, 140, 141] },
+		{ title: '압축과 복원', items: [138, 139, 140, 141] },
 		{ title: 'GAN·확산 모델', items: [142, 144, 145, 146] },
 		{ title: '스타일·조건 제어', items: [143, 147, 152] },
 		{ title: '이미지 변환', items: [149, 148, 150, 151] },
@@ -140,7 +139,7 @@ const T: Record<number, Row> = {
 	19: ['knn', 'K-최근접 이웃', 'KNN', '가까운 몇 마리에게 물어보면 종을 맞힐 수 있을까?', 1951, 'live', 1],
 	20: ['logistic', '로지스틱 회귀', 'Logistic Regression', '맞다 아니다 대신 몇 퍼센트라고 답할 수 있을까?', 1958, 'live', 1],
 	21: ['softmax', '소프트맥스 회귀', 'Softmax Regression', '셋 중 하나를 고를 때 점수를 어떻게 확률로 바꿀까?', 1969, 'live', 2],
-	22: ['naive-bayes', '나이브 베이즈', 'Naive Bayes', '단서들이 서로 상관없다고 치면 셈이 얼마나 쉬워질까?', 1961, 'live', 1],
+	22: ['naive-bayes', '나이브 베이즈', 'Naive Bayes', '단서들이 서로 상관없다고 치면 계산이 얼마나 쉬워질까?', 1961, 'live', 1],
 	23: ['lda', '선형판별분석', 'LDA', '어느 방향에서 바라보아야 두 무리가 가장 잘 갈라질까?', 1936, 'live', 2],
 	24: ['svm', '서포트 벡터 머신', 'SVM', '가를 수 있는 선이 많다면 어느 선이 가장 안전할까?', 1992, 'live', 2],
 	25: ['decision-tree', '의사결정나무', 'Decision Tree', '스무고개를 할 때 무엇부터 물어야 할까?', 1984, 'live', 1],

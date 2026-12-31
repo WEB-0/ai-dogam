@@ -29,10 +29,10 @@
 	<svg class="over" viewBox="0 0 96 96" role="img" aria-label={label}>
 		{@render under?.()}
 		{#if grid}<path class="grid" d={lines} />{/if}
-		{#each marks as m, i (i)}
+		{#each marks as m, i (i)}{#if !m.bare}
 			{#if m.kind !== 'wait' && m.kind !== 'gone' && !(many && m.kind === 'wrong')}<rect class={['halo', { strong: m.strong }]} x={m.box[0]} y={m.box[1]} width={Math.max(0, m.box[2] - m.box[0])} height={Math.max(0, m.box[3] - m.box[1])} />{/if}
 			<rect class={[m.kind, { strong: m.strong }]} x={m.box[0]} y={m.box[1]} width={Math.max(0, m.box[2] - m.box[0])} height={Math.max(0, m.box[3] - m.box[1])} />
-		{/each}
+		{/if}{/each}
 		{@render children?.()}
 	</svg>
 	{#each named as m, i (i)}{#if placed[i]}<span class={['tag', m.kind]} style:left="{placed[i].x}px" style:top="{placed[i].y}px" style:width="{placed[i].w}px" style:height="{placed[i].h}px" style:line-height="{placed[i].h}px" style:font-size="{size}px">{m.text}</span>{/if}{/each}

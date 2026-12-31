@@ -8,7 +8,7 @@ import { drawPerson, drawPose, JOINTS, ODD_POSES, PERSON_PARTS, POSES, skeleton,
 import { Plate, SIZE, SS, type Pt, type Shape } from './raster.ts';
 import { backdrop, bag, BAGS, ball, BALLS, dog, DOG_PARTS, goal, GOAL_PARTS, shadow, tree, TREE_PARTS, type Backdrop, type Piece } from './things.ts';
 
-export const SCENE_SOURCE = '직접 만든 운동장 그림 (CC0)';
+export const SCENE_SOURCE = '운동장 그림 (직접 만듦, CC0)';
 export const CLASSES = ['person', 'ball', 'dog', 'bag', 'tree', 'goal'] as const;
 export type Cls = (typeof CLASSES)[number];
 export const CLASS_KO: Record<Cls, string> = { person: '사람', ball: '공', dog: '강아지', bag: '가방', tree: '나무', goal: '골대' };

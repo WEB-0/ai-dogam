@@ -68,7 +68,7 @@ test('해 보기에 적은 말', () => {
 	/* 민수 칸은 뒤로 갈수록 옅어지기만 한다 */
 	const plan = A.plan(LOST), stay = [11, 29, 59, 119].map((t) => left(plan, t, 0, N[0])); console.log('첫 문장의 몫', stay.map((v) => v.toFixed(2)).join(' ')); for (let i = 1; i < 4; i++) expect(stay[i]).toBeLessThan(stay[i - 1]);
 });
-test('여기까지만 된다에 적은 말', () => {
+test('‘한계’에 적은 말', () => {
 	for (const c of measured.mamba) expect(Math.min(...c)).toBeGreaterThan(0.999);
 	const p = (v: number) => Math.round(v * 100), { fade, long, mamba36 } = measured;
 	for (const k of ['mamba', 'lstm', 'rnn', 'still'] as const) expect(fade[k].at(-1)).toBe(long[k]);

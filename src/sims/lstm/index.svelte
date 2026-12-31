@@ -103,14 +103,15 @@
 		{ title: '모든 문을 열어 두기', look: '아무것도 지우지 않습니다. 맨 먼저 적힌 민수만 맞히고, 빵집으로 옮긴 태오는 아직 학교에 있다고 답합니다. 주황 줄은 거꾸로 방금 움직인 쪽이 낮습니다.', run: () => show({ at: 8, all: 100, who: 2 }) }
 	]}
 	change={{ from: 'rnn', text: '기억을 통째로 다시 계산하지 않고, 칸마다 문을 달아 앞의 값을 얼마나 남길지 정합니다.' }}
-	pre="식 옆의 그래프에서 RNN과 LSTM의 줄(저마다 기계 10대가 처음 보는 이야기 4,000편을 읽은 평균), GRU와 48칸 RNN, 120문장짜리 이야기에서 맞힌 비율"
+	data="이야기 (직접 만듦, CC0)"
+	pre="기계의 가중치(이야기로 미리 배움), 식 옆의 그래프에서 RNN과 LSTM의 줄(저마다 기계 10대가 처음 보는 이야기 4,000편을 읽은 평균), GRU와 48칸 RNN, 120문장짜리 이야기에서 맞힌 비율"
 >
 	{#snippet intro()}
 		<p><span class="long">RNN처럼 이야기를 한 낱말씩 읽으며 세 사람의 자리를 기억합니다.</span> 기억 칸마다 문이 있어, 닫히면 앞의 기억이 지워지고 열려 있으면 아래로 그대로 이어집니다.</p>
 	{/snippet}
 
 	{#snippet stage()}
-		<div class="fit"><Reading {lines} bind:at {cells} {answer} title="기억 24칸" groups={GROUPS} group={who} ongroup={(g) => (who = g)} {gate} ongate={flip} narrow reading={pos === null ? null : read - 1}
+		<Reading {lines} bind:at {cells} {answer} title="기억 24칸" groups={GROUPS} group={who} ongroup={(g) => (who = g)} {gate} ongate={flip} narrow reading={pos === null ? null : read - 1}
 			onat={() => run.reset()} onplace={(p) => { to = p; run.reset(); }}>
 			{#snippet sideHead()}<span class="top">{PEOPLE[who]} 칸의 문 세 개(진할수록 열림)</span><span class="gates tag"><span>남기기</span><span>쓰기</span><span>내보내기</span></span>{/snippet}
 			{#snippet side(t)}
@@ -118,7 +119,7 @@
 					{#each GATES as g, i (g)}<span>{#each [0, 1, 2] as w (w)}<i class={{ mine: i === 0 && t > 0 && (all !== null || `${t}-${who}` in hand) }} style:--v="{read > 3 * t + w ? (open[3 * t + w][i] * 100).toFixed(0) : 0}%"></i>{/each}</span>{/each}
 				</span>
 			{/snippet}
-		</Reading></div>
+		</Reading>
 	{/snippet}
 
 	{#snippet controls()}
@@ -188,10 +189,7 @@
 	/* 폭 360px 휴대전화에서도 막대와 단추가 한 줄에 들어, 조작부가 화면 아래에 붙어 있게 */
 	.one { display: flex; flex: 1 1 300px; align-items: flex-end; gap: 14px; min-width: 0; }
 	.one > :global(:first-child) { flex: 1 1 0; min-width: 0; }
-	/* 휴대전화 첫 화면에서 답 줄까지 보이도록 */
 	@media (max-width: 700px) {
 		.long { display: none; }
-		.fit :global(.reading) { --rh: 26px; }
-		.fit :global(.grip) { min-height: 28px; }
 	}
 </style>

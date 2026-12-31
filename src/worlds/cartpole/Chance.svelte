@@ -6,17 +6,18 @@
 	   was 를 주면 고치기 전의 곡선을 점선으로, 매듭마다 움직인 만큼을 초록 화살표로 그린다
 	   shown 을 주면 그만큼의 걸음만 찍는다(ride.shown: 판을 다시 달리는 중)
 	   praise 를 주면 걸음마다 받은 칭찬(+)과 꾸중(−)으로 점을 나눈다: 초록 점이 칭찬, 먹색 빈 점이 꾸중이고 클수록 크게 받은 것이다(A2C, PPO)
+	   rival 을 주면 같은 판을 다르게 배웠을 때의 곡선을 그 색(tone)의 가는 선으로 겹쳐 그린다(PPO)
 	   onbend 를 주면 매듭마다 주황 점이 붙어 독자가 위아래로 끌 수 있다. (매듭 번호, 확률)을 돌려준다 */
-	import { Handle, Plot, alpha, type Scale } from '#kit';
+	import { Handle, Plot, alpha, type Scale, type Tone } from '#kit';
 	import { chance, KNOTS, sigmoid } from './curve';
 	import type { Ride } from './ride.svelte';
 	interface Props {
 		h: ArrayLike<number>; was?: ArrayLike<number>;
 		u?: ArrayLike<number>; push?: ArrayLike<number>; shown?: number; praise?: ArrayLike<number>;
-		ride?: Ride; onbend?: (k: number, p: number) => void; label: string;
+		ride?: Ride; onbend?: (k: number, p: number) => void; label: string; rival?: { h: ArrayLike<number>; tone: Tone };
 		/** 그림의 높이와, 휴대전화에서의 높이 */ height?: number; small?: number;
 	}
-	let { h, was, u, push, shown = Infinity, praise, ride, onbend, label, height = 300, small = 262 }: Props = $props();
+	let { h, was, u, push, shown = Infinity, praise, ride, onbend, label, rival, height = 300, small = 262 }: Props = $props();
 	let width = $state(0);
 	/** 가로의 끝(도)과, 점을 찍는 띠의 자리(확률 눈금으로) */
 	const R = 15, NEAR = 0.05, FAR = 0.23;
@@ -33,6 +34,7 @@
 		g.strokeStyle = c.ink3; g.lineWidth = 1; g.globalAlpha = 0.5;
 		g.beginPath(); g.moveTo(s.x(0), s.y(1)); g.lineTo(s.x(0), s.y(0)); g.moveTo(s.l, s.y(0.5)); g.lineTo(s.r, s.y(0.5)); g.stroke(); g.globalAlpha = 1;
 		if (was) { line(was); g.strokeStyle = c.ink2; g.lineWidth = 1.6; g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]); }
+		if (rival) for (const [tone, w] of [[c.paper, 4], [c[rival.tone], 2]] as const) { line(rival.h); g.strokeStyle = tone; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); }
 		line(h); g.strokeStyle = c.ink; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke();
 		if (u && push) {
 			const m = Math.min(u.length, shown), r = u.length > 160 ? 1.9 : 3, wide = praise ? 1.4 * r : r, high = s.y(1 + NEAR) - s.y(1 + FAR) - 2 * wide - 2;

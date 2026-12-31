@@ -1,4 +1,4 @@
-/* 90번 RNN 쪽의 그래프 아래와 ‘어떻게 움직이나’에 적은 말. 계산이 torch.nn 과 같은지는 memory.test.ts 가 본다 */
+/* 90번 RNN 쪽의 그래프 아래와 ‘작동 원리’에 적은 말. 계산이 torch.nn 과 같은지는 memory.test.ts 가 본다 */
 import { expect, it } from 'vitest';
 import type { Packed } from '../src/kit/nn';
 import { rng } from '../src/kit/rng';

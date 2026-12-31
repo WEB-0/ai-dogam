@@ -34,8 +34,10 @@
 		if (!cv || !width) return;
 		const g = fit(cv, W, W), [a, b] = x, r = W < 200 ? 0.9 : 1.1, tone = [s.c.ink3, s.c.c1, s.c.c2], see = [0.4, 0.75, 0.75];
 		g.beginPath(); g.rect(s.l, s.t, s.r - s.l, s.b - s.t); g.clip();
-		const px = (i: number) => s.x(M[0] * (a[i] - mean[0]) + M[1] * (b[i] - mean[1])), py = (i: number) => s.y(M[2] * (a[i] - mean[0]) + M[3] * (b[i] - mean[1]));
-		for (const k of [0, 1, 2]) { g.fillStyle = tone[k]; g.globalAlpha = see[k]; for (let i = 0; i < a.length; i += 4) if (who[i] === k) g.fillRect(px(i) - r, py(i) - r, 2 * r, 2 * r); }
+		/* 점마다 바뀌는 값(M, mean, who …)을 다시 읽으면 느리다. 먼저 꺼내어 화면의 px 로 바꾸는 수까지 곱해 둔다 */
+		const on = who, [mx, my] = mean, ox = s.x(0), oy = s.y(0), [m0, m1, m2, m3] = [M[0] * s.ux, M[1] * s.ux, -M[2] * s.uy, -M[3] * s.uy];
+		const px = (i: number) => ox + m0 * (a[i] - mx) + m1 * (b[i] - my), py = (i: number) => oy + m2 * (a[i] - mx) + m3 * (b[i] - my);
+		for (const k of [0, 1, 2]) { g.fillStyle = tone[k]; g.globalAlpha = see[k]; for (let i = 0; i < a.length; i += 4) if (on[i] === k) g.fillRect(px(i) - r, py(i) - r, 2 * r, 2 * r); }
 		g.globalAlpha = 1;
 		if (head !== null) {
 			/* 방금 들린 0.01초가 지나온 길 */

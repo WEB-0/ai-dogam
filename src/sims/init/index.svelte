@@ -70,7 +70,7 @@
 	const good = $derived(runs.filter((r) => r.act === act && r.seed === seed && r.right >= 195).map((r) => r.sd).sort((a, b) => a - b));
 	const lines = $derived([
 		{ name: '앞으로 가는 값', tone: 'model' as const, data: [[0, 0] as const, ...cols.map((c, l) => [l + 1, Math.log10(c.size || NaN)] as const)] },
-		...(same ? [] : [{ name: '배우기 전을 식으로 셈한 값', tone: 'ink3' as const, dash: true, data: [0, DEPTH].map((l) => [l, (l * Math.log10(g)) / 2] as const) }]),
+		...(same ? [] : [{ name: '배우기 전을 식으로 계산한 값', tone: 'ink3' as const, dash: true, data: [0, DEPTH].map((l) => [l, (l * Math.log10(g)) / 2] as const) }]),
 		{ name: '뒤로 돌아온 탓', tone: 'err' as const, data: cols.map((c, l) => [l + 1, Math.log10(c.back || NaN)] as const) }
 	]);
 	const top = $derived(Math.max(6.5, ...lines.flatMap((q) => q.data.map((d) => d[1] + 0.8)).filter(Number.isFinite))); // 넘치기 바로 앞에는 10²⁹까지도 간다

@@ -78,6 +78,19 @@ describe('UMAP', () => {
 		expect(A).toBeCloseTo(1.5769434602697652, 6);
 		expect(B).toBeCloseTo(0.8950608778515733, 6);
 	});
+	it('같은 제비를 뽑으면 umap-learn 과 같은 자리로 옮긴다', () => {
+		/* umap-learn 의 _optimize_layout_euclidean_single_epoch 에 같은 시작 자리와 같은 제비를 넣고 두 걸음 옮긴 자리.
+		   그 뒤로는 끝자리의 차이가 걸음마다 불어나 umap-learn 끼리도 서로 다른 자리로 갈라지므로 두 걸음만 견준다 */
+		const ref: ['even' | 'digits', number, [number, number, number][]][] = [
+			['even', 3, [[239, 3.88765, 2.57176], [174, -2.15841, 1.14287], [118, 3.82001, 1.00362], [0, 5.40865, 4.78922]]],
+			['digits', 10, [[352, -1.22958, 0.25472], [313, -1.32658, 11.10314], [62, -0.1925, 9.98511], [0, 5.19747, 5.87388]]]
+		];
+		for (const [key, count, spots] of ref) {
+			const d = field(key), u = new Umap(web(d.D, d.n, count), d.start);
+			u.step(); u.step();
+			for (const [i, x, y] of spots) { expect(u.at[2 * i]).toBeCloseTo(x, 3); expect(u.at[2 * i + 1]).toBeCloseTo(y, 3); }
+		}
+	});
 	it('지킨 이웃이 umap-learn 을 씨앗 셋으로 돌린 평균과 비슷하다', () => {
 		for (const [count, keep] of [[3, 4.9], [10, 5.2], [100, 4.54]]) expect(Math.abs(avg(kept(f.near, (count === 10 ? second : umap(f.D, f.n, count, f.start)).at, TEN)) - keep)).toBeLessThan(0.12);
 	}, LONG);

@@ -56,7 +56,7 @@ test('화면의 글에 쓴 사실', () => {
 	expect(trace('도윤이는', char)).toEqual([{ at: 2, a: '이', b: '는' }, { at: 18, a: '도', b: '윤' }, { at: 32, a: '도윤', b: '이는' }]); expect(trace('펭', char)).toEqual([]);
 	expect(atoms('펭', 'byte').length).toBe(3);
 });
-test('여기까지만 된다의 말: ‘펭’은 이야기에 없는 글자이고, 바이트는 이야기에 없는 글자도 모두 조각낸다', () => {
+test('‘한계’의 말: ‘펭’은 이야기에 없는 글자이고, 바이트는 이야기에 없는 글자도 모두 조각낸다', () => {
 	const seen = new Set([...WORDS.keys()].flatMap((w) => [...w]));
 	expect([...'펭귄냉'].filter((c) => seen.has(c))).toEqual([]);
 	expect(cut('펭', BOOK.byte, 0).map((x) => name(x, 'byte'))).toEqual([...new TextEncoder().encode('펭')].map((b) => b.toString(16).toUpperCase().padStart(2, '0')));

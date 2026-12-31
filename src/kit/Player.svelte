@@ -24,5 +24,7 @@
 	:global([data-theme='dark']) .go { color: #17181a; }
 	.go:hover:not(:disabled) { border-color: var(--hand-ink); filter: brightness(1.08); }
 	.go:disabled { background: var(--paper2); color: var(--ink3); border-color: var(--rule); }
+	/* 화면 너비가 320px인 휴대전화에서도 단추 셋이 한 줄에 놓이게 */
+	@media (max-width: 359px) { button { padding: 0 12px; } }
 	svg { fill: currentColor; }
 </style>

@@ -80,21 +80,21 @@
 	}}
 	tries={[
 		{ title: '‘탔다’를 ‘먹었다’로 바꾸기', look: 'BERT의 첫째 답이 썰매에서 케이크로 바뀝니다. 빈칸보다 뒤에 있는 말이 답을 바꾸었습니다. GPT의 막대는 그대로입니다.', run: () => set('ride', 1) },
-		{ title: '두 문장 뒤의 ‘김밥’을 ‘떡’으로', look: '가게에서 산 것이 달걀에서 쌀로 바뀝니다. 떡은 쌀로 만든다는 것을 빈칸을 채우며 익힌 것입니다. GPT는 우유, 감자, 달걀, 쌀을 비슷하게 봅니다.', run: () => set('errand', 1) },
+		{ title: '두 문장 뒤의 ‘김밥’을 ‘떡’으로', look: '가게에서 산 것이 달걀에서 쌀로 바뀝니다. 떡을 만드는 이야기에서는 쌀을 산다는 것을 빈칸을 채우며 익혔습니다. GPT는 우유, 감자, 달걀, 쌀을 비슷하게 봅니다.', run: () => set('errand', 1) },
 		{ title: '이야기를 처음부터 하나씩 가리기', look: '37개 가운데 BERT는 37개, GPT는 30개를 맞힙니다. GPT의 밑줄은 태오, 할머니, 달걀처럼 처음 나오는 말에서 끊깁니다.', run: () => { set('errand'); run.skip(99); } },
 		{ title: '우산의 색 가리기', look: '두 모델의 막대가 모두 다섯 색으로 갈라지고, BERT도 빨간 우산을 파란 우산이라고 답합니다. 앞뒤 어디에도 색을 알려 주는 말이 없습니다.', run: () => set('lost', 0, parts(PAGES.lost[0]).findIndex((p) => p.text === '빨간')) }
 	]}
-	change={{ from: 'transformer', text: '뒤를 못 보게 하던 가리개를 빼고, 다음 말 대신 글 속에 가린 말을 맞히며 배웁니다.' }}
+	change={{ from: 'transformer', text: '글을 읽는 쪽(인코더)만 남겨 앞뒤를 모두 보고, 글 속에 가린 말을 맞히며 배웁니다.' }}
 	data={STORY_SOURCE}
 	pre="BERT와 GPT의 가중치, 이야기 2,960편에서 맞힌 비율, 주제 나누기의 정답률(20번 평균)"
 >
 	{#snippet intro()}
-		<p>이야기 세계를 배운 작은 BERT에게 낱말을 하나씩 가리고 묻습니다. 같은 자리를 앞만 보는 GPT에게도 물어, 빈칸 뒤에 온 말이 답을 얼마나 바꾸는지 견줍니다.</p>
+		<p>‘서아는 친구와 (    )를’까지만 읽어서는 빈칸에 들어갈 말을 알기 어렵습니다. 뒤에 ‘탔다’가 보이면 답이 좁혀집니다. 짧은 이야기를 배운 작은 BERT와, 앞만 보는 GPT에게 같은 빈칸을 묻습니다.</p>
 	{/snippet}
 
 	{#snippet stage()}
-		<p class="cap">{story ? '배우지 않은 이야기에서 맞히기' : '빈칸에 들어갈 말 맞히기'}<small>{others.length ? '낱말을 누르면 빈칸이 되고, 점선 말을 누르면 바뀝니다' : '낱말을 누르면 빈칸이 됩니다'}</small></p>
-		<Blank pieces={words} {at} fill={seen?.bert.rows[0].text ?? ''} lines={sway?.by ?? []} veil {marks} {swap} least={250} label="‘{NAMES[key]}’ 글" onpick={pick} onswap={(k) => set(key, others[k], at)} />
+		<p class="cap">{!story ? '빈칸에 들어갈 말 맞히기' : kind ? '두 낱말을 바꾼 이야기에서 맞히기' : '배우지 않은 이야기에서 맞히기'}<small>{others.length ? '낱말을 누르면 빈칸이 되고, 점선 말을 누르면 바뀝니다' : '낱말을 누르면 빈칸이 됩니다'}</small></p>
+		<div class="hold"><Blank pieces={words} {at} fill={seen?.bert.rows[0].text ?? ''} lines={sway?.by ?? []} veil {marks} {swap} label="‘{NAMES[key]}’ 글" onpick={pick} onswap={(k) => set(key, others[k], at)} /></div>
 		<div class="two">
 			{@render panel('bert', '앞뒤를 다 보는 BERT', seen?.bert)}
 			{@render panel('gpt', '앞만 보는 GPT', seen?.gpt)}
@@ -111,18 +111,19 @@
 			<p>{lost ? '모델을 불러오지 못했습니다. 쪽을 새로 고쳐 보세요.' : '모델을 불러오고 있습니다.'}</p>
 		{:else}
 			{const b = $derived(seen.bert.rows[0])}{const g = $derived(seen.gpt.rows[0])}
-			{#if story && seen.bert.right && seen.gpt.right}<p>원래 말은 <b>{seen.truth.text}</b>입니다. BERT는 <span class="num">{pct(b.p)}</span>, GPT는 {pct(g.p)}의 확률로 둘 다 맞혔습니다.</p>
-			{:else if story}<p>원래 말은 ‘{seen.truth.text}’입니다. BERT의 첫째 답은 <b>{b.text}</b> <span class="num">{pct(b.p)}</span>{seen.bert.right ? '로 맞았고' : '로 틀렸고'}, GPT의 첫째 답은 {g.text} {pct(g.p)}로 {seen.gpt.right ? '맞았습니다' : '틀렸습니다'}.</p>
-			{:else}<p>BERT의 첫째 답은 <b>{b.text}</b> <span class="num">{pct(b.p)}</span>입니다. {at ? '빈칸 앞의 말만 읽은 GPT의 첫째 답은' : '빈칸 앞에 읽을 말이 없는 GPT는 이야기 첫머리에 흔한 말을 고릅니다. 첫째 답은'} {g.text} {pct(g.p)}입니다.</p>{/if}
-			{#if strong}{const w = $derived(words[strong.i].text)}<p>조사를 빼면 빈칸 {strong.i < at ? '앞' : '뒤'}의 ‘{w}’{J(w, '이')} BERT의 답에 가장 큰 영향을 주었습니다. ‘{w}’까지 가리면 {b.text}의 확률이 {pct(b.p)}에서 {pct(strong.left)}로 바뀝니다.</p>{:else if sway}<p>조사가 아닌 말을 하나씩 더 가려 보아도 BERT의 답은 거의 바뀌지 않습니다.</p>{/if}
+			{#if story && seen.bert.right && seen.gpt.right}<p>원래 말은 ‘<b>{seen.truth.text}</b>’입니다. BERT는 <span class="num">{pct(b.p)}</span>, GPT는 {pct(g.p)}의 확률로 둘 다 맞혔습니다.</p>
+			{:else if story && !seen.bert.right && !seen.gpt.right}<p>원래 말은 ‘{seen.truth.text}’입니다. BERT는 ‘<b>{b.text}</b>’ <span class="num">{pct(b.p)}</span>, GPT는 ‘{g.text}’ {pct(g.p)}로 둘 다 틀렸습니다.</p>
+			{:else if story}<p>원래 말은 ‘{seen.truth.text}’입니다. BERT의 첫째 답은 ‘<b>{b.text}</b>’ <span class="num">{pct(b.p)}</span>{seen.bert.right ? '로 맞았고' : '로 틀렸고'}, GPT의 첫째 답은 ‘{g.text}’ {pct(g.p)}로 {seen.gpt.right ? '맞았습니다' : '틀렸습니다'}.</p>
+			{:else}<p>BERT의 첫째 답은 ‘<b>{b.text}</b>’ <span class="num">{pct(b.p)}</span>입니다. {at ? '빈칸 앞의 말만 읽은 GPT의 첫째 답은' : '빈칸 앞에 읽을 말이 없는 GPT는 이야기 첫머리에 흔한 말을 고릅니다. 첫째 답은'} ‘{g.text}’ {pct(g.p)}입니다.</p>{/if}
+			{#if strong}{const w = $derived(words[strong.i].text)}<p>조사 말고는 빈칸 {strong.i < at ? '앞' : '뒤'}의 ‘{w}’{J(w, '이')} BERT의 답에 가장 큰 영향을 주었습니다. ‘{w}’까지 가리면 ‘{b.text}’의 확률이 {pct(b.p)}에서 {pct(strong.left)}로 바뀝니다.</p>{:else if sway}<p>조사가 아닌 말을 하나씩 더 가려 보아도 BERT의 답은 거의 바뀌지 않습니다.</p>{/if}
 			{#if looks.length > 1}<p>지금까지 가려 본 {looks.length}개 가운데 BERT는 {hits.bert}개, GPT는 {hits.gpt}개를 맞혔습니다.</p>{/if}
 		{/if}
 	{/snippet}
 
 	{#snippet how()}
-		<p>다음 말을 맞히며 배우는 GPT는 뒤를 보면 답이 새므로 앞만 봅니다. BERT는 뒤를 막는 가리개를 빼는 대신, 글의 조각 가운데 15%를 숨기고 원래 말을 맞히며 배웁니다. 답이 원래 글에 들어 있어 사람이 정답을 적어 줄 필요가 없습니다.</p>
+		<p>다음 말을 맞히며 배우는 GPT는 뒤를 보면 답이 새므로 앞만 봅니다. BERT는 앞뒤를 다 보는 대신, 글의 조각(그림의 상자 하나) 가운데 15%를 가리고 원래 말을 맞히며 배웁니다. 답이 원래 글에 들어 있어 사람이 정답을 적어 줄 필요가 없습니다.</p>
 		<p>빈칸을 채우려면 무엇을 탈 수 있는지, 누구에게 높임말을 쓰는지 알아야 합니다. 이렇게 익힌 신경망은 글을 나누거나(분류) 찾는(검색) 일에 주로 씁니다.</p>
-		<p>챗봇처럼 이어 쓰는 일은 하지 못합니다. ‘{OPEN}’ 뒤에 빈칸을 하나씩 붙여 채우게 하면 BERT는 ‘{tails?.bert ?? '…'}’, GPT는 ‘{tails?.gpt ?? '…'}’라고 씁니다.</p>
+		<p>챗봇처럼 글을 이어 쓰는 데는 맞지 않습니다. ‘{OPEN}’ 뒤에 빈칸을 하나씩 붙여 채우게 하면 BERT는 ‘{tails?.bert ?? '…'}’, GPT는 ‘{tails?.gpt ?? '…'}’라고 씁니다.</p>
 	{/snippet}
 
 	{#snippet formula()}
@@ -130,7 +131,7 @@
 			BERT가 빈칸 <M t={itex`x_t`} />를 {seen ? `‘${seen.bert.rows[0].text}’` : '…'}{seen ? J(seen.bert.rows[0].text, '으로') : ''} 볼 확률입니다. <M t={itex`n`} />은 글의 조각 수입니다. GPT의 식에는 파란 부분이 없어서 같은 말의 확률이 {seen ? fmt(seen.same, 3) : '…'}입니다.
 		</Formula>
 		<Formula html={tex`L=-\frac{1}{|M|}\sum_{t\in M}\ln \model{P(x_t\mid\cdot)}`} say="가린 자리마다 원래 말에 준 확률에 로그를 씌워 평균 내고 부호를 바꾼 값">
-			배울 때 줄이는 틀린 정도(손실)입니다. <M t={itex`M`} />은 가린 자리의 모음이고 ln은 자연로그입니다. {#if story && reader}지금까지 가려 본 {looks.length}자리로 재면 BERT는 {fmt(loss.bert, 2)}, GPT는 {fmt(loss.gpt, 2)}입니다.{:else}원래 말의 확률이 모두 1이면 0이 됩니다.{/if}
+			배울 때 줄이는 틀린 정도(손실)입니다. <M t={itex`M`} />은 가린 자리의 모음이고 ln은 자연로그입니다. 점(·) 자리에는 위 식처럼 빈칸 앞뒤의 조각이 들어갑니다. {#if story && reader}지금까지 가려 본 {looks.length}자리로 재면 BERT는 {fmt(loss.bert, 2)}, GPT는 {fmt(loss.gpt, 2)}입니다.{:else}원래 말의 확률이 모두 1이면 0이 됩니다.{/if}
 		</Formula>
 	{/snippet}
 
@@ -149,17 +150,20 @@
 	{/snippet}
 
 	{#snippet limit()}
-		<p>이 BERT는 조각 689개로 된 이야기 세계만 알고 가중치는 148,736개입니다. 2018년에 공개된 BERT는 작은 쪽도 1억 1천만 개였습니다. 그래서 ‘서아는 친구와 (    )를 불렀다’에 노래 대신 배를 넣는 일도 있습니다. 화면에서는 한 조각씩 가리지만 배울 때는 여러 곳을 한꺼번에 가렸습니다. 진짜 BERT가 함께 풀던 문제 하나, 두 문장이 이어지는지 맞히기는 뺐습니다. 견준 GPT는 가중치가 두 배쯤 많으니 GPT가 뒤진 까닭은 크기가 아닙니다.</p>
+		<p>이 BERT는 조각 689개로 쓴 짧은 이야기만 배웠고 가중치는 15만 개쯤입니다. 2018년에 공개된 BERT는 작은 쪽도 1억 1천만 개였습니다. 그래서 ‘서아는 친구와 (    )를 불렀다’에 노래 대신 배를 넣는 일도 있습니다. 견준 GPT는 가중치가 이 BERT의 두 배쯤이니, GPT가 뒤진 까닭은 크기가 아닙니다.</p>
+		<p>화면에서는 한 조각씩 가리지만 배울 때는 여러 곳을 한꺼번에 가렸습니다. 진짜 BERT가 함께 풀던 문제, 두 문장이 이어지는지 맞히기는 뺐습니다.</p>
 	{/snippet}
 
 	{#snippet history()}
-		<p>2018년 10월 구글의 데블린과 동료들이 발표했습니다. 앞선 방법들은 글을 한 방향으로만 보며 미리 배웠습니다. 이들은 낱말을 가리고 앞뒤 문맥을 함께 보며 맞히게 했습니다. 제목에 함께 적은 영어 이름은 ‘트랜스포머로 만든, 양쪽을 보는 인코더의 표현’이라는 뜻이고 BERT는 그 머리글자입니다. 인코더는 글을 읽어 숫자로 바꾸는 신경망을 말합니다.</p>
+		<p>2018년 10월 구글의 데블린과 동료들이 발표했습니다. 앞선 방법들은 글을 한 번에 한 방향으로만 보며 미리 배웠습니다. 이들은 낱말을 가리고 앞뒤 문맥을 함께 보며 맞히게 했습니다. 제목에 함께 적은 영어 이름은 ‘트랜스포머로 만든, 양쪽을 보는 인코더의 표현’이라는 뜻이고 BERT는 그 머리글자입니다. 인코더는 글을 읽어 숫자로 바꾸는 신경망을 말합니다.</p>
 	{/snippet}
 </Sim>
 
 <style>
 	.cap { margin: 0 0 2px; font-size: 16px; font-weight: 650; line-height: 1.5; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
 	small { font-size: 13.5px; font-weight: 400; color: var(--ink2); }
+	/* 글을 바꿀 때 아래가 밀리지 않게 자리를 잡아 둔다. 휴대전화에서는 막대가 첫 화면에 들어오도록 비워 두지 않는다 */
+	.hold { display: grid; align-content: center; min-height: 250px; }
 	.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin-top: 10px; border-top: 1px solid var(--rule); padding-top: 10px; }
 	.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; margin: 0 0 4px; font-size: 15px; line-height: 1.45; }
 	.head span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink2); font-variant-numeric: tabular-nums; }
@@ -189,6 +193,7 @@
 	td .lane + .lane { margin-top: 2px; }
 	td .g { background: var(--ink3); }
 	@media (max-width: 640px) {
+		.hold { min-height: 0; }
 		.two { gap: 0 14px; }
 		.row { grid-template-columns: 5.7em minmax(0, 1fr) 2.9em; gap: 4px; font-size: 13.5px; line-height: 22px; }
 		.w { padding-left: 11px; }

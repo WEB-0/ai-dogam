@@ -117,7 +117,7 @@ export class Agent {
 	private call() {
 		const { tool, input = '' } = this.want!, line: Line = { kind: '결과', text: '', turn: this.turn, tool };
 		if (tool === '찾기') { line.note = this.search.rank(input)[0].i; line.text = NOTES[line.note].text; }
-		else if (tool === '계산기') line.text = calc(input)?.toLocaleString('en-US') ?? '셈할 수 없습니다';
+		else if (tool === '계산기') line.text = calc(input)?.toLocaleString('en-US') ?? '계산할 수 없습니다';
 		else if (tool === '달력') line.text = calendar(input) ?? '없는 날입니다';
 		else line.text = '쓸 수 없는 도구입니다';
 		line.raw = line.text; line.text = this.swap[this.turn] ?? line.raw;

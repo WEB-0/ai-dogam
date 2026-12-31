@@ -30,11 +30,11 @@ export interface Look {
  * ids 의 그림을 batch 장씩 넣어 층마다 어떤 값이 나오고 기울기가 얼마나 되돌아오는지 본다. 신경망은 바뀌지 않는다.
  * back=false 면 기울기는 구하지 않는다
  */
-export function look(net: Deep, ids: readonly number[], { batch = ids.length, back = true, use = 'peek' as 'peek' | 'stat', gone }: { batch?: number; back?: boolean; use?: 'peek' | 'stat'; gone?: ReadonlySet<number> } = {}): Look {
+export function look(net: Deep, ids: readonly number[], { batch = ids.length, back = true, use = 'peek' as 'peek' | 'stat' }: { batch?: number; back?: boolean; use?: 'peek' | 'stat' } = {}): Look {
 	const L = net.spec.depth, h = Array.from({ length: L }, () => new Float32Array(ids.length * CELLS)), sq = new Array<number>(L).fill(0), logits = new Float32Array(ids.length * 10);
 	net.freeze(true);
 	for (let s = 0; s < ids.length; s += batch) {
-		const part = ids.slice(s, s + batch), p = net.forward(pick(X, part), use, gone);
+		const part = ids.slice(s, s + batch), p = net.forward(pick(X, part), use);
 		p.h.forEach((t, l) => h[l].set(t.data, s * CELLS));
 		logits.set(p.logits.data, s * 10);
 		if (back) { nn.crossEntropy(p.logits, part.map((i) => Y[i])).backward(); p.h.forEach((t, l) => { if (t.grad) for (const v of t.grad) sq[l] += v * v; }); }
@@ -78,7 +78,7 @@ export class Lesson {
 		return loss.item;
 	}
 	/** 배운 그림 200장을 모두 넣어 본다. 배치 정규화는 모아 둔 평균과 분산을 쓴다 */
-	test(gone?: ReadonlySet<number>) { return exam(this.net, X, Y, gone); }
+	test() { return exam(this.net, X, Y); }
 }
 /** 그림마다 맞히면 1, 틀리면 0. 신경망은 바뀌지 않는다 */
 function marks(net: Deep, x: Float32Array, y: ArrayLike<number>): Uint8Array {
@@ -86,8 +86,8 @@ function marks(net: Deep, x: Float32Array, y: ArrayLike<number>): Uint8Array {
 	return Uint8Array.from(y, (k, i) => (argmax(o.subarray(i * 10, i * 10 + 10)) === k ? 1 : 0));
 }
 /** 그림을 모두 넣어 틀린 정도와 맞힌 수를 잰다 */
-export function exam(net: Deep, x: Float32Array, y: ArrayLike<number>, gone?: ReadonlySet<number>): { loss: number; right: number } {
-	const n = y.length, o = net.forward(nn.tensor(x, [n, CELLS]), 'stat', gone).logits;
+export function exam(net: Deep, x: Float32Array, y: ArrayLike<number>): { loss: number; right: number } {
+	const n = y.length, o = net.forward(nn.tensor(x, [n, CELLS]), 'stat').logits;
 	let right = 0;
 	for (let i = 0; i < n; i++) if (argmax(o.data.subarray(i * 10, i * 10 + 10)) === y[i]) right++;
 	return { loss: nn.crossEntropy(o, y).item, right };

@@ -224,7 +224,7 @@
 			<span class="k-model">p</span>는 점수, N은 사람 수, <span class="k-hand">q</span>는 아무에게나 뛸 확률입니다. i를 가리키는 사람 j마다, j의 점수를 j{club ? '의 친구 수' : '가 그은 화살표 수'} L로 나눈 몫을 받아 모두 더합니다.
 		</Formula>
 		<Formula html={tex`\model{p}=\frac{\hand{\live{q}{0.15}}}{\live{N}{8}}+\live{r}{0.85}\times\live{sum}{0.293}=\model{\live{p}{0.268}}`} live={{ q: fmt(jump, 2), N: String(n), r: fmt(1 - jump, 2), sum: fmt(parts.reduce((s, v) => s + v.p / v.l, 0), 3), p: fmt(score[picked], 3) }} say="고른 사람의 점수를 지금 화면의 숫자로 구한 식">
-			지금 고른 {name(picked)}의 점수입니다. {#if !parts.length}받은 몫이 없습니다.{:else if parts.length > 5}받은 몫은 친구 {parts.length}명에게서 온 것을 모두 더한 값입니다.{:else}받은 몫은 {#each parts as v, k (v.j)}{k ? ' + ' : ''}{name(v.j)} {fmt(v.p, 3)} ÷ {v.l}{/each}입니다.{/if}{#if idle.length}{' '}{josa(names(idle), '은')} 가리키는 사람이 없어, 모두를 가리킨 것으로 보고 {n}명에게 나눕니다.{/if} 다른 사람을 누르면 그 사람의 셈으로 바뀝니다.
+			지금 고른 {name(picked)}의 점수입니다. {#if !parts.length}받은 몫이 없습니다.{:else if parts.length > 5}받은 몫은 친구 {parts.length}명에게서 온 것을 모두 더한 값입니다.{:else}받은 몫은 {#each parts as v, k (v.j)}{k ? ' + ' : ''}{name(v.j)} {fmt(v.p, 3)} ÷ {v.l}{/each}입니다.{/if}{#if idle.length}{' '}{josa(names(idle), '은')} 가리키는 사람이 없어, 모두를 가리킨 것으로 보고 {n}명에게 나눕니다.{/if} 다른 사람을 누르면 그 사람의 계산으로 바뀝니다.
 		</Formula>
 	{/snippet}
 

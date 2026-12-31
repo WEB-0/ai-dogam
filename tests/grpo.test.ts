@@ -67,15 +67,16 @@ describe('드러나야 할 사실', () => {
 		const grown = (size: number) => { let n = 0; for (let seed = 1; seed <= SEEDS; seed++) if (at(size, true, seed).p[LAST][LUCKY] > FIRST[LUCKY]) n++; return n / SEEDS; };
 		expect(grown(2)).toBeLessThan(0.12); expect(grown(3)).toBeLessThan(0.03); for (const size of [4, 8, 12]) expect(grown(size)).toBe(0);
 	});
-	it('문장을 나누어 쓰지 않고 답마다 따로 밀면 풀이가 틀린 답은 도리어 줄 때가 더 많다', () => {
-		let less = 0;
+	it('문장을 나누어 쓰지 않고 답마다 따로 밀면, 정답이 이 화면만큼(97%쯤) 는 뒤에는 300판 가운데 226판에서 풀이가 틀린 답이 준다', () => {
+		let less = 0, ten = 0;
 		for (let seed = 1; seed <= SEEDS; seed++) {
 			const u = luck(seed); let t = FIRST.map(() => 0);
 			const now = () => { const e = FIRST.map((v, i) => v * Math.exp(t[i])), s = e.reduce((a, b) => a + b, 0); return e.map((v) => v / s); };
 			for (let n = 0; n < LAST; n++) { const p = now(), g = judge(u[n].slice(0, 8).map((v) => draw(p, v)), false); t = t.map((v, i) => v + (0.5 / 8) * g.picks.reduce((s, q, j) => s + (q === i ? (g.marks[j] ? g.up : g.down) : 0), 0)); }
-			if (now()[LUCKY] < FIRST[LUCKY]) less++;
+			const p = now(); if (p[LUCKY] < FIRST[LUCKY]) less++; ten += win(p, false) / SEEDS;
 		}
-		expect(less / SEEDS).toBeGreaterThan(0.55);
+		expect(less).toBe(226); expect(ten).toBeCloseTo(0.97, 2);
+		let mine = 0; for (let seed = 1; seed <= SEEDS; seed++) mine += win(at(8, false, seed).p[LAST], false) / SEEDS; expect(mine).toBeCloseTo(0.97, 2);
 	});
 	it('200판 평균은 몇 묶음을 배웠든 하나에서 둘로 늘릴 때 가장 많이 오르고, 여덟 번을 넘으면 거의 같다', () => {
 		for (const strict of [false, true]) {

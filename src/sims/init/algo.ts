@@ -15,7 +15,7 @@ export const gain = (act: Act, sd: number) => CELLS * sd * sd * (act === 'relu' 
 
 /**
  * 배울 신경망을 만든다. 활성 함수에 넣기 전의 값이 하나라도 넘치면(∞, NaN) 점수를 NaN 으로 두어, Lesson 이 넘쳐서 멈춘 것으로 치게 한다.
- * nn.relu 는 NaN 을 0으로 바꾸므로 그대로 두면 넘친 층이 꺼진 층처럼 보인다. PyTorch 의 relu 는 NaN 을 그대로 내보내 손실이 NaN 이 된다
+ * ∞ 는 relu 를 지나며 남거나(+∞) 0이 되어(−∞) 그대로 두면 넘친 층이 꺼진 층처럼 보일 수 있다
  */
 export function teach(s: Spec): Lesson {
 	const L = new Lesson(s, RATE), forward = L.net.forward.bind(L.net);

@@ -27,14 +27,20 @@
 		onpress?: (p: { x: number; y: number }, e: PointerEvent) => void;
 		ondrag?: (p: { x: number; y: number }, e: PointerEvent) => void;
 		onrelease?: (p: { x: number; y: number }, e: PointerEvent) => void;
+		/** 'ew-resize' 를 주면 옆으로만 끄는 그림으로 보고, 손가락으로 위아래로 쓸 때는 쪽이 넘어가게 한다 */
 		cursor?: string;
+		/** 끄는 것이 훑어보기일 뿐인 그림. 손가락으로는 누르기만 되고 쪽을 넘길 수 있다 */
+		browse?: boolean;
 		maxHeight?: number;
 	}
-	let { x, y, label, aspect = 1.45, square = false, axes = true, grid = false, xlabel, ylabel, xticks, yticks, fx, fy, draw, children, onpress, ondrag, onrelease, cursor, maxHeight = 420 }: Props = $props();
+	let { x, y, label, aspect = 1.45, square = false, axes = true, grid = false, xlabel, ylabel, xticks, yticks, fx, fy, draw, children, onpress, ondrag, onrelease, cursor, browse = false, maxHeight = 420 }: Props = $props();
 
 	let width = $state(0);
 	let cv = $state<HTMLCanvasElement>();
 	let pressed = false;
+	const side = $derived(!!ondrag && cursor === 'ew-resize');
+	/** 손가락을 댄 자리. 그 자리에서 떼거나 옆으로 끌기 시작해야 누른 것으로 친다. 쪽을 넘기려고 스친 것까지 누른 것으로 치지 않으려는 것 */
+	let tap: [number, number] | null = null;
 
 	const W = $derived(width || 720);
 	const H = $derived(Math.min(maxHeight, Math.max(width && width < 460 ? W / Math.min(aspect, 1.12) : 0, W / aspect)));
@@ -74,12 +80,22 @@
 	function down(e: PointerEvent) {
 		if (!onpress && !ondrag) return;
 		if ((e.target as Element).closest('[data-grab]')) return;
+		if (e.pointerType === 'touch' && (!ondrag || side || browse)) { tap = [e.clientX, e.clientY]; return; }
 		pressed = true;
 		if (ondrag) (e.currentTarget as Element).setPointerCapture(e.pointerId);
 		onpress?.(at(e), e);
 	}
-	function move(e: PointerEvent) { if (pressed) ondrag?.(at(e), e); }
-	function up(e: PointerEvent) { if (pressed) { pressed = false; onrelease?.(at(e), e); } }
+	function move(e: PointerEvent) {
+		if (tap && side && Math.abs(e.clientX - tap[0]) > 5) { tap = null; pressed = true; onpress?.(at(e), e); }
+		if (pressed) ondrag?.(at(e), e);
+	}
+	function up(e: PointerEvent) {
+		if (tap) {
+			const still = e.type === 'pointerup' && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 12;
+			tap = null;
+			if (still) { onpress?.(at(e), e); onrelease?.(at(e), e); }
+		} else if (pressed) { pressed = false; onrelease?.(at(e), e); }
+	}
 	/* 키보드로 누르기: 화살표로 자리를 옮기고(Shift 는 크게) 엔터나 빈칸으로 누른다 */
 	let cur = $state<{ x: number; y: number } | null>(null);
 	const STEP: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
@@ -96,7 +112,7 @@
 <div class="plot" bind:clientWidth={width} style:height="{H}px">
 	{#if draw}<canvas bind:this={cv} style:width="{W}px" style:height="{H}px" aria-hidden="true"></canvas>{/if}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
-	<svg viewBox="0 0 {W} {H}" width={W} height={H} role={onpress ? 'application' : 'img'} aria-label={label} tabindex={onpress ? 0 : undefined} onkeydown={key} onblur={() => (cur = null)} style:cursor style:touch-action={ondrag ? 'none' : 'manipulation'} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>
+	<svg viewBox="0 0 {W} {H}" width={W} height={H} role={onpress ? 'application' : 'img'} aria-label={label} tabindex={onpress ? 0 : undefined} onkeydown={key} onblur={() => (cur = null)} style:cursor style:touch-action={side ? 'pan-y' : ondrag && !browse ? 'none' : 'manipulation'} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>
 		{#if onpress}<desc>화살표로 자리를 옮기고 엔터를 누르면 그 자리를 누른 것과 같습니다</desc>{/if}
 		{#if grid}
 			<g class="grid">

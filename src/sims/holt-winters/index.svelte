@@ -58,7 +58,7 @@
 </script>
 
 <Sim
-	legend={[{ tone: 'ink', text: '실제로 빌린 수', mark: 'line' }, { tone: 'model', text: '모델이 셈한 값', mark: 'line' }, { tone: 'err', text: '빗나간 만큼', mark: 'area' }, { tone: 'ink', text: '무늬를 뺀 값 (진할수록 많이 반영)' }, { tone: 'hand', text: '지금 (끌어 옮기기)', mark: 'ring' }]}
+	legend={[{ tone: 'ink', text: '실제로 빌린 수', mark: 'line' }, { tone: 'model', text: '모델이 계산한 값', mark: 'line' }, { tone: 'err', text: '빗나간 만큼', mark: 'area' }, { tone: 'ink', text: '무늬를 뺀 값 (진할수록 많이 반영)' }, { tone: 'hand', text: '지금 (끌어 옮기기)', mark: 'ring' }]}
 	predict={{
 		ask: 'α를 1에 가깝게 올리면 ‘높이’ 선이 점마다 바짝 붙습니다. 그러면 앞으로 일주일의 예측은 어떻게 될까요?',
 		options: ['더 잘 맞는다', '거의 그대로다', '더 크게 빗나간다'],
@@ -125,14 +125,14 @@
 
 	{#snippet how()}
 		<p>대여 수를 셋으로 나눕니다. <b>높이</b>는 요즘 대여가 전체로 얼마나 많은지, <b>기울기</b>는 그 높이가 얼마씩 바뀌는지, <b>무늬</b>는 같은 요일 같은 시각이 높이보다 얼마나 위나 아래인지입니다. 셋을 더하면 예측이 됩니다. 방금 본 값은 주로 높이를 고치고, 지난주 이맘때의 값은 무늬에 담깁니다.</p>
-		<p>새 값이 하나 들어올 때마다 셋을 조금씩 고칩니다. 높이는 방금 본 값(무늬를 뺀 것)에 <span class="k-hand">α</span>만큼, 지금까지의 높이에 1−α만큼 무게를 두어 섞습니다. 이 셈을 되풀이하면 지난 값의 몫이 한 시간마다 1−α배로 줄어듭니다. α가 0.3이면 0.3, 0.21, 0.147로 이어집니다. ‘지수평활’의 지수는 이렇게 같은 비율로 줄어드는 모양을, 평활은 출렁임을 고르게 펴는 일을 가리킵니다.</p>
+		<p>새 값이 하나 들어올 때마다 셋을 조금씩 고칩니다. 높이는 방금 본 값(무늬를 뺀 것)에 <span class="k-hand">α</span>만큼, 지금까지의 높이에 1−α만큼 무게를 두어 섞습니다. 이 계산을 되풀이하면 지난 값의 몫이 한 시간마다 1−α배로 줄어듭니다. α가 0.3이면 0.3, 0.21, 0.147로 이어집니다. ‘지수평활’의 지수는 이렇게 같은 비율로 줄어드는 모양을, 평활은 출렁임을 고르게 펴는 일을 가리킵니다.</p>
 	{/snippet}
 
 	{#snippet formula()}
 		<Formula html={tex`\model{\ell_{t}} = \hand{\alpha}\,(y_{t} - s) + (1-\hand{\alpha})\,(\ell_{t-1} + b)`} say="새 높이는 알파 곱하기 방금 본 값에서 무늬를 뺀 것, 더하기 1 빼기 알파 곱하기 앞의 높이에 기울기를 더한 것">
 			<M t={itex`\model{\ell_t}`} say="엘 티" />는 새 높이입니다. 방금 본 값 <M t={itex`y_t`} say="와이 티" />에서 그 시각의 무늬 <M t={itex`s`} say="에스" />를 뺀 것과, 앞의 높이를 기울기 <M t={itex`b`} say="비" />만큼 옮긴 것을 섞습니다.
 		</Formula>
-		<Formula html={tex`\model{\live{new}{650}} = \hand{\live{a}{0.30}}\times(\live{y}{740}-\live{s}{100})+\live{rest}{0.70}\times\live{prev}{900}`} live={{ new: fmt(level, 0), a: sa, y: fmt(Y[last], 0), s: r.season[last] === undefined ? '' : (Y[last] - r.bare[last] < 0 ? `(−${fmt(Math.abs(Y[last] - r.bare[last]), 0)})` : fmt(Y[last] - r.bare[last], 0)), rest: part(1 - a), prev: fmt(r.level[last - 1] + r.slope[last - 1], 0) }} say="지금 화면에서 마지막으로 높이를 고친 셈">
+		<Formula html={tex`\model{\live{new}{650}} = \hand{\live{a}{0.30}}\times(\live{y}{740}-\live{s}{100})+\live{rest}{0.70}\times\live{prev}{900}`} live={{ new: fmt(level, 0), a: sa, y: fmt(Y[last], 0), s: r.season[last] === undefined ? '' : (Y[last] - r.bare[last] < 0 ? `(−${fmt(Math.abs(Y[last] - r.bare[last]), 0)})` : fmt(Y[last] - r.bare[last], 0)), rest: part(1 - a), prev: fmt(r.level[last - 1] + r.slope[last - 1], 0) }} say="지금 화면에서 마지막으로 높이를 고친 계산">
 			{stamp(last)}의 값을 보고 높이를 고친 셈입니다.
 		</Formula>
 		<Formula html={tex`\model{\hat{y}_{t+h}} = \ell_{t} + h\,b + s_{t+h}`} say="h시간 뒤의 예측은 높이 더하기 h 곱하기 기울기 더하기 그 시각의 무늬">

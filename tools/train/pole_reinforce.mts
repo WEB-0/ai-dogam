@@ -1,4 +1,5 @@
 /* 정책 경사 편의 막대그래프와 글에 쓰는 숫자를 센다. 화면과 똑같은 algo.ts 로 크기마다 수레 100대(씨앗 1–100)를 400판씩 가르친다. 1분이면 끝난다.
+   씨앗 1001–1100 으로 다시 세면 크기마다 up 0 70 63 41 31, stuck 0 3 16 33 58 이다. 그래프 밑의 ‘열 대 안팎씩 달라지지만 크게 고칠수록 많이 굳는다’는 이 둘을 견준 말이다
 
      node tools/train/pole_reinforce.mts src/sims/reinforce/measured.ts */
 import fs from 'node:fs';

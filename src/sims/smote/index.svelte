@@ -229,8 +229,8 @@
 		<Formula html={tex`\model{x_{\text{새}}}=x_a+u\,(x_b-x_a),\qquad 0\le u\le 1`} say="새 점은 점 a에서 이웃 b 쪽으로 u만큼 간 자리. u는 0과 1 사이의 아무 수">
 			x는 점의 자리입니다. 점 a에서 이웃 b까지 가는 길의 u만큼에 새 점을 놓습니다. u는 새 점마다 아무렇게나 뽑습니다.
 		</Formula>
-		<Formula html={tex`\text{반지름}=\live{a}{0}+\live{u}{0}\times(\live{b}{0}-\live{a}{0})=\model{\live{c}{0}}`} live={{ a: fmt(A[0], 1), b: fmt(B[0], 1), c: fmt(C[0], 1), u: fmt(one.t) }} say="새 점의 반지름을 셈한 식">
-			{n ? `방금 만든 ${n}번째 점의 반지름입니다.` : '첫 번째로 만들 점의 반지름입니다.'} {how_ === 'copy' ? '복사는 u가 언제나 0인 것과 같아서 새 점이 a와 겹칩니다.' : `얼룩도 같은 u로 셈해 ${fmt(C[1], 1)}${josa(fmt(C[1], 1), '이').slice(fmt(C[1], 1).length)} 됩니다. 그래서 새 점은 a와 b를 잇는 선 위에 놓입니다.`}
+		<Formula html={tex`\text{반지름}=\live{a}{0}+\live{u}{0}\times(\live{b}{0}-\live{a}{0})=\model{\live{c}{0}}`} live={{ a: fmt(A[0], 1), b: fmt(B[0], 1), c: fmt(C[0], 1), u: fmt(one.t) }} say="새 점의 반지름을 계산한 식">
+			{n ? `방금 만든 ${n}번째 점의 반지름입니다.` : '첫 번째로 만들 점의 반지름입니다.'} {how_ === 'copy' ? '복사는 u가 언제나 0인 것과 같아서 새 점이 a와 겹칩니다.' : `얼룩도 같은 u로 계산해 ${fmt(C[1], 1)}${josa(fmt(C[1], 1), '이').slice(fmt(C[1], 1).length)} 됩니다. 그래서 새 점은 a와 b를 잇는 선 위에 놓입니다.`}
 		</Formula>
 	{/snippet}
 

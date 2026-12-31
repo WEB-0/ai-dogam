@@ -42,7 +42,7 @@
 	const book = $derived(ready[Number(strict)] ? books[Number(strict)] : null);
 	const mid = $derived((at: number) => (book ? book.sum.map((s, i) => [i + 1, (100 * s[at]) / RUNS] as [number, number]) : []));
 
-	/* 식에는 이번 묶음을 넣는다. 적힌 숫자로 셈해도 맞도록 평균과 표준편차는 셋째 자리까지 적고, 끝의 값은 반올림한 숫자로 구한다 */
+	/* 식에는 이번 묶음을 넣는다. 적힌 숫자로 셈해도 맞도록 평균은 셋째, 표준편차는 넷째 자리까지 적고, 끝의 값은 반올림한 숫자로 구한다 */
 	const round = (v: number) => Number(v.toFixed(2)), wrap = (v: number) => (v < 0 ? `(${fmt(v)})` : fmt(v));
 	const from = $derived(round(all.theta[turn][1])), pull = $derived(round(force(g, 1)));
 </script>
@@ -57,7 +57,7 @@
 		options: ['여러 번 풀 때와 똑같이 늘어난다', '느리지만 조금씩 늘어난다', '조금도 늘지 않는다'],
 		answer: 2,
 		because: '견줄 답이 하나뿐이면 그 점수가 곧 평균입니다. 맞으면 1점과 1점을, 틀리면 0점과 0점을 견주니 차이가 늘 0입니다.',
-		check: '‘한 문제를 푸는 횟수’를 1번으로 내리고 ‘배우기’를 눌러 보세요.'
+		check: '‘한 문제를 푸는 횟수’를 1번으로 내리고 ‘학습시키기’를 눌러 보세요.'
 	}}
 	change={{ from: 'dpo', text: '사람이 고른 쌍이 없습니다. 모델이 여러 번 풀어 낸 답을 채점하고, 함께 나온 답들의 평균과 견줍니다.' }}
 	tries={[
@@ -66,9 +66,10 @@
 		{ title: '우연히 맞힌 답도 밀어 올리기', look: '빗금 친 카드의 풀이는 ‘3×2=6. 6+4=10.’입니다. 문제에 나온 수를 아무렇게나 섞었는데 우연히 10이 나왔습니다. 마지막 답만 채점하므로 제대로 푼 답과 똑같이 밀려 올라가, 확률이 8.0%에서 9.3%로 늘어납니다.', run: () => go({ size: 8, steps: 1 }) },
 		{ title: '풀이까지 보고 채점하기', look: '풀이가 틀리면 10개라고 해도 0점을 줍니다. 풀이가 틀렸는데 맞힌 답은 8.0%에서 3.0%로 줄고, 맞고 풀이도 옳은 답이 93.2%가 됩니다. 실제로는 풀이가 옳은지 하나하나 가리기가 어려워 마지막 답만 볼 때가 많습니다.', run: () => go({ size: 8, strict: true, steps: 79 }) }
 	]}
+	pre="‘한계’에 적은 300판의 결과"
 >
 	{#snippet intro()}
-		<p>이번에는 답을 골라 줄 사람이 없습니다. 모델에게 같은 문제를 여러 번 풀게 하고, 맞으면 1점을 줍니다. 그 점수를 함께 나온 답들의 평균과 견줍니다.</p>
+		<p>모델에게 같은 문제를 여러 번 풀게 하고 맞으면 1점을 줍니다. 사람이 고르는 대신, 함께 나온 답들의 평균과 견줍니다.</p>
 	{/snippet}
 
 	{#snippet stage()}
@@ -87,7 +88,7 @@
 	{/snippet}
 
 	{#snippet controls()}
-		<Player {run} play="배우기" />
+		<Player {run} play="학습시키기" />
 		<Slider label="한 문제를 푸는 횟수" bind:value={size} min={1} max={MOST} f={(v) => `${v}번`} ends={['견줄 답이 없음', '많이 견줌']} />
 		<Toggle label="풀이까지 보고 채점" bind:checked={strict} />
 	{/snippet}
@@ -124,7 +125,7 @@
 
 	{#snippet formula()}
 		{#if g.sd}
-		<Formula html={tex`\begin{aligned}\model{A_1}&=\frac{1-\bar r}{\sigma}=\frac{1-\live{m}{0.375}}{\live{s}{0.484}}=\model{\live{u}{1.29}}\\[14pt]\err{A_0}&=\frac{0-\bar r}{\sigma}=\frac{0-\live{k}{0.375}}{\live{t}{0.484}}=\err{\live{d}{-0.77}}\end{aligned}`} live={{ m: fmt(g.mean, 3), k: fmt(g.mean, 3), s: fmt(g.sd, 3), t: fmt(g.sd, 3), u: fmt(g.up), d: fmt(g.down) }} say="에이 일은 일 빼기 묶음의 평균을 표준편차로 나눈 값, 에이 영은 영 빼기 묶음의 평균을 표준편차로 나눈 값">
+		<Formula html={tex`\begin{aligned}\model{A_{\text{1점}}}&=\frac{1-\bar r}{\sigma}=\frac{1-\live{m}{0.375}}{\live{s}{0.4841}}=\model{\live{u}{1.29}}\\[14pt]\err{A_{\text{0점}}}&=\frac{0-\bar r}{\sigma}=\frac{0-\live{k}{0.375}}{\live{t}{0.4841}}=\err{\live{d}{-0.77}}\end{aligned}`} live={{ m: fmt(g.mean, 3), k: fmt(g.mean, 3), s: fmt(g.sd, 4), t: fmt(g.sd, 4), u: fmt(g.up), d: fmt(g.down) }} say="일점을 받은 답의 에이는 일 빼기 묶음의 평균을 표준편차로 나눈 값, 영점을 받은 답의 에이는 영 빼기 묶음의 평균을 표준편차로 나눈 값">
 			답을 미는 세기 <M t={itex`A`} say="에이" />입니다. 윗줄은 1점을 받은 답, 아랫줄은 0점을 받은 답입니다. 점수에서 묶음의 평균 <M t={itex`\bar r`} say="알 바" />를 빼고, 점수가 흩어진 정도(표준편차) <M t={itex`\sigma`} say="시그마" />로 나눕니다. 수가 적은 쪽을 더 세게 밉니다.
 		</Formula>
 		{:else}
@@ -133,22 +134,23 @@
 		</Formula>
 		{/if}
 		<Formula html={tex`\begin{aligned}\model{\theta}&\leftarrow\model{\theta}+\frac{\alpha}{\hand{G}}\sum_{i=1}^{G}A_i\,c_i\\&=\live{o}{0.00}+\frac{\live{a}{0.2}}{\hand{\live{g}{8}}}\times\live{f}{0.00}=\model{\live{n}{0.00}}\end{aligned}`} live={{ o: fmt(from), a: DIAL, g: String(size), f: wrap(pull), n: fmt(from + (STEP / size) * pull) }} say="세타를 세타 더하기, 알파 나누기 지에, 답마다 에이와 시를 곱해 모두 더한 값을 곱한 것으로 바꾼다">
-			문장 하나를 미는 값 <M t={itex`\model{\theta}`} say="세타" />를 고치는 식입니다. 답의 확률은 그 답에 든 문장들의 <M t={itex`\model{\theta}`} say="세타" />를 더한 값이 클수록 커집니다. <M t={itex`\alpha`} say="알파" />는 한 번에 고치는 크기, <M t={itex`\hand{G}`} say="지" />는 푸는 횟수, <M t={itex`c_i`} say="시 아이" />는 <M t={itex`i`} say="아이" />번째 답에 그 문장이 든 횟수입니다. 숫자는 이번 묶음에서 ‘10개예요.’를 고친 것입니다.
+			문장 하나를 미는 값 <M t={itex`\model{\theta}`} say="세타" />를 고치는 식입니다. 답의 확률은 그 답에 든 문장들의 <M t={itex`\model{\theta}`} say="세타" />를 더한 값이 클수록 커집니다. <M t={itex`\alpha`} say="알파" />는 한 번에 고치는 크기, <M t={itex`\hand{G}`} say="지" />는 푸는 횟수, <M t={itex`A_i`} say="에이 아이" />는 <M t={itex`i`} say="아이" />번째 답을 미는 세기, <M t={itex`c_i`} say="시 아이" />는 그 답에 이 문장이 든 횟수입니다. 숫자는 이번 묶음에서 ‘10개예요.’를 고친 것입니다.
 		</Formula>
 	{/snippet}
 
 	{#snippet graph()}
 		<Chart label="한 문제를 푸는 횟수에 따라 1점을 받을 확률" series={[{ name: n ? `${n}묶음 뒤` : '배우기 전', tone: 'good' as const, data: mid(n) }, ...(n < LAST ? [{ name: `${LAST}묶음 뒤`, tone: 'ink3' as const, dash: true, data: mid(LAST) }] : [])]} x={[1, MOST]} y={[0, 100]} height={250} xlabel="한 문제를 푸는 횟수" ylabel={`1점을 받을 확률 (${RUNS}판 평균)`} fy={(v) => `${fmt(v, 0)}%`} vline={book ? { at: size, text: `지금 ${size}번` } : undefined} empty="계산하는 중입니다" />
-		<p class="note">운을 바꾸어 가며 {n === LAST ? `${LAST}묶음을 ` : ''}{RUNS}판씩 배운 평균입니다. {n ? '하나씩 푼 왼쪽 끝은 처음 그대로입니다. 하나에서 둘로 늘릴 때 가장 많이 오르고, 여덟 번을 넘으면 더 풀어도 거의 달라지지 않습니다.' : '‘배우기’를 누르면 초록 선이 왼쪽 끝만 남기고 점선까지 올라갑니다.'}</p>
+		<p class="note">{LAST}묶음을 배우는 것이 한 판이고, 운을 바꾸어 가며 {RUNS}판을 한 평균입니다. {n ? '하나씩 푼 왼쪽 끝은 처음 그대로입니다. 하나에서 둘로 늘릴 때 가장 많이 오르고, 여덟 번을 넘으면 더 풀어도 거의 달라지지 않습니다.' : '‘학습시키기’를 누르면 초록 선이 왼쪽 끝만 남기고 점선까지 올라갑니다.'}</p>
 	{/snippet}
 
 	{#snippet limit()}
 		<p>답 여덟 개와 처음 확률은 직접 정했습니다. 여기서는 한 문제만 되풀이하지만 실제로는 수많은 문제를 함께 풉니다. 원래 방법에는 확률이 한 번에 너무 많이 바뀌지 않게 자르는 장치와, 처음 모델에서 멀어질수록 주는 벌점이 더 있습니다. 묶음마다 한 번만 고치는 이 화면에서는 자를 일이 없고, 벌점은 뺐습니다.</p>
+		<p>마지막 답만 채점할 때 풀이가 틀린 답이 언제나 함께 느는 것은 답들이 ‘10개예요.’를 나누어 쓰기 때문입니다. 답마다 확률을 따로 고치는 모델을 정답이 97%쯤 될 때까지 가르쳐 보니, 300판 가운데 226판에서 풀이가 틀린 답이 도리어 줄었습니다. 실제 언어 모델은 어느 답을 쓸 때나 같은 가중치를 씁니다.</p>
 		<p>여러 번 풀어도 한 번도 맞히지 못하면 모두 0점이라 견줄 것이 없습니다. 모델이 가끔이라도 맞히는 문제에서만 배웁니다.</p>
 	{/snippet}
 
 	{#snippet history()}
-		<p>2024년 2월 딥시크의 사오 연구팀이 수학 문제를 푸는 언어 모델을 다룬 논문에서 발표했습니다. PPO에는 점수를 미리 어림하는 가치 모델이 따로 필요해서 메모리가 많이 듭니다. 이것을 없애려고 같은 문제에 낸 여러 답의 점수를 서로 견주게 했습니다. 2025년 1월에 나온 딥시크-R1도 이 방법으로 배웠습니다. 수학 문제의 마지막 답을 정해진 꼴로 적게 하고, 맞았는지를 규칙으로 채점해 점수를 주었습니다.</p>
+		<p>2024년 2월 딥시크의 사오 연구팀이 수학 문제를 푸는 언어 모델을 다룬 논문에서 발표했습니다. PPO에는 점수를 미리 어림하는 가치 모델이 따로 필요해서 메모리가 많이 듭니다. 이것을 없애려고 같은 문제에 낸 여러 답의 점수를 서로 견주게 했습니다. 2025년 1월에 나온 딥시크-R1도 이 방법으로 배웠습니다. 수학 문제는 마지막 답이 맞았는지를 규칙으로 채점해 점수를 주었습니다.</p>
 	{/snippet}
 </Sim>
 

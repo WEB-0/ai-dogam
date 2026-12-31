@@ -9,7 +9,7 @@
 	import { mine } from './ride.svelte';
 	interface Line { name: string; tone: Tone; out: readonly number[]; mark?: boolean; dash?: boolean; crowd?: readonly (readonly number[])[] }
 	interface Props { lesson: Lesson; /** 첫 줄에 주황 점이 붙는다(lead 로 바꾼다) */ lines: readonly Line[]; lead?: number; label: string; height?: number; /** 한 판의 끝(초) */ long?: number; empty?: string; /** 여기까지만 진하게 그린다. 판을 다시 보여 주는 중이라 아직 끝나지 않았을 때 lesson.n 대신 쓴다 */ at?: number; aspect?: number }
-	let { lesson, lines, lead = 0, label, height = 168, long = 10, empty = '배우기를 누르면 판마다 버틴 시간이 그려집니다', at, aspect = 4.6 }: Props = $props();
+	let { lesson, lines, lead = 0, label, height = 168, long = 10, empty = '‘학습시키기’를 누르면 판마다 버틴 시간이 그려집니다', at, aspect = 4.6 }: Props = $props();
 	const n = $derived(at ?? lesson.n), total = $derived(lesson.total), main = $derived(lines[lead].out);
 	/* 뒤의 줄부터 그려서 앞의 줄이 위에 오게 하고, 주황 점이 붙는 줄을 맨 위에 그린다 */
 	const order = $derived([...lines.filter((_, i) => i !== lead).reverse(), lines[lead]]);

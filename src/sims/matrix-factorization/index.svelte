@@ -192,7 +192,7 @@
 	{/snippet}
 
 	{#snippet controls()}
-		<Player {run} play="처음부터 배우기" step="한 걸음" />
+		<Player {run} play="처음부터 학습" step="한 걸음" />
 		<Slider label="숫자 개수" bind:value={K} min={1} max={5} f={(v) => v + '개씩'} onchange={() => run.reset()} />
 		<Toggle label="숫자가 커지면 벌점 주기" bind:checked={penalty} onchange={() => run.reset()} />
 	{/snippet}
@@ -245,7 +245,7 @@
 </Sim>
 
 {#snippet read1()}
-	<span class="k-model">r̂은 {pick.v < 0 ? '나의' : josa(who(pick.v), '이') + ' 줄'} 『{BOOKS[book].title}』 예상 별점</span>입니다. b는 전체 평균에 {pick.v < 0 ? '책의 인기를' : '버릇과 인기를'} 보탠 기본 점수, <span class="k-hand">p는 {who(pick.v)}의 숫자</span>, q는 책의 숫자입니다.{K < 3 ? '' : pick.v < 0 ? ' 나는 지도에서 두 숫자만 정하고 나머지는 0으로 둡니다.' : ['', '', '', ' 셋째 숫자도 같은 방법으로 곱해 더합니다.', ' 셋째와 넷째 숫자도 같은 방법으로 곱해 더합니다.', ' 셋째부터 다섯째 숫자까지도 같은 방법으로 곱해 더합니다.'][K]} 표의 칸을 누르면 그 칸의 셈으로 바뀝니다.
+	<span class="k-model">r̂은 {pick.v < 0 ? '나의' : josa(who(pick.v), '이') + ' 줄'} 『{BOOKS[book].title}』 예상 별점</span>입니다. b는 전체 평균에 {pick.v < 0 ? '책의 인기를' : '버릇과 인기를'} 보탠 기본 점수, <span class="k-hand">p는 {who(pick.v)}의 숫자</span>, q는 책의 숫자입니다.{K < 3 ? '' : pick.v < 0 ? ' 나는 지도에서 두 숫자만 정하고 나머지는 0으로 둡니다.' : ['', '', '', ' 셋째 숫자도 같은 방법으로 곱해 더합니다.', ' 셋째와 넷째 숫자도 같은 방법으로 곱해 더합니다.', ' 셋째부터 다섯째 숫자까지도 같은 방법으로 곱해 더합니다.'][K]} 표의 칸을 누르면 그 칸의 계산으로 바뀝니다.
 {/snippet}
 
 <style>

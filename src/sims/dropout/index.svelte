@@ -208,7 +208,7 @@
 
 	{#snippet graph()}
 		<Chart label="끄는 비율에 따라 평균 틀린 만큼" zero height={270} x={[0, 90]} xlabel="끄는 비율 (%)" ylabel="평균 틀린 만큼" vline={{ at: tenth * 10, text: `지금 ${pc}` }} series={chart} />
-		<p class="cap">점 묶음 {TIMES}개로 저마다 끝까지 배워 평균 낸 것입니다. 처음 보는 자리에서 끄지 않은 것보다 덜 틀린 것은 절반을 끄면 {TIMES}번 가운데 {WINS[5]}번, 70%를 끄면 {WINS[7]}번입니다. 한 번만 해 보면 거꾸로 나올 때도 있어서 여러 번 해 보고 견줍니다.</p>
+		<p class="note">점 묶음 {TIMES}개로 저마다 끝까지 배워 평균 낸 것입니다. 처음 보는 자리에서 끄지 않은 것보다 덜 틀린 것은 절반을 끄면 {TIMES}번 가운데 {WINS[5]}번, 70%를 끄면 {WINS[7]}번입니다. 한 번만 해 보면 거꾸로 나올 때도 있어서 여러 번 해 보고 견줍니다.</p>
 	{/snippet}
 
 	{#snippet limit()}
@@ -221,6 +221,7 @@
 </Sim>
 
 <style>
+	.note { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
 	.ttl { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.5; }
 	.pt { cursor: grab; touch-action: none; outline: none; }
@@ -233,6 +234,5 @@
 	.gap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; margin-top: 8px; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	.gap i { height: 9px; background: linear-gradient(to right, var(--err) calc(var(--v) * 100%), var(--rule) 0); }
 	.gap b { color: var(--ink); }
-	.cap { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink3); }
 	@media (max-width: 560px) { .two { gap: 0 14px; } .ttl { font-size: 15px; } .gap { font-size: 13px; gap: 2px 6px; } }
 </style>

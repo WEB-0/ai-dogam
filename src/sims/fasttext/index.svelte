@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
-	import { Sim, Plot, Choice, Btn, Bars, Formula, Runner, tex, fmt, pct, josa, mark, arrow, text, rng, type Scale } from '#kit';
+	import { Sim, Plot, Choice, Btn, Bars, Formula, Runner, tex, fmt, pct, josa, mark, arrow, text, rng, int, type Scale } from '#kit';
 	import { SOURCE, WORDS, find, vec } from '../../worlds/words/words';
 	import Tags from '../../worlds/words/Tags.svelte';
 	import type { Tag } from '../../worlds/words/labels';
@@ -119,7 +119,7 @@
 		{ title: '‘고등어’에서 앞쪽 조각만 더하기', look: '‘고등학교’와 ‘중학교’ 곁으로 갑니다. 앞부분 글자가 같을 뿐 뜻은 아무 관계가 없습니다. ‘모두’로 바꾸면 뒤쪽 조각까지 더해져 ‘문어’, ‘소고기’, ‘생선’ 쪽으로 돌아옵니다.', run: () => put('고등어', '앞쪽') }
 	]}
 	data="{SOURCE}. 글자 조각의 벡터도 같은 자료에서 뽑음. 실을 조각을 고르는 데 wordfreq 3.1.1의 한국어 빈도 목록을 씀(CC BY-SA 4.0)"
-	pre="낱말 {WORDS.length}개와 글자 조각 {PIECES.toLocaleString()}개의 벡터"
+	pre="낱말 {WORDS.length}개와 글자 조각 {int(PIECES)}개의 벡터"
 >
 	{#snippet intro()}
 		<p>컴퓨터가 배운 낱말에 ‘딸기우유’는 없습니다. 그 대신 글자 조각마다 화살표를 하나씩 배워 두었습니다. 처음 보는 말도 조각으로 잘라 화살표를 이어 붙이면 자리가 생깁니다.</p>
@@ -167,7 +167,7 @@
 
 	{#snippet now()}
 		{#if !ready}
-			<p>글자 조각 {PIECES.toLocaleString()}개의 벡터를 받아 오는 중입니다.</p>
+			<p>글자 조각 {int(PIECES)}개의 벡터를 받아 오는 중입니다.</p>
 		{:else if !near.length}
 			<p>{whole.length ? '더한 조각이 없습니다. 조각을 하나라도 넣으면 자리가 생깁니다.' : `‘${word}’의 조각은 실어 둔 표에 하나도 없어 자리를 정하지 못합니다.`}</p>
 		{:else}

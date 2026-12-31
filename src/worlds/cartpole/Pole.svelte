@@ -21,9 +21,12 @@
 	const waiting = $derived(ride.mine && !ride.run.playing);
 
 	const at = (e: PointerEvent) => { const b = pad!.getBoundingClientRect(); return (((e.clientX - b.left) / b.width) * W - W / 2) / K; };
-	let held = false;
-	function down(e: PointerEvent) { if (e.button) return; held = true; pad!.setPointerCapture(e.pointerId); pad!.focus({ preventScroll: true }); ride.press(at(e)); }
-	function up() { held = false; ride.release(); }
+	let held = false, finger: { x: number; y: number } | null = null;
+	function grab(e: PointerEvent) { held = true; pad!.setPointerCapture(e.pointerId); pad!.focus({ preventScroll: true }); ride.press(at(e)); }
+	/* 그림을 위아래로 쓸어 쪽을 내리는 손가락은 치거나 미는 것으로 보지 않는다. 배운 수레는 같은 자리에서 뗄 때 치고, 내가 미는 수레는 옆으로 끌기 시작할 때 잡는다 */
+	function down(e: PointerEvent) { if (e.button) return; if (e.pointerType === 'touch') finger = { x: e.clientX, y: e.clientY }; else grab(e); }
+	function move(e: PointerEvent) { if (!held && finger && ride.mine && Math.abs(e.clientX - finger.x) > 5) grab(e); if (held) ride.drag(at(e)); }
+	function up(e: PointerEvent) { if (!held && finger && !ride.mine && e.type === 'pointerup' && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) < 10) grab(e); finger = null; held = false; ride.release(); }
 	/* 다른 조작(슬라이더 따위)을 쓰는 중이 아니면 어디에 있든 화살표 키가 수레로 간다 */
 	const side = (e: KeyboardEvent) => (e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0);
 	const away = (t: EventTarget | null) => t !== pad && t instanceof Element && !!t.closest('input, select, textarea, [role="slider"], [contenteditable]');
@@ -57,7 +60,7 @@
 		{/if}
 		<rect bind:this={pad} class={{ pad: true, grab: ride.mine }} width={W} height={H} role="slider" tabindex="0" {@attach openSvg}
 			aria-label={ride.mine ? '수레 밀기. 왼쪽, 오른쪽 화살표 키' : '막대 툭 치기. 왼쪽, 오른쪽 화살표 키'} aria-valuenow={lean} aria-valuemin={-90} aria-valuemax={90} aria-valuetext={ride.down ? '넘어졌음' : `${lean < 0 ? '왼쪽으로' : '오른쪽으로'} ${Math.abs(lean)}도 기욺`}
-			onpointerdown={down} onpointermove={(e) => { if (held) ride.drag(at(e)); }} onpointerup={up} onpointercancel={up} />
+			onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} />
 	</svg>
 	<p class="hint">
 		{#if ride.mine}{#if ride.down}<b>{fmt(ride.time, 1)}초</b> 만에 넘어졌습니다. 다시 밀면 새로 시작합니다.{:else if waiting}수레를 잡고 좌우로 끌거나 ← → 키를 눌러 막대를 세워 보세요.{/if}

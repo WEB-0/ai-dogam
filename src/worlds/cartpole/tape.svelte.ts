@@ -8,7 +8,7 @@
    const lesson = new Lesson(() => [tape], 150, () => ride.auto());   셋째는 단추로 배우기를 시작할 때 할 일(없어도 된다)
    tape.at[lesson.n]          n 판을 배운 뒤의 모습 (0 은 배우기 전)
    tape.out                   판마다 버틴 시간(초). 계산이 끝난 데까지
-   lesson.run                 <Player run={lesson.run} play="배우기" step="한 판" />
+   lesson.run                 <Player run={lesson.run} play="학습시키기" step="한 판" />
    lesson.rush()              설정을 바꾼 뒤 처음부터 되도록 빨리 끝까지. rush(61) 이면 끝까지 계산하고 나서 61판을 배운 때로 간다
    lesson.seek(n)             그 판으로 간다 (Rounds 의 주황 점을 끌면 부른다)
    넷째 { one, pace }          one(n): ‘한 판’을 눌러 n 판째를 배운 때 할 일(예: 그 판을 ride.replay 로 보여 주기). pace(n): 1초에 몇 판씩 보여 줄까 */

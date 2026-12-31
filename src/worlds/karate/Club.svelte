@@ -57,20 +57,25 @@
 	const SIZE = 13, HALF = 11.5, wide = (t: string) => [...t].reduce((w, c) => w + (c >= '가' ? 0.94 : 0.62) * SIZE, 0);
 	interface Badge { x: number; y: number; w: number; /** 이름과 답을 가르는 자리 */ cut: number; line: Tag['line']; /** 답을 모양으로 줄여 그린다 */ small: boolean }
 	const badgeSeat = new Map<number, number>(), nameSeat = new Map<number, number>();
-	const pins = (t: Tool, more: number) => people.map((m, i) => { const p = t.at(i); return { x: p.x, y: p.y, r: p.r + more + (i === picked || m.miss ? 6 : 0) }; });
-	/* tags 는 글자 높이만 안다. 이름표가 더 높은 만큼 점을 부풀려 자리를 비운다. 점을 세 번 넘겨 사람을 가리는 벌점을 세 배로 한다 */
+	let room = ''; // 자리를 고른 그림의 크기
+	const pins = (t: Tool, more: number, near = 0) => people.map((m, i) => { const p = t.at(i); return { x: p.x, y: p.y, r: p.r + more + (i === picked || m.miss ? 6 : 0), near }; });
+	/* tags 는 글자 높이만 안다. 이름표가 더 높은 만큼 점을 부풀려 자리를 비운다. 좁거나 낮은 화면에서는 그럴 틈이 없어 상자의 크기를 바로 넘긴다. 그러지 않으면 이름표가 멀리 밀려나 남의 점에 붙는다.
+	   점을 세 번 넘겨 사람을 가리는 벌점을 세 배로 한다 */
 	function badges(s: Scale, t: Tool): Badge[] {
-		const tight = s.w < 460, PAD = tight ? 6 : 8, all = pins(t, HALF - SIZE / 2 - 0.5);
+		const now = `${s.w} ${s.h}`;
+		if (room !== now) { room = now; badgeSeat.clear(); nameSeat.clear(); } // 크기가 바뀌면 앞에 고른 자리를 잊는다. 쪽이 열리며 크기가 자리 잡는 동안의 자리가 남지 않는다
+		const tight = s.w < 480 || s.h < 300, PAD = tight ? 6 : 8, all = pins(t, tight ? 0 : HALF - SIZE / 2 - 0.5), roomy = tight ? pins(t, 0, 4) : all;
 		const box = labels.map((l) => { const small = tight && !!l.tone, cut = wide(l.name) + 2 * PAD; return { small, cut, w: cut + (small ? 10 : wide(l.text)) + 2 * PAD }; });
 		/* 폭만 같은 글을 넘겨 자리를 찾는다. 빈칸 하나는 0.62 × SIZE 로 친다 */
-		const text = new Map(labels.map((l, k) => [l.who, ' '.repeat(Math.ceil(box[k].w / (0.62 * SIZE)))]));
-		return tags([...all, ...all, ...all], labels.map((l) => l.who), (i) => text.get(i)!, { w: s.w, h: s.h, size: SIZE, seat: badgeSeat })
+		const text = new Map(labels.map((l, k) => [l.who, ' '.repeat(Math.ceil(box[k].w / (0.62 * SIZE)))])), size = new Map(labels.map((l, k) => [l.who, [box[k].w + 2, 2 * HALF + 1] as const]));
+		return tags([...roomy, ...all, ...all], labels.map((l) => l.who), (i) => text.get(i)!, { w: s.w, h: s.h, size: SIZE, seat: badgeSeat, box: tight ? (i) => size.get(i)! : undefined })
 			.map((g, k) => ({ x: g.x, y: g.y, line: g.line, ...box[k] }));
 	}
-	/* 이름표가 없는 사람의 이름. 이름표가 차지한 자리는 점 다섯 개로 바꾸어 넘겨 피하게 한다 */
+	/* 이름표가 없는 사람의 이름. 남의 점과는 7px 넘게 띄운다. 이름표가 차지한 자리는 점 다섯 개로, 굵은 줄은 줄지은 점으로 바꾸어 넘겨 피하게 한다 */
 	function names(s: Scale, t: Tool, B: Badge[]) {
 		const walls = B.flatMap((b) => [-2, -1, 0, 1, 2].map((k) => ({ x: b.x + (k * (b.w / 2 - HALF)) / 2, y: b.y, r: HALF })));
-		return tags([...pins(t, 0), ...walls], people.flatMap((m, i) => (m.name && !tagged.has(i) ? [i] : [])), (i) => people[i].name!, { w: s.w, h: s.h, size: SIZE, seat: nameSeat });
+		for (const l of ties) if ((l.width ?? 0) >= 4 && !l.arrow) { const a = t.at(l.a), b = t.at(l.b), n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 12); for (let k = 1; k < n; k++) walls.push({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n, r: l.width! / 2 }); }
+		return tags([...pins(t, 0, 7), ...walls], people.flatMap((m, i) => (m.name && !tagged.has(i) ? [i] : [])), (i) => people[i].name!, { w: s.w, h: s.h, size: SIZE, seat: nameSeat });
 	}
 
 	/* 이름표 끌기. 끄는 동안 이름표는 손가락에 가리지 않게 조금 위에 뜬다 */
@@ -78,8 +83,9 @@
 	const spot = (e: PointerEvent, s: Scale) => { const b = (e.currentTarget as SVGElement).ownerSVGElement!.getBoundingClientRect(); return { x: ((e.clientX - b.left) / b.width) * s.w, y: ((e.clientY - b.top) / b.height) * s.h }; };
 	function down(e: PointerEvent, k: number, s: Scale) {
 		const el = e.currentTarget as SVGElement;
-		held = k; moved = false; onto = -1; quiet = true; press = tip = spot(e, s); // quiet: 손으로 잡았을 때는 키보드 초점 테두리를 두르지 않는다
+		held = k; moved = false; onto = -1; press = tip = spot(e, s);
 		el.setPointerCapture(e.pointerId); el.focus({ preventScroll: true }); e.preventDefault();
+		quiet = true; // 손으로 잡았을 때는 키보드 초점 테두리를 두르지 않는다. 앞의 이름표가 초점을 잃으며 quiet 을 끈 다음이라야 한다
 	}
 	function move(e: PointerEvent, s: Scale, t: Tool) {
 		if (held < 0 || !ontag) return;

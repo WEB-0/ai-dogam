@@ -207,7 +207,7 @@
 	{/snippet}
 
 	{#snippet controls()}
-		<Player {run} play="재생" step={NEXT[phase]} always />
+		<Player {run} play="차례로 보기" step={NEXT[phase]} always />
 		<Slider label="고른 선의 가중치" value={w[pick]} min={-3} max={3} step={0.05} f={(v) => fmt(v)} onchange={turn} />
 	{/snippet}
 
@@ -264,7 +264,7 @@
 			<tbody>{#each LINES as q, i (i)}<tr><th scope="row">{q.name}</th><td class="n">{fmt(swung.g[i], 3)}</td><td class="n">{fmt(b.w[i], 3)}</td></tr>{/each}</tbody>
 			<tfoot><tr><th scope="row">계산한 횟수</th><td class="n">앞으로 {swung.passes}번</td><td class="n">앞으로 1번, 뒤로 1번</td></tr></tfoot>
 		</table></div>
-		<p class="cap">선을 하나씩 키워 가며 재려면 원래 값으로 한 번, 선마다 한 번씩 앞으로 계산해야 합니다. 가중치가 100만 개면 100만 1번입니다. 역전파는 가중치가 아무리 많아도 앞으로 한 번, 뒤로 한 번에 모든 탓을 구합니다.</p>
+		<p class="note">선을 하나씩 키워 가며 재려면 원래 값으로 한 번, 선마다 한 번씩 앞으로 계산해야 합니다. 가중치가 100만 개면 100만 1번입니다. 역전파는 가중치가 아무리 많아도 앞으로 한 번, 뒤로 한 번에 모든 탓을 구합니다.</p>
 	{/snippet}
 
 	{#snippet limit()}
@@ -273,11 +273,12 @@
 	{/snippet}
 
 	{#snippet history()}
-		<p>바탕이 되는 계산법은 1970년 핀란드 헬싱키 대학의 린나인마가 쓴 석사 논문에 이미 나왔습니다. 계산하면서 생긴 반올림 오차가 답에 얼마나 번지는지 셈하려던 것입니다. 1986년 데이비드 루멜하트, 제프리 힌턴, 로널드 윌리엄스가 신경망의 출력과 정답의 차이를 줄이는 학습 방법으로 『네이처』에 발표하면서 널리 알려졌습니다.</p>
+		<p>바탕이 되는 계산법은 1970년 핀란드 헬싱키 대학의 린나인마가 쓴 석사 논문에 이미 나왔습니다. 계산하면서 생긴 반올림 오차가 답에 얼마나 번지는지 계산하려던 것입니다. 1986년 데이비드 루멜하트, 제프리 힌턴, 로널드 윌리엄스가 신경망의 출력과 정답의 차이를 줄이는 학습 방법으로 『네이처』에 발표하면서 널리 알려졌습니다.</p>
 	{/snippet}
 </Sim>
 
 <style>
+	.note { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	.box { container-type: inline-size; }
 	.pair { display: grid; gap: 14px 22px; grid-template-columns: minmax(0, 1fr); }
 	@container (min-width: 640px) { .pair { grid-template-columns: minmax(0, 1fr) 256px; } }

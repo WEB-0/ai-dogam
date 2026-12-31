@@ -21,7 +21,7 @@ export interface Volume {
 	/** 칸 사이의 간격 */
 	gap: number;
 }
-const { lo, hi } = BOUNDS, SIZE = hi[0] - lo[0], NONE = -30, FAINT = -8, BLOCK = 4, ROUND = 1.02;
+const { lo, hi } = BOUNDS, SIZE = hi[0] - lo[0], NONE = -30, FAINT = -6, BLOCK = 4, ROUND = 1.02;
 const N = 96, NZ = 48; // 칸 사이의 수. 간격은 가로세로 2.08/96, 높이 1/48
 /** 표를 끝까지 곱게 적었는가 */
 export const done = (v: Volume) => v.nx === N + 1;
@@ -80,10 +80,9 @@ export function* bake(net: Net, batch = 512): Generator<Volume | null, Volume> {
 	}
 	return old!;
 }
-/** 거친 표에서 그 자리의 둘레 한 칸 안에 뭔가 있나 */
+/** 거친 표에서 그 자리를 둘러싼 칸에 뭔가 있나 */
 function busy(v: Volume, x: number, y: number, z: number): boolean {
-	const x0 = Math.max(0, Math.ceil(x - 1.01)), x1 = Math.min(v.nx - 1, Math.floor(x + 1.01)), y0 = Math.max(0, Math.ceil(y - 1.01)), y1 = Math.min(v.ny - 1, Math.floor(y + 1.01)), z0 = Math.max(0, Math.ceil(z - 1.01)), z1 = Math.min(v.nz - 1, Math.floor(z + 1.01));
-	for (let k = z0; k <= z1; k++) for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) if (v.raw[(k * v.ny + j) * v.nx + i] > FAINT) return true;
+	for (let k = Math.floor(z); k <= Math.ceil(z); k++) for (let j = Math.floor(y); j <= Math.ceil(y); j++) for (let i = Math.floor(x); i <= Math.ceil(x); i++) if (v.raw[(k * v.ny + j) * v.nx + i] > FAINT) return true;
 	return false;
 }
 

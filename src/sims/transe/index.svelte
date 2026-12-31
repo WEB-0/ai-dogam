@@ -90,7 +90,7 @@
 		options: ['서울', '도쿄', '아무것도 없는 곳'],
 		answer: 1,
 		because: '‘일본의 말은 일본어’와 ‘도쿄의 말은 일본어’는 가르쳤습니다. 그래서 일본, 도쿄, 일본어가 한국, 서울, 한국어와 같은 방향과 간격으로 놓이고, 한국에서 쓰던 화살표가 일본에도 맞습니다.',
-		check: '재생이 끝난 뒤 주황 화살표를 ‘일본’으로 끌어 보세요.'
+		check: '학습이 끝난 뒤 주황 화살표를 ‘일본’으로 끌어 보세요.'
 	}}
 	change={{ from: 'word2vec', text: 'Word2Vec에서 ‘왕 − 남자 + 여자’ 같은 화살표는 글을 배우다 저절로 생긴 것입니다. TransE는 처음부터 관계마다 화살표를 하나씩 두고, 앞 점에 더하면 뒤 점이 되도록 배웁니다. 배울 자료도 문장 대신 (앞, 관계, 뒤) 세 칸짜리 사실입니다.' }}
 	tries={[
@@ -141,7 +141,7 @@
 	{/snippet}
 
 	{#snippet controls()}
-		<Player {run} play="재생" step="한 번 훑기" />
+		<Player {run} play="학습시키기" step="한 번 훑기" />
 		<Choice label="수도를 알려 줄 나라" value={few} options={[{ value: '0', label: '없음' }, { value: '1', label: '한국만' }, { value: '8', label: '여덟 곳' }]} onchange={tell} />
 		<Choice label="가르칠 도시" value={towns} options={[{ value: 'one', label: '수도만' }, { value: 'four', label: '다섯 나라는 넷씩' }]} onchange={(v) => { towns = v; again(); }} />
 	{/snippet}

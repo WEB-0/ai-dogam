@@ -24,7 +24,7 @@
 	const k = $derived(list.length);
 	/** 숫자 하나가 차지하는 폭(px) */
 	const each = $derived((upright ? w : h) / k);
-	const wrote = $derived(each >= (upright ? 27 : 17));
+	const wrote = $derived(each >= (upright ? 31 : 17));
 	/** 눈금 0 과 1 이 놓일 자리 */
 	const zero = $derived(upright ? h - (wrote ? 24 : 7) : 7), one = $derived(upright ? 9 : w - (wrote ? 46 : 9));
 	const at = $derived((v: number) => zero + (one - zero) * clamp(v, -0.03, 1.03));

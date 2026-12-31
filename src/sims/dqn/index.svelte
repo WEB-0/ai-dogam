@@ -126,7 +126,7 @@
 	{/snippet}
 
 	{#snippet controls()}
-		<Player {run} play="배우기" step="한 판" />
+		<Player {run} play="학습시키기" step="한 판" />
 		<Slider label="기억해 둘 지난 경험" bind:value={level} min={0} max={FULL} f={span} ends={['방금 겪은 일만', '넉넉히']} onchange={() => remember(level)} />
 	{/snippet}
 
@@ -135,7 +135,7 @@
 			{#if !mine.best}<p>막대가 {lean < 0 ? '왼쪽' : '오른쪽'}으로 조금 기울어 있습니다. 밀어 주지 않으면 1초도 안 되어 넘어집니다.</p>
 			{:else}<p>{ride.down ? `이번에는 ${fmt(ride.time, 1)}초를 버텼습니다. ` : ''}가장 오래 버틴 기록은 <b class="num">{fmt(mine.best, 1)}초</b>입니다.</p>{/if}
 			<p>지도 두 장의 검은 점이 지금 막대입니다. 막대가 기울면 점이 옆으로, 기우는 빠르기가 바뀌면 위아래로 움직입니다.</p>
-			{#if mine.best}<p>‘배우기’를 누르면 신경망과 점수표가 같은 일을 배웁니다.</p>{/if}
+			{#if mine.best}<p>‘학습시키기’를 누르면 신경망과 점수표가 같은 일을 배웁니다.</p>{/if}
 		{:else}
 			<p><b>{n}판을 배웠습니다.</b> 최근 {Math.min(n, 10)}판에서 신경망은 평균 <b class="num">{fmt(aNet, 1)}초</b>, 점수표는 <b class="num">{fmt(aGrid, 1)}초</b>를 버텼습니다.</p>
 			{#if !since}<p>신경망은 아직 막대를 세우는 법을 배우지 못했습니다.{aNet < 2 ? ' 기억에 담긴 것도 거의 넘어진 경험입니다.' : ''}</p>
@@ -161,7 +161,7 @@
 				지금 막대의 기울기와 빠르기를 넣었을 때 신경망이 내놓는 점수입니다. {who === 'net' ? '점수가 큰 쪽으로 밉니다.' : ''} <M t={itex`\model{\theta}`} />는 신경망 속 숫자(가중치) 82개입니다. {cells}×{cells}칸 점수표에는 숫자 {int(2 * cells * cells)}개를 적어야 합니다.
 			</Formula>
 			<Formula html={shot.held ? GOAL : tex`\good{y}=r+\gamma\max_b Q_{\bar\theta}(s',b)`} live={{ y: fmt(one.want, 1), p: fmt(one.r, 1), m: one.end ? '0' : num(one.best) }} say="목표 와이는, 받은 점수 알 더하기, 감마 곱하기 사본이 어림한 다음 모습의 가장 큰 점수">
-				{shot.held ? '기억에서 마지막으로 뽑은 걸음의' : '기억에서 뽑은 걸음 하나의'} <span class="k-good">목표</span> <M t={itex`\good{y}`} />입니다.{shot.held ? '' : ' ‘배우기’를 누르면 숫자가 들어갑니다.'} <M t={itex`r`} />은 그 걸음에 받은 점수로, 막대가 똑바로 설수록 크고 3점까지 받습니다. {#if one.end}이 걸음에서 막대가 넘어졌으므로 앞으로 받을 점수는 0입니다.{:else}max는 다음 모습 <M t={itex`s'`} />에서 왼쪽과 오른쪽(<M t={itex`b`} />)의 점수 가운데 큰 것이고, 사본 <M t={itex`\bar\theta`} />가 냅니다.{/if} <M t={itex`\gamma`} />는 먼 점수를 깎는 할인율 0.97입니다.
+				{shot.held ? '기억에서 마지막으로 뽑은 걸음의' : '기억에서 뽑은 걸음 하나의'} <span class="k-good">목표</span> <M t={itex`\good{y}`} />입니다.{shot.held ? '' : ' ‘학습시키기’를 누르면 숫자가 들어갑니다.'} <M t={itex`r`} />은 그 걸음에 받은 점수로, 막대가 똑바로 설수록 크고 3점까지 받습니다. {#if one.end}이 걸음에서 막대가 넘어졌으므로 앞으로 받을 점수는 0입니다.{:else}max는 다음 모습 <M t={itex`s'`} />에서 왼쪽과 오른쪽(<M t={itex`b`} />)의 점수 가운데 큰 것이고, 사본 <M t={itex`\bar\theta`} />가 냅니다.{/if} <M t={itex`\gamma`} />는 먼 점수를 깎는 할인율 0.97입니다.
 			</Formula>
 			<Formula html={tex`L(\model{\theta})=\frac{1}{32}\sum_{i=1}^{32}\bigl(\good{y_i}-\model{Q_\theta(s_i,a_i)}\bigr)^2`} say="틀린 정도 엘은, 뽑은 서른두 걸음마다 목표에서 신경망의 점수를 뺀 값을 제곱해 평균한 것">
 				<M t={itex`s_i`} />는 뽑은 걸음의 막대 모습, <M t={itex`a_i`} />는 그때 민 쪽입니다. 서른두 걸음의 빗나간 만큼을 제곱해 평균한 값이 틀린 정도(손실)입니다. 이 값이 줄어드는 쪽으로 <M t={itex`\model{\theta}`} />를 조금씩 고칩니다.{shot.held ? ` 위의 걸음에서는 ${num(one.want)} − ${num(one.had)} = ${fmt(one.want - one.had, 1)}점이 빗나갔습니다.` : ''}

@@ -181,7 +181,7 @@
 			모멘텀입니다. 지금 자리의 기울기 ∇L을 바로 쓰지 않고 <span class="k-model">흐름 m</span>에 쌓은 다음, 가중치 w에서 <span class="k-hand">학습률 η</span>와 m을 곱한 만큼 뺍니다.
 		</Formula>
 		<Formula html={tex`\begin{aligned}w_1&:\ \hand{\live{lr}{0.25}}\times\frac{\live{g1}{0.00}}{\model{\live{v1}{0.00}}}=\live{d1}{0.00}\\[6pt] w_2&:\ \hand{\live{lr}{0.25}}\times\frac{\live{g2}{0.00}}{\model{\live{v2}{0.00}}}=\live{d2}{0.00}\end{aligned}`} live={{ lr: fmt(rates[2], 3), g1: fine(now2.g[0]), v1: fine(now2.v[0]), d1: fmt(now2.d[0], 2), g2: fine(now2.g[1]), v2: fine(now2.v[1]), d2: fmt(now2.d[1], 2) }} say="두 가중치마다 학습률 곱하기 기울기 나누기 요즘 기울기의 크기">
-			RMSProp의 {now2.j}번째 걸음에 들어가는 숫자입니다. 위의 숫자가 기울기, 아래의 <span class="k-model">파란 숫자</span>가 요즘 기울기의 크기입니다. 계산한 값을 가중치에서 뺍니다. 두 기울기의 크기가 크게 달라도 저마다의 요즘 크기로 나누니, 가파른 쪽이라고 더 크게 걷지 않습니다.
+			RMSProp의 {now2.j === 1 ? '첫' : `${now2.j}번째`} 걸음에 들어가는 숫자입니다. 위의 숫자가 기울기, 아래의 <span class="k-model">파란 숫자</span>가 요즘 기울기의 크기입니다. 계산한 값을 가중치에서 뺍니다. 두 기울기의 크기가 크게 달라도 저마다의 요즘 크기로 나누니, 가파른 쪽이라고 더 크게 걷지 않습니다.
 		</Formula>
 	{/snippet}
 

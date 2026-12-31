@@ -7,7 +7,7 @@
 import type { Box } from '../scene/scene.ts';
 
 export type Kind = 'right' | 'wrong' | 'missed' | 'plain' | 'wait' | 'gone' | 'pick';
-export interface Mark { box: Box; kind: Kind; /** 이름표. 없으면 상자만 그린다 */ text?: string; /** 지금 이야기하는 상자. 더 굵게 */ strong?: boolean }
+export interface Mark { box: Box; kind: Kind; /** 이름표. 없으면 상자만 그린다 */ text?: string; /** 지금 이야기하는 상자. 더 굵게 */ strong?: boolean; /** 상자는 그리지 않고 이름표만 단다 */ bare?: boolean }
 
 export interface Seat { x: number; y: number; w: number; h: number }
 /** 글자의 너비(px)를 넉넉히 어림한다 */

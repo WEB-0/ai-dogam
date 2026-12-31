@@ -131,7 +131,7 @@
 			s는 차의 자리와 방향, <span class="k-good">u</span>는 거기서 사람이 돌린 운전대, <span class="k-model">π(s)</span>는 모델이 돌린 운전대입니다. 왼쪽 끝까지 돌리면 1, 오른쪽 끝까지 돌리면 −1입니다. D는 배운 자리들이고 |D|는 그 수입니다. 배운 자리에서 <span class="k-err">틀린 만큼</span>을 제곱해 평균 낸 값이 틀린 정도(손실)이고, 신경망은 이 값만 줄입니다. 등호 뒤의 숫자는 다시 배운 차의 것입니다.{#if k && right}{' '}더 본 차에서는 <b class="num">{fmt(right.loss, 4)}</b>입니다.{/if}
 		</Formula>
 		<Formula html={tex`\bigl(\model{\live{p}{0.00}}-(\good{\live{u}{0.00}})\bigr)^2=\err{\live{e}{0.00}}`} live={{ p: fmt(wl.p, 2), u: fmt(wl.u, 2), e: fmt(wl.e, 2) }} say="다시 배운 차가 지금 있는 자리에서 모델의 운전대와 사람의 운전대의 차이를 제곱한 값">
-			다시 배운 차가 지금 있는 자리에서 틀린 만큼입니다. 더 본 차에서는 <b class="num">{fmt(wr.e, 2)}</b>입니다. 위의 평균은 배운 자리만 셈하므로, 빗금 친 자리에서 이 값이 커져도 배우는 동안에는 드러나지 않습니다.
+			다시 배운 차가 지금 있는 자리에서 틀린 만큼입니다. 더 본 차에서는 <b class="num">{fmt(wr.e, 2)}</b>입니다. 위의 평균은 배운 자리만 계산하므로, 빗금 친 자리에서 이 값이 커져도 배우는 동안에는 드러나지 않습니다.
 		</Formula>
 		<Formula html={tex`D\leftarrow D\cup\bigl\{(s,\good{u(s)}) : s\in\model{\tau}\bigr\}`} say="배운 자리 디에, 모델이 달린 자취 타우 위의 자리마다 사람의 답 유 에스를 붙여 더한다">
 			<span class="k-model">τ</span>는 모델이 달린 자취입니다. 그 위의 자리마다 사람의 답 <span class="k-good">u(s)</span>를 달아 배운 자리 D에 더합니다. 잘 달린 모습을 더 볼 때는 사람의 자취가 들어오니 길 가운데의 자리만 늘어납니다.

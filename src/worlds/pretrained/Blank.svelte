@@ -15,11 +15,9 @@
 		fill?: string; lines?: readonly number[]; veil?: boolean;
 		marks?: readonly (readonly [boolean, boolean] | undefined)[];
 		swap?: { at: number; words: readonly string[] };
-		/** 그림의 가장 낮은 높이. 글을 바꿀 때 아래가 덜 밀리게 */
-		least?: number;
 		onpick?: (i: number) => void; onswap?: (k: number) => void;
 	}
-	let { pieces, at, label, fill = '', lines = [], veil = false, marks = [], swap, least = 0, onpick, onswap }: Props = $props();
+	let { pieces, at, label, fill = '', lines = [], veil = false, marks = [], swap, onpick, onswap }: Props = $props();
 
 	let wide = $state(829);
 	const W = $derived(Math.max(280, wide || 0)), small = $derived(W < 620);
@@ -27,7 +25,7 @@
 	const one = $derived(l.rows === 1), H = $derived(one ? (small ? 40 : 48) : 34), SKY = $derived(one ? (small ? 62 : 84) : small ? 20 : 26), UNDER = 11, CHIP = 44;
 	const shift = $derived(one ? (W - l.end[0]) / 2 : 0), chipRow = $derived(swap?.words.length ? l.box[swap.at].row : -1);
 	const top = $derived((r: number) => SKY + r * (H + UNDER + SKY) + (chipRow >= 0 && r > chipRow ? CHIP - 10 : 0));
-	const tall = $derived(top(l.rows - 1) + H + UNDER + (chipRow === l.rows - 1 ? CHIP : 0) + 2), low = $derived(Math.max(0, (least - tall) / 2));
+	const tall = $derived(top(l.rows - 1) + H + UNDER + (chipRow === l.rows - 1 ? CHIP : 0) + 2);
 	const paths = $derived.by(() => {
 		const a = l.box[at];
 		return pieces.map((_, j) => {
@@ -49,21 +47,21 @@
 	}
 </script>
 
-<div class="blank" bind:clientWidth={wide} style:height="{Math.max(tall, least)}px" role="group" aria-label="{label}. 좌우 화살표로 빈칸을 옮긴다">
-	<svg width={W} height={tall} style:top="{low}px" aria-hidden="true">{#each paths as p, j (j)}{#if p.w > 0.05}<path d={p.d} style:stroke-width={thick(p.w, one ? 11 : 8)} style:opacity={strong(p.w)} />{/if}{/each}</svg>
+<div class="blank" bind:clientWidth={wide} style:height="{tall}px" role="group" aria-label="{label}. 좌우 화살표로 빈칸을 옮긴다">
+	<svg width={W} height={tall} aria-hidden="true">{#each paths as p, j (j)}{#if p.w > 0.05}<path d={p.d} style:stroke-width={thick(p.w, one ? 11 : 8)} style:opacity={strong(p.w)} />{/if}{/each}</svg>
 	{#each pieces as p, i (i)}
 		{const b = $derived(l.box[i])}{const dot = $derived(p.after ? 0.3 * l.fs : 0)}{const m = $derived(marks[i])}
 		<button type="button" class={['piece', { on: i === at, veil: veil && i > at, glue: p.glue }]} tabindex={i === at ? 0 : -1} aria-pressed={i === at} aria-label={i === at ? `빈칸, 모델의 답 ${fill || '아직 없음'}` : p.text}
-			style:left="{b.x + shift}px" style:top="{low + top(b.row)}px" style:width="{b.w - dot + (p.glue ? 1 : 0)}px" style:margin-left={p.glue ? '-1px' : '0'} style:height="{H}px" style:font-size="{l.fs}px" onclick={() => onpick?.(i)} onkeydown={(e) => keys(e, i)}>{#if i === at}<i>(</i>{fill || '?'}<i>)</i>{:else}{p.text}{/if}</button>
-		{#if p.after}<span class="after" style:left="{b.x + shift + b.w - dot}px" style:top="{low + top(b.row)}px" style:line-height="{H}px" style:font-size="{l.fs}px" aria-hidden="true">{p.after}</span>{/if}
-		{#if m}<span class="mark" style:left="{b.x + shift + 1}px" style:width="{b.w - dot - 2}px" style:top="{low + top(b.row) + H + 3}px"><i class={{ hit: m[0] }}></i><i class={{ hit: m[1] }}></i></span>{/if}
+			style:left="{b.x + shift}px" style:top="{top(b.row)}px" style:width="{b.w - dot + (p.glue ? 1 : 0)}px" style:margin-left={p.glue ? '-1px' : '0'} style:height="{H}px" style:font-size="{l.fs}px" onclick={() => onpick?.(i)} onkeydown={(e) => keys(e, i)}>{#if i === at}<i>(</i>{fill || '?'}<i>)</i>{:else}{p.text}{/if}</button>
+		{#if p.after}<span class="after" style:left="{b.x + shift + b.w - dot}px" style:top="{top(b.row)}px" style:line-height="{H}px" style:font-size="{l.fs}px" aria-hidden="true">{p.after}</span>{/if}
+		{#if m}<span class="mark" style:left="{b.x + shift + 1}px" style:width="{b.w - dot - 2}px" style:top="{top(b.row) + H + 3}px"><i class={{ hit: m[0] }}></i><i class={{ hit: m[1] }}></i></span>{/if}
 	{/each}
-	{#if swap && chips}{#each swap.words as w, k (w)}<button type="button" class="chip" style:left="{chips.x + k * (chips.one + chips.gap)}px" style:top="{low + chips.y}px" style:width="{chips.one}px" style:font-size="{chips.fs}px" onclick={() => onswap?.(k)}>{w}</button>{/each}{/if}
+	{#if swap && chips}{#each swap.words as w, k (w)}<button type="button" class="chip" style:left="{chips.x + k * (chips.one + chips.gap)}px" style:top="{chips.y}px" style:width="{chips.one}px" style:font-size="{chips.fs}px" onclick={() => onswap?.(k)}>{w}</button>{/each}{/if}
 </div>
 
 <style>
 	.blank { position: relative; }
-	svg { position: absolute; left: 0; overflow: visible; }
+	svg { position: absolute; top: 0; left: 0; overflow: visible; }
 	path { fill: none; stroke: var(--model); stroke-linecap: round; transition: stroke-width 0.25s, opacity 0.25s; }
 	.piece, .chip { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--rule2); border-radius: 3px; background: var(--paper); color: var(--ink); font-weight: 550; line-height: 1; white-space: nowrap; cursor: pointer; }
 	.piece:hover { border-color: var(--hand); z-index: 1; }

@@ -74,8 +74,9 @@ describe('글에 쓴 사실', () => {
 	}, 30000);
 	test('비와 폭포는 마이크를 어디에 놓아도 나뉘지 않고, 다른 비와 폭포를 만들어도 대개 그렇다', () => {
 		for (const p of pairs.filter((p, i) => gap(p) > 0.05 && i % 2 === 0)) expect(solve(water, p).left).toBeGreaterThan(0.25);
-		const left = Array.from({ length: 200 }, (_, i) => solve([rain(2 * i + 1), falls(2 * i + 2)], HOME).left).sort((a, b) => a - b);
-		expect(left[100]).toBeGreaterThan(0.2); expect(left.filter((v) => v < 0.05).length).toBeLessThan(30);
+		/* 멈추는 각도가 운에 달려 있으므로 더러는 우연히 맞는다. ‘한계’에 적은 400짝 */
+		const left = Array.from({ length: 400 }, (_, i) => solve([rain(2 * i + 1), falls(2 * i + 2)], HOME).left).sort((a, b) => a - b);
+		expect(left[200]).toBeGreaterThan(0.2); expect(left.filter((v) => v < 0.05).length).toBe(30);
 	}, 60000);
 	test('울리는 방에서는 마이크를 어디에 놓아도 다른 목소리가 다섯에 하나는 남고, 대개는 나누기 전과 다를 바 없다', () => {
 		const some = pairs.filter((p, i) => gap(p) > 0.1 && i % 5 === 0).map((p) => solve(voice, p, true)), mean = (r: number[][]) => r.reduce((s, v) => s + Math.min(v[0], v[1]) / 2, 0), less = some.map((r) => mean(r.into) - mean(r.out)).sort((a, b) => a - b);

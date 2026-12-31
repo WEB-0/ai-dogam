@@ -39,8 +39,10 @@ export class Runner {
 			const dt = Math.min(0.1, (t - this.#last) / 1000);
 			this.#last = t;
 			this.#acc += dt * this.rate;
+			/* 느린 기기에서는 밀린 단계를 한 화면에 몰아 하지 않는다. 20 ms 가 넘으면 다음 화면으로 넘기고, 못 한 만큼은 천천히 간다 */
 			let guard = 0;
-			while (this.#acc >= 1 && this.playing && guard++ < 400) { this.#acc -= 1; this.#one(); }
+			const began = performance.now();
+			while (this.#acc >= 1 && this.playing && guard++ < 400) { this.#acc -= 1; this.#one(); if (performance.now() - began > 20) { this.#acc = Math.min(this.#acc, 1); break; } }
 			if (this.playing) this.#raf = requestAnimationFrame(loop);
 		};
 		this.#raf = requestAnimationFrame(loop);

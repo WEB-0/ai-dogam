@@ -1,0 +1,145 @@
+"""U-Net 의 건너가는 길을 하나만 이은 모델 둘을 배운다. U-Net 편(src/sims/unet)이 쓴다.
+
+내려가는 길(등뼈)은 브라우저에 싣는 8비트 가중치 그대로 얼려 두고, 올라오는 길만 그림 6천 장으로 처음부터 배운다.
+    top    위쪽 길(48×48)만 이음        mid    아래쪽 길(24×24)만 이음
+둘 다 이은 모델(u0…u3)과 둘 다 끊은 모델(n1…n3)은 scene_train.py 가 이미 배워 두었다. 견주는 것이 공평한지 보려고 같은 방법으로 함께 배워 본다.
+    both, none   이미 있는 두 모델과 짜임이 같다. 성적도 같아야 한다
+    wide         길을 모두 끊고, 그 대신 가중치를 둘 다 이은 모델보다 많게 늘렸다
+
+    python tools/train/scene_unet.py <자료 폴더> <저장.pt> [--steps 3000] [--minutes 9.5]     100걸음마다 <저장.pt>.part 에 남긴다. 같은 명령을 다시 부르면 이어서 배운다
+    python tools/train/scene_unet.py <자료 폴더> <저장.pt> --export                            src/sims/unet/paths.json 으로 내보내고 시험 그림 600장으로 잰다
+"""
+import argparse, json, math, os, pathlib, sys, time
+os.environ.setdefault('KMP_BLOCKTIME', '0')
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from export_weights import save, unpacked
+from scene_export import join
+from scene_net import NC, Flat, up2
+from scene_train import loss_unet
+
+ROOT = HERE.parent.parent
+fixed = Flat(join(unpacked({k: v for n in ('backbone', 'unet') for k, v in json.loads((ROOT / f'src/worlds/scene/weights/{n}.json').read_text()).items()})))
+# 이름: (24×24 의 길, 48×48 의 길, 두 합성곱의 너비)
+PLAN = {'top': (False, True, (24, 16)), 'mid': (True, False, (24, 16)), 'both': (True, True, (24, 16)), 'none': (False, False, (24, 16)), 'wide': (False, False, (36, 24))}
+
+
+class Up(nn.Module):
+    """올라오는 길. 48×48 칸마다 종류 8개의 점수를 낸다"""
+
+    def __init__(self, mid, top, width):
+        super().__init__()
+        a, b = width
+        block = lambda i, o, k: nn.Sequential(nn.Conv2d(i, o, k, 1, k // 2, bias=False), nn.BatchNorm2d(o), nn.ReLU(True))
+        self.mid, self.top = mid, top
+        self.layer = nn.ModuleDict({**({'0': block(64, 32, 1)} if mid else {}), '1': block(80 if mid else 64, a, 3), '2': block(a + 16 if top else a, b, 3), '3': nn.Sequential(nn.Conv2d(b, 2 + NC, 1))})
+        for m in self.modules():
+            if isinstance(m, nn.Conv2d):
+                nn.init.kaiming_normal_(m.weight, nonlinearity='relu') if m.bias is None else (nn.init.normal_(m.weight, 0, .01), nn.init.zeros_(m.bias))
+
+    def forward(self, f):
+        with torch.autocast('cpu', dtype=torch.bfloat16, enabled=self.training):
+            x = up2(self.layer['0'](f[2]) if self.mid else f[2])
+            x = up2(self.layer['1'](torch.cat([x, f[1]], 1) if self.mid else x))
+            return self.layer['3'](self.layer['2'](torch.cat([x, f[0]], 1) if self.top else x)).float()
+
+    def flat(self):
+        """배치 정규화를 합치고, 나가는 채널마다의 크기를 떼어 낸다 (scene_export.py 의 split 과 같은 꼴)"""
+        out = {}
+        for k, m in self.layer.items():
+            w, b = m[0].weight.detach().clone(), m[0].bias.detach().clone() if m[0].bias is not None else torch.zeros(m[0].out_channels)
+            if len(m) > 1:
+                n, g = m[1], m[1].weight.detach() / torch.sqrt(m[1].running_var + m[1].eps)
+                w, b = w * g[:, None, None, None], n.bias.detach() - n.running_mean * g
+            s = w.abs().amax((1, 2, 3)).clamp(min=1e-8)
+            out[k + '.w'], out[k + '.s'], out[k + '.b'] = w / s[:, None, None, None], s, b
+        return out
+
+
+def run(w, f, mid, top):
+    """합친 가중치로 셈한다. 브라우저와 같은 차례"""
+    c = lambda k, x: F.conv2d(x, torch.as_tensor(w[k + '.w']) * torch.as_tensor(w[k + '.s'])[:, None, None, None], torch.as_tensor(w[k + '.b']), 1, w[k + '.w'].shape[-1] // 2)
+    x = up2(F.relu(c('0', f[2])) if mid else f[2])
+    x = up2(F.relu(c('1', torch.cat([x, f[1]], 1) if mid else x)))
+    return c('3', F.relu(c('2', torch.cat([x, f[0]], 1) if top else x)))
+
+
+def load(folder, split):
+    return {k: np.load(f'{folder}/{split}_{k}.npy', mmap_mode='r') for k in ('img', 'soft') if split != 'test'} or {k: np.load(f'{folder}/test_{k}.npy', mmap_mode='r') for k in ('img', 'seg')}
+
+
+def batch(d, ix, rs):
+    """그림 묶음. 절반을 좌우로 뒤집고 밝기와 색을 조금 흔든다 (scene_train.py 와 같은 만큼)"""
+    take = lambda k: torch.from_numpy(np.ascontiguousarray(d[k][ix]))
+    x, soft, n = take('img').permute(0, 3, 1, 2).float() / 255, take('soft').float() / 4, len(ix)
+    h = torch.from_numpy(rs.rand(n) < .5)
+    x[h], soft[h] = x[h].flip(-1), soft[h].flip(-1)
+    t = lambda lo, hi, *s: torch.from_numpy(rs.uniform(lo, hi, (n, *s)).astype(np.float32))
+    return ((x - .75) * (t(.88, 1.12, 1, 1, 1) * t(.95, 1.05, 3, 1, 1)) + .75 + t(-.06, .06, 1, 1, 1) + t(-.03, .03, 3, 1, 1)).clamp_(0, 1), soft
+
+
+@torch.no_grad()
+def grade(nets, d, n):
+    """96×96 화소로 늘린 답을 정답과 견준다: 종류마다의 IoU, 맞힌 화소의 비율"""
+    I, U, hit = ({k: np.zeros(s) for k in nets} for s in (2 + NC, 2 + NC, 1))
+    for a in range(0, n, 25):
+        f = fixed.backbone(torch.from_numpy(np.ascontiguousarray(d['img'][a:a + 25])).permute(0, 3, 1, 2).float() / 255)
+        t = torch.from_numpy(np.ascontiguousarray(d['seg'][a:a + 25])).long()
+        for k, net in nets.items():
+            p = F.interpolate(torch.softmax(net(f), 1), size=(96, 96), mode='bilinear', align_corners=False).argmax(1)
+            hit[k] += float((p == t).float().mean((1, 2)).sum())
+            for c in range(2 + NC):
+                q, r = p == c, t == c
+                I[k][c] += float((q & r).sum()); U[k][c] += float((q | r).sum())
+    return {k: {'miou': round(float((I[k] / U[k]).mean()), 4), 'iou': [round(float(v), 3) for v in I[k] / U[k]], 'accuracy': round(float(hit[k][0]) / n, 4)} for k in nets}
+
+
+if __name__ == '__main__':
+    A = argparse.ArgumentParser()
+    A.add_argument('data'); A.add_argument('out'); A.add_argument('--steps', type=int, default=3000); A.add_argument('--minutes', type=float, default=9.5)
+    A.add_argument('--batch', type=int, default=24); A.add_argument('--only', default='top,mid,both,none,wide'); A.add_argument('--export', action='store_true')
+    a = A.parse_args()
+    torch.set_num_threads(1); torch.manual_seed(1)
+    names, half = a.only.split(','), a.out + '.part'
+    net = nn.ModuleDict({k: Up(*PLAN[k]) for k in names})
+    if a.export:
+        net.load_state_dict(torch.load(a.out)['net']); net.eval()
+        flat = {k: net[k].flat() for k in names}
+        small = {k: unpacked(__import__('export_weights').pack(flat[k])) for k in names}
+        save({f'{k}{n}': v for k in ('top', 'mid') for n, v in flat[k].items()}, ROOT / 'src/sims/unet/paths.json')
+        test = load(a.data, 'test')
+        looks = {**{k: (lambda f, k=k: run(small[k], f, *PLAN[k][:2])) for k in names}, 'u (이미 있던 것)': fixed.unet, 'n (이미 있던 것)': fixed.noskip}
+        size = {k: sum(int(np.prod(v.shape)) for n, v in flat[k].items() if not n.endswith('.s')) for k in names}
+        for k, v in grade(looks, test, 600).items():
+            print(k, size.get(k, ''), json.dumps(v), flush=True)
+        sys.exit()
+    opt, step, ema, log = torch.optim.AdamW(net.parameters(), 3e-3, betas=(.9, .99), weight_decay=.02), 0, None, {}
+    if os.path.exists(half):
+        z = torch.load(half, weights_only=False)
+        net.load_state_dict(z['net']); opt.load_state_dict(z['opt']); ema, step, log = z['ema'], z['step'], z['log']
+        print(f'{step}걸음부터 이어서', flush=True)
+    d, rs, t0 = load(a.data, 'train'), np.random.RandomState(11 + step), time.time()
+    net.train()
+    while step < a.steps and time.time() - t0 < a.minutes * 60:
+        for g in opt.param_groups:
+            g['lr'] = 3e-3 * min(1, (step + 1) / 80) * (.5 * (1 + math.cos(math.pi * step / a.steps)) * .98 + .02)
+        x, soft = batch(d, np.sort(rs.choice(len(d['img']), a.batch, replace=False)), rs)
+        with torch.no_grad(), torch.autocast('cpu', dtype=torch.bfloat16):
+            f = [v.float() for v in fixed.backbone(x)]
+        opt.zero_grad(set_to_none=True)
+        for k in names:
+            L = loss_unet(net[k](f), soft); L.backward(); log[k] = .97 * log[k] + .03 * L.item() if k in log else L.item()
+            nn.utils.clip_grad_norm_(net[k].parameters(), 5.)
+        opt.step(); step += 1
+        if step % 10 == 0:
+            s = net.state_dict()
+            ema = {k: v.clone() if ema is None or not v.dtype.is_floating_point else .93 * ema[k] + .07 * v for k, v in s.items()}
+        if step % 100 == 0 or step == a.steps:
+            torch.save({'net': net.state_dict(), 'opt': opt.state_dict(), 'ema': ema, 'step': step, 'log': log}, half)
+            print(step, f'{time.time() - t0:.0f}초', ' '.join(f'{k} {v:.4f}' for k, v in log.items()), flush=True)
+    if step >= a.steps:
+        torch.save({'net': ema}, a.out); print('끝', flush=True)

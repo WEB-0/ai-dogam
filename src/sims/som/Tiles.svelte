@@ -1,7 +1,7 @@
 <script lang="ts">
 	/* 그물을 반듯하게 펴 놓은 지도. 칸마다 그물코에 적힌 숫자 64개를 8×8칸 그림으로 그리고, 그 칸과 가장 닮은 글씨의 숫자로 바탕을 칠한다.
 	   숫자가 다른 칸 사이는 틈을 벌려서 같은 숫자끼리 모인 곳이 한 땅으로 보이게 하고, 땅마다 어떤 숫자인지 찍는다. */
-	import { Plot, text, type Scale } from '#kit';
+	import { Plot, screen, text, type Scale } from '#kit';
 	import { rgb } from '#kit/theme.svelte.ts';
 	import { DIM, SIDE, TONE } from '../../worlds/dimension/digits.ts';
 	import { ready } from '../../worlds/dimension/stamp.ts';
@@ -74,4 +74,5 @@
 	}
 </script>
 
-<Plot x={BOX} y={BOX} square axes={false} aspect={1} {label} {draw} onpress={press} cursor="pointer" />
+<!-- 손을 뗄 때 누른 것으로 친다. 휴대전화에서 지도 위를 쓸어 쪽을 넘겨도 고른 글씨가 바뀌지 않는다 -->
+<Plot x={BOX} y={BOX} square axes={false} aspect={1} maxHeight={screen.wide ? 420 : 300} {label} {draw} onpress={() => {}} onrelease={(p, e) => { if (e.type === 'pointerup') press(p); }} cursor="pointer" />

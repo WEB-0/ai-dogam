@@ -201,7 +201,7 @@
 
 	{#snippet formula()}
 		<Formula html={tex`\text{점수}=\frac{w}{n}+c\sqrt{\frac{\ln N}{n}}`} say="점수는 n분의 w 더하기, c 곱하기 루트 n분의 로그 N">
-			<M t={itex`n`} say="엔" />은 이 가지를 시험한 횟수, <M t={itex`w`} say="더블유" />는 거기서 얻은 승점(이기면 1, 비기면 0.5)의 합이라 앞부분이 승률입니다. 뒷부분이 덤이고, <M t={itex`c`} say="씨" />는 덤의 크기를 정하는 수로 지금은 {bonus ? '1.41' : '0'}입니다. <M t={itex`N`} say="큰 엔" />은 이 가지가 갈라져 나온 자리를 지나간 횟수이고, <M t={itex`\ln N`} say="로그 엔" />은 <M t={itex`N`} say="큰 엔" />이 100이면 4.6, 1,000이면 6.9로 천천히 느는 수입니다. 그래서 다른 가지만 시험하는 동안 이 가지의 덤은 조금씩 커집니다. 상대 차례에는 상대의 승률로 셈합니다.
+			<M t={itex`n`} say="엔" />은 이 가지를 시험한 횟수, <M t={itex`w`} say="더블유" />는 거기서 얻은 승점(이기면 1, 비기면 0.5)의 합이라 앞부분이 승률입니다. 뒷부분이 덤이고, <M t={itex`c`} say="씨" />는 덤의 크기를 정하는 수로 지금은 {bonus ? '1.41' : '0'}입니다. <M t={itex`N`} say="큰 엔" />은 이 가지가 갈라져 나온 자리를 지나간 횟수이고, <M t={itex`\ln N`} say="로그 엔" />은 <M t={itex`N`} say="큰 엔" />이 100이면 4.6, 1,000이면 6.9로 천천히 느는 수입니다. 그래서 다른 가지만 시험하는 동안 이 가지의 덤은 조금씩 커집니다. 상대 차례에는 상대의 승률로 계산합니다.
 		</Formula>
 		<Formula html={tex`\live{col}{3}\text{열}:\ \ \live{q}{0.62}+\live{c}{1.41}\sqrt{\frac{\ln \live{N}{100}}{\live{n}{30}}}=\live{q2}{0.62}+\live{e}{0.55}=\model{\live{s}{1.17}}`} live={focus ? { col: focus.col + 1, q: fmt(focus.rate), c: fmt(c), N: int(focus.N), n: int(focus.v), q2: fmt(focus.rate), e: fmt(focus.extra), s: both(focus) } : { col: '–', q: '–', c: fmt(c), N: '–', n: '–', q2: '–', e: '–', s: '–' }} say="지금 화면에서 고른 열의 점수. 승률에 덤을 더한 값">
 			{focus ? `지금 ${focus.col + 1}열의 점수입니다. ${bonus ? '자주 시험할수록 덤이 줄어 점수가 승률에 가까워집니다.' : '덤을 껐으니 점수가 곧 승률입니다.'}` : over ? '끝난 판이라 매길 점수가 없습니다.' : '모의 대국을 한 번이라도 두면 숫자가 채워집니다.'}

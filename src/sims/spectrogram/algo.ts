@@ -66,10 +66,15 @@ export function humps(v: ArrayLike<number>, ref: number, rise = 0.18, low = 0.2)
 	}
 	return out;
 }
-/** hz 봉우리의 폭(Hz). 세기가 꼭대기의 절반으로 줄어드는 두 자리 사이 */
+/** 고르게 떨리는 소리의 줄. 여리게 섞인 것까지 세되, 센 봉우리 바로 옆의 낮은 봉우리는 창으로 잘라 낼 때 생긴 곁가지라 뺀다 */
+export function strands(v: ArrayLike<number>, ref: number): Hump[] {
+	const h = humps(v, ref, 0.1, 0.14);
+	return h.filter((q) => !h.some((b) => q.up < 0.32 * b.up && Math.abs(q.hz - b.hz) < 100));
+}
+/** hz 봉우리의 폭(Hz). 세기가 꼭대기의 절반으로 줄어드는 두 자리 사이. 그 전에 골을 만나면 옆 봉우리까지 재지 않게 골에서 멈춘다 */
 export function width(v: ArrayLike<number>, hz: number): number {
 	const p = Math.round(hz / STEP), half = v[p] / 2;
-	const edge = (d: 1 | -1) => { let k = p; while (k + d >= 0 && k + d < v.length && v[k + d] > half) k += d; const a = v[k], b = v[k + d]; return b === undefined ? k : k + (d * (a - half)) / (a - b); };
+	const edge = (d: 1 | -1) => { let k = p; while (k + d >= 0 && k + d < v.length && v[k + d] > half && v[k + d] <= v[k]) k += d; const a = v[k], b = v[k + d]; return b === undefined || b > half ? k : k + (d * (a - half)) / (a - b); };
 	return (edge(1) - edge(-1)) * STEP;
 }
 /** hz 봉우리에서 위로(축이 끝나면 아래로) 내려가 처음 만나는 골의 높이(Hz) */

@@ -166,7 +166,7 @@
 	tries={[
 		{ title: '보는 순서만 바꿔 열 번 하기', look: '열 선이 모두 한 점도 틀리지 않고 두 무리를 가르지만, 방향은 33도까지 벌어집니다. 멈춘 선은 가장 좋은 선이 아니라 처음으로 틀린 점이 없어진 선입니다.', run: () => { set(HOME, 1.4, false, 10); olds = Array.from({ length: 9 }, (_, i) => finish(dots, shuffled(20, i + 1), false).w); run.skip(400); } },
 		{ title: '세모 하나를 동그라미 속에 넣기', look: '아무리 고쳐도 틀린 점이 0개가 되지 않습니다. 그 세모를 맞히려고 돌린 선이 나머지를 거의 다 틀리게 할 때도 있습니다. 세모를 끌어 제 무리로 돌려보내면 곧 멈춥니다.', run: () => { set(INTRUDER); run.play(); } },
-		{ title: '네 점을 엇갈려 놓기', look: '이번에는 선이 옆으로도 밀리게 했습니다. 그래도 네 점을 다 맞히는 선은 없어서 끝없이 돕니다. 선 하나로 모자란 이런 문제는 다음 편의 다층 신경망이 선 여러 개로 풉니다.', run: () => { set(CROSS, GAP, true, 2); run.play(); } },
+		{ title: '네 점을 엇갈려 놓기', look: '이번에는 선이 옆으로도 밀리게 했습니다. 그래도 네 점을 다 맞히는 선은 없어서 끝없이 돕니다. 선 하나로 모자란 이런 문제는 다층 신경망(MLP)이 선 여러 개로 풉니다.', run: () => { set(CROSS, GAP, true, 2); run.play(); } },
 		{ title: '두 무리를 한쪽으로 몰아 놓기', look: '한가운데를 지나는 선으로는 가를 수 없는 자리입니다. 선을 옆으로 미는 숫자를 하나 더 두고 똑같이 고치면 선이 돌면서 밀려, 두 무리 사이를 찾아 들어갑니다.', run: () => { set(ASIDE, 1, true, 9); run.play(); } }
 	]}
 	change={{ from: 'logistic', text: '모든 점의 확률을 보며 선을 조금씩 옮기는 대신, 틀린 점이 나올 때만 선을 고칩니다.' }}
@@ -247,19 +247,19 @@
 			</Formula>
 		{/if}
 		<Formula html={can ? tex`\text{고친 횟수}\ \le\ \left(\frac{R}{\gamma}\right)^{2}=\left(\frac{\live{R}{0}}{\live{g}{0}}\right)^{2}\approx\live{m}{0}` : tex`\text{고친 횟수}\ \le\ \left(\frac{R}{\gamma}\right)^{2}`} live={can ? { R: fmt(free.R, 4), g: fmt(free.g, 4), m: most < 1000 ? fmt(most, 1) : int(most) } : {}} say="고친 횟수는 R 나누기 감마의 제곱보다 크지 않다">
-			두 무리를 다 맞히는 선이 있고 고치는 도중에 점을 옮기지 않으면, 이 횟수 안에 반드시 멈춘다는 수렴 정리입니다. R은 한가운데에서 가장 먼 점까지의 거리, γ는 가장 넉넉하게 그은 선에서 가장 가까운 점까지의 거리입니다.{!can ? ` 지금은 ${slide ? '다 맞히는 선이 없는' : '한가운데를 지나는 선으로는 다 맞힐 수 없는'} 자리라 γ를 잴 수 없고, 멈춘다는 약속도 없습니다.` : slide ? ' 지금은 선을 옆으로 미는 숫자까지 넣어 셈한 값입니다.' : ''}
+			두 무리를 다 맞히는 선이 있고 고치는 도중에 점을 옮기지 않으면, 이 횟수 안에 반드시 멈춘다는 수렴 정리입니다. R은 한가운데에서 가장 먼 점까지의 거리, γ는 가장 넉넉하게 그은 선에서 가장 가까운 점까지의 거리입니다.{!can ? ` 지금은 ${slide ? '다 맞히는 선이 없는' : '한가운데를 지나는 선으로는 다 맞힐 수 없는'} 자리라 γ를 잴 수 없고, 멈춘다는 약속도 없습니다.` : slide ? ' 지금은 선을 옆으로 미는 숫자까지 넣어 계산한 값입니다.' : ''}
 		</Formula>
 	{/snippet}
 
 	{#snippet graph()}
 		<Chart label="틈에 따라 고친 횟수" zero height={270} x={[-0.8, 2]} xlabel="두 무리 사이의 틈 (칸)" ylabel="멈출 때까지 고친 횟수" vline={sweep.length ? { at: gap, text: `지금 ${fmt(gap, 1)}칸` } : undefined} empty="이 자리에서는 고치기가 끝나지 않습니다"
 			series={sweep.length ? [{ name: '순서를 바꿔 백 번 해 본 평균', data: sweep.map((s) => [s.g, s.avg]), tone: 'model' }, { name: '가장 오래 걸린 때', data: sweep.map((s) => [s.g, s.top]), tone: 'ink3', dash: true }] : []} />
-		{#if sweep.length}<p class="cap">왼쪽에 비어 있는 곳은 두 무리가 맞닿거나 섞인 틈입니다. 섞이면 영원히 멈추지 않습니다.</p>{/if}
+		{#if sweep.length}<p class="note">왼쪽에 비어 있는 곳은 두 무리가 맞닿거나 섞인 틈입니다. 섞이면 영원히 멈추지 않습니다.</p>{/if}
 	{/snippet}
 
 	{#snippet limit()}
 		<p>두 무리가 조금이라도 섞여 있으면 끝없이 고칩니다. 멈추더라도 그 선이 가장 좋다는 뜻은 아닙니다. 두 무리에서 가장 멀리 떨어진 선을 고르는 일은 서포트 벡터 머신이 합니다.</p>
-		<p>화살표를 알아보기 쉽게 하려고 선이 한가운데를 지나게 했습니다. 실제로는 선을 옆으로 미는 숫자(편향)도 하나 더 두고 같은 방법으로 고칩니다. 해 보기의 뒤쪽 두 개는 그렇게 셈합니다.</p>
+		<p>화살표를 알아보기 쉽게 하려고 선이 한가운데를 지나게 했습니다. 실제로는 선을 옆으로 미는 숫자(편향)도 하나 더 두고 같은 방법으로 고칩니다. 해 보기의 뒤쪽 두 개는 그렇게 계산합니다.</p>
 	{/snippet}
 
 	{#snippet history()}
@@ -269,6 +269,7 @@
 
 
 <style>
+	.note { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	.box { container-type: inline-size; }
 	.pair { display: grid; gap: 14px 22px; grid-template-columns: minmax(0, 1fr); }
 	@container (min-width: 620px) { .pair { grid-template-columns: minmax(0, 1fr) 236px; } }
@@ -286,5 +287,4 @@
 	.err { fill: var(--err-ink); }
 	.model { fill: var(--model-ink); }
 	.hand { fill: var(--hand-ink); }
-	.cap { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink3); }
 </style>

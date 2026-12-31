@@ -198,7 +198,7 @@
 
 	{#snippet formula()}
 		<Formula html={tex`x\approx\sum_{k=1}^{r}a_k\,\model{p_k},\qquad a_k\ge0,\quad\model{p_k}\ge0`} say="글씨 x는 조각 p에 양 a를 곱해 모두 더한 것과 비슷하고, 양과 조각은 모두 0 이상">
-			글씨 x는 <span class="k-model">조각 p</span>에 양 a를 곱해 r개를 모두 더한 것과 비슷합니다. 뒤에 붙은 두 조건이 ‘더하기만’입니다. 양도, 조각의 어느 칸도 0보다 작을 수 없습니다. ‘빼기도’는 이 조건 없이 셈합니다.
+			글씨 x는 <span class="k-model">조각 p</span>에 양 a를 곱해 r개를 모두 더한 것과 비슷합니다. 뒤에 붙은 두 조건이 ‘더하기만’입니다. 양도, 조각의 어느 칸도 0보다 작을 수 없습니다. ‘빼기도’는 이 조건 없이 계산합니다.
 		</Formula>
 		<Formula html={tex`a_k\leftarrow\max\!\left(0,\ a_k+\frac{\err{e}\cdot\model{p_k}}{\model{p_k}\cdot\model{p_k}}\right)`} say="양 a를, a에 남은 차이 e와 조각 p를 곱해 더한 값을 p끼리 곱해 더한 값으로 나눈 것을 보태어 고치되, 0보다 작으면 0으로 한다">
 			<span class="k-err">e</span>는 아직 못 맞춘 차이입니다. 가운뎃점은 같은 칸끼리 곱해 모두 더하라는 뜻입니다. 차이 속에 조각이 얼마나 들어 있는지 재어 양을 고치고, 0보다 작아지면 max가 0으로 바꿉니다. 조각도 같은 방법으로 고칩니다. ‘빼기도’에는 max가 없습니다.
@@ -210,7 +210,7 @@
 
 	{#snippet graph()}
 		<Chart label="조각의 수에 따라 글씨 200장이 어긋난 정도" series={[{ name: '더하기만', tone: 'model', data: PLUS.map(([n, v]) => [n, v] as const) }, { name: '빼기도', tone: 'ink3', dash: true, data: BOTH.map(([n, v]) => [n, v] as const) }]} x={[2, 32]} y={[0, 32]} zero height={260} xlabel="조각의 수" ylabel="칸마다 어긋난 정도 (%)" vline={{ at: r, text: `지금 ${r}개` }} />
-		<p class="note">아래쪽 선은 글씨를 한 줄에 한 장씩 적은 표를 앞 편의 SVD로 나누어 센 겹부터 남긴 것과 같습니다. 같은 수의 조각으로 이보다 덜 어긋나게 할 수는 없습니다. 더하기만 쓰면 어느 수에서나 조금씩 더 어긋납니다.</p>
+		<p class="note">아래쪽 선은 글씨를 한 줄에 한 장씩 적은 표를 SVD로 나누어 센 겹부터 남긴 것과 같습니다. 같은 수의 조각으로 이보다 덜 어긋나게 할 수는 없습니다. 더하기만 쓰면 어느 수에서나 조금씩 더 어긋납니다.</p>
 	{/snippet}
 
 	{#snippet limit()}

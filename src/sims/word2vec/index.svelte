@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Sim, Plot, Handle, Player, Choice, Btn, Bars, Chart, Formula, M, Runner, tex, itex, fmt, pct, josa, mark, arrow, type Scale } from '#kit';
-	import { CORPUS_SOURCE, GROUPS } from '../../worlds/words/corpus';
+	import { GROUPS } from '../../worlds/words/corpus';
 	import { BAD, GOOD, TRIED } from '../../worlds/words/analogies';
 	import { KINDS, SOURCE, WORDS, indexOf, mix, nearest, plane, vec } from '../../worlds/words/words';
 	import Tags from '../../worlds/words/Tags.svelte';
@@ -144,22 +144,22 @@
 <Sim
 	legend={mode === 'small'
 		? [{ tone: 'c1', text: '동물' }, { tone: 'c2', text: '음식', mark: 'tri' }, { tone: 'c3', text: '탈것', mark: 'square' }, { tone: 'c4', text: '옷', mark: 'diamond' }, { tone: 'model', text: '곁에 나온 낱말: 당긴다', mark: 'line' }, { tone: 'err', text: '아무렇게나 뽑은 낱말: 민다', mark: 'dash' }]
-		: [{ tone: 'hand', text: '고른 낱말' }, ...(sumOf ? [{ tone: 'model' as const, text: '셈한 자리', mark: 'ring' as const }] : []), { tone: 'model', text: '가장 가까운 낱말' }]}
+		: [{ tone: 'hand', text: '고른 낱말' }, ...(sumOf ? [{ tone: 'model' as const, text: '계산한 자리', mark: 'ring' as const }] : []), { tone: 'model', text: '가장 가까운 낱말' }]}
 	predict={{
 		ask: '‘사과’가 나오던 문장을 모두 빼고, ‘기차’가 있던 자리에 ‘사과’를 넣은 문장으로 가르칩니다. 지도에서 ‘사과’는 어디로 갈까요?',
 		options: ['음식 낱말 곁에 그대로 있다', '음식과 탈것의 한가운데로 간다', '탈것 낱말 곁으로 간다'],
 		answer: 2,
 		because: '배울 때 쓰는 단서는 곁에 나온 낱말뿐입니다. ‘타다’나 ‘기다리다’ 같은 말 곁에만 나오면, 먹는 것이라고 짐작할 거리가 하나도 남지 않습니다.',
-		check: '재생해서 낱말을 모은 다음, ‘사과’를 넣을 자리로 ‘기차’를 골라 보세요.'
+		check: '‘학습시키기’를 눌러 낱말을 모은 다음, ‘사과’를 넣을 자리로 ‘기차’를 골라 보세요.'
 	}}
 	tries={[
 		{ title: '‘사과’를 ‘기차’ 자리에 넣기', look: '‘역에서 사과를 기다린다’ 같은 문장으로 다시 배웁니다. ‘사과’ 점이 음식을 떠나 탈것 사이로 들어갑니다.', run: () => { mode = 'small'; choose('사과'); if (seat) seat = ''; run.reset(); net.teach(LINES); run.skip(LAP); sit('기차'); } },
 		{ title: '‘여름’ 곁의 낱말 보기', look: '가장 가까운 낱말은 반대쪽 계절인 ‘겨울’입니다. ‘여름 방학’과 ‘겨울 방학’처럼 같은 자리에 쓰이기 때문입니다. ‘덥다’를 골라도 맨 위는 ‘춥다’입니다. 가깝다고 뜻이 같은 말은 아닙니다.', run: () => ask('여름') },
-		{ title: '왕 − 남자 + 여자', look: '남자에서 왕으로 가는 화살표를 여자에 그대로 댑니다. ‘왕자’, ‘왕비’, ‘여왕’이 차례로 가깝습니다. 셈에 쓴 ‘왕’을 빼지 않으면 ‘왕’이 1위입니다.', run: () => ask('왕', '남자', '여자') },
+		{ title: '왕 − 남자 + 여자', look: '남자에서 왕으로 가는 화살표를 여자에 그대로 댑니다. ‘왕자’, ‘왕비’, ‘여왕’이 차례로 가깝습니다. 계산에 쓴 ‘왕’을 빼지 않으면 ‘왕’이 1위입니다.', run: () => ask('왕', '남자', '여자') },
 		{ title: '눈 − 겨울 + 여름', look: '‘비’를 바랐는데 ‘얼굴’이 나옵니다. 내리는 눈과 얼굴의 눈은 글자가 같아 벡터 하나를 함께 씁니다. 그 벡터가 ‘비’나 ‘겨울’보다 ‘얼굴’과 ‘머리’에 훨씬 가깝습니다.', run: () => ask('눈', '겨울', '여름') }
 	]}
-	data="{CORPUS_SOURCE} {LINES.length}개. {SOURCE}"
-	pre="많은 글로 배운 낱말 {WORDS.length}개의 벡터, 낱말 셈 {TRIED.n}개의 성적"
+	data="문장 {LINES.length}개 (직접 만듦, CC0). {SOURCE}"
+	pre="많은 글로 배운 낱말 {WORDS.length}개의 벡터, 낱말 계산 {TRIED.n}개의 성적"
 >
 	{#snippet intro()}
 		<p>컴퓨터가 보기에 낱말은 뜻 없는 글자입니다. 사전을 넣어 주는 대신 문장 {LINES.length}개를 주고, 어떤 낱말 곁에 어떤 낱말이 나오는지만 보게 했습니다. 그것만으로 낱말을 지도에 놓습니다.</p>
@@ -192,13 +192,13 @@
 				<select aria-label="더할 낱말" bind:value={qc}><option value="">없음</option>{@render words()}</select>
 			</div>
 			<div class="two">
-				<Plot x={flat.x} y={flat.y} aspect={AS} axes={false} maxHeight={400} label="셈에 나온 낱말을 놓은 평면" draw={drawSum}>
+				<Plot x={flat.x} y={flat.y} aspect={AS} axes={false} maxHeight={400} label="계산에 나온 낱말을 놓은 평면" draw={drawSum}>
 					{#snippet children(s)}<Tags {s} tags={sumTags(s)} dots={sumDots(s)} />{/snippet}
 				</Plot>
 				<div class="side">
 					<p class="cap">‘{expr}’에 가까운 낱말</p>
 					{#if gone}<p class="hint">없습니다.</p>{/if}
-					<Bars label="{expr}에 가까운 낱말과 가까운 정도" max={1} items={ranks.map((r) => ({ label: r.w, value: r.v, off: r.mine, note: r.mine ? '셈에 쓴 말' : undefined }))} />
+					<Bars label="{expr}에 가까운 낱말과 가까운 정도" max={1} items={ranks.map((r) => ({ label: r.w, value: r.v, off: r.mine, note: r.mine ? '계산에 쓴 말' : undefined }))} />
 					{#if note}<p class="hint">{note}</p>{/if}
 				</div>
 			</div>
@@ -207,12 +207,12 @@
 
 	{#snippet controls()}
 		{#if mode === 'small'}
-			<Player {run} play="재생" step="한 번 훑기" always={touched} />
+			<Player {run} play="학습시키기" step="한 번 훑기" always={touched} />
 			<Choice label="‘{pick}’{jo(pick, '을')} 넣을 자리" value={seat} options={seats} onchange={sit} />
 		{:else}
-			<Btn main onclick={other}>다른 셈 보기</Btn>
+			<Btn main onclick={other}>다른 계산 보기</Btn>
 		{/if}
-		<Choice label="쓸 글" hideLabel bind:value={mode} options={[{ value: 'small', label: '적은 글로 직접 배우기' }, { value: 'big', label: '많은 글로 배운 낱말 셈' }]} onchange={() => run.pause()} />
+		<Choice label="쓸 글" hideLabel bind:value={mode} options={[{ value: 'small', label: '적은 글로 직접 배우기' }, { value: 'big', label: '많은 글로 배운 낱말 계산' }]} onchange={() => run.pause()} />
 	{/snippet}
 
 	{#snippet now()}
@@ -220,7 +220,7 @@
 			{#if gone}
 				<p>‘{qa}’에서 ‘{qa}’&#8288;{jo(qa, '을')} 빼면 남는 것이 없습니다. 방향이 없으니 가까운 낱말도 없습니다.</p>
 			{:else if sumOf}
-				<p>‘{expr}’의 자리에서 가장 가까운 낱말은 <b>‘{answers[0].w}’</b>입니다(가까운 정도 <b class="num">{fmt(answers[0].v)}</b>). 셈에 쓴 낱말은 답에서 뺐습니다.{#if ranks[0].mine}{' '}빼지 않으면 ‘{ranks[0].w}’&#8288;{jo(ranks[0].w, '이')} 1위입니다.{/if}</p>
+				<p>‘{expr}’의 자리에서 가장 가까운 낱말은 <b>‘{answers[0].w}’</b>입니다(가까운 정도 <b class="num">{fmt(answers[0].v)}</b>). 계산에 쓴 낱말은 답에서 뺐습니다.{#if ranks[0].mine}{' '}빼지 않으면 ‘{ranks[0].w}’&#8288;{jo(ranks[0].w, '이')} 1위입니다.{/if}</p>
 			{:else}
 				<p>‘{qa}’&#8288;{jo(qa, '과')} 가장 가까운 낱말은 <b>‘{answers[0].w}’</b>, 다음은 ‘{answers[1].w}’입니다(가까운 정도 <b class="num">{fmt(answers[0].v)}</b>, <b class="num">{fmt(answers[1].v)}</b>).</p>
 			{/if}
@@ -243,7 +243,7 @@
 			p는 ‘<span class="k-hand">{pick}</span>’ 곁에 ‘<span class="k-model">{mate}</span>’{jo(mate, '이')} 나올 만한 정도입니다. <span class="k-hand">v</span>는 ‘{pick}’의 벡터, <span class="k-model">u</span>는 ‘{mate}’의 벡터입니다. 가로끼리, 세로끼리 곱해 더하면 방향이 비슷할수록 커집니다. <M t={itex`\sigma`} />는 어떤 수든 0과 1 사이로 바꿉니다. 1.61은 5의 자연로그(ln 5)로, 우연히 만나는 짝의 곱이 0이 되게 맞춘 값입니다.
 		</Formula>
 		<Formula html={tex`\hand{v}\leftarrow\hand{v}+0.05\Big[(1-p)\,\model{u_{\text{곁}}}-\sum_{\text{아무 낱말 5개}}p'\,\err{u_{\text{아무}}}\Big]`} say="v에 곁 낱말의 벡터를 1 빼기 p만큼 더하고, 아무렇게나 뽑은 낱말의 벡터를 p만큼 뺀다">
-			<span class="k-model">곁에 나온 낱말</span> 쪽으로 다가가고 <span class="k-err">아무렇게나 뽑은 낱말</span>에서 멀어집니다. p′은 뽑은 낱말마다 같은 방법으로 셈한 p이고, 0.05는 한 번에 옮기는 정도입니다. 이미 잘 맞히는 짝은 p가 1에 가까워 거의 움직이지 않습니다. 낱말마다 가운데에 설 때(v)와 곁에 설 때(u)의 벡터가 따로 있고, 지도의 점은 v입니다.
+			<span class="k-model">곁에 나온 낱말</span> 쪽으로 다가가고 <span class="k-err">아무렇게나 뽑은 낱말</span>에서 멀어집니다. p′은 뽑은 낱말마다 같은 방법으로 계산한 p이고, 0.05는 한 번에 옮기는 정도입니다. 이미 잘 맞히는 짝은 p가 1에 가까워 거의 움직이지 않습니다. 낱말마다 가운데에 설 때(v)와 곁에 설 때(u)의 벡터가 따로 있고, 지도의 점은 v입니다.
 		</Formula>
 	{/snippet}
 
@@ -252,8 +252,8 @@
 	{/snippet}
 
 	{#snippet limit()}
-		<p>글자가 같으면 뜻이 달라도 점은 하나뿐이고, 배운 적 없는 낱말에는 자리를 주지 못합니다. 낱말 셈도 자주 빗나갑니다. 셈 {TRIED.n}개를 시험해 보니 바라던 낱말이 1위인 것은 {TRIED.top1}개였습니다.</p>
-		<p>여기서 배우는 문장 {LINES.length}개는 같은 낱말이 되풀이되도록 직접 쓴 것이라 이렇게 깔끔하게 모입니다. 많은 글로 배운 벡터는 다음 편 FastText처럼 글자 조각까지 보고 배운 것이라, 끝 글자가 같은 말도 조금 가까워집니다.</p>
+		<p>글자가 같으면 뜻이 달라도 점은 하나뿐이고, 배운 적 없는 낱말에는 자리를 주지 못합니다. 낱말 계산도 자주 빗나갑니다. 계산 {TRIED.n}개를 시험해 보니 바라던 낱말이 1위인 것은 {TRIED.top1}개였습니다.</p>
+		<p>여기서 배우는 문장 {LINES.length}개는 같은 낱말이 되풀이되도록 직접 쓴 것이라 이렇게 깔끔하게 모입니다. 많은 글로 배운 벡터는 FastText처럼 글자 조각까지 보고 배운 것이라, 끝 글자가 같은 말도 조금 가까워집니다.</p>
 	{/snippet}
 
 	{#snippet history()}

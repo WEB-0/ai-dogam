@@ -1,7 +1,6 @@
 /* 사람과 줄. 가라테 동아리와 작은 연결망에 함께 쓰는 계산. 사람은 0부터 센 번호, 줄은 [a, b] 다.
    화살표로 쓸 때는 a 에서 b 로 간다. 그림은 같은 폴더의 Net.svelte 가 그린다. */
 import { INSTRUCTOR, PRESIDENT } from '../../data/karate.ts';
-import { rng } from '../../kit/rng.ts';
 
 export type Line = readonly [a: number, b: number];
 
@@ -27,14 +26,4 @@ export function connected(n: number, lines: readonly Line[]): boolean {
 	const near = neighbors(n, lines), seen = new Set([0]), go = [0];
 	while (go.length) for (const v of near[go.pop()!]) if (!seen.has(v)) { seen.add(v); go.push(v); }
 	return seen.size === n;
-}
-/** 사람 수와 줄 수만 맞추고 아무렇게나 이은 연결망. 외톨이나 따로 떨어진 무리가 생기면 다시 뽑는다 */
-export function anyhow(n: number, m: number, seed: number): Line[] {
-	const r = rng(seed), all: Line[] = [];
-	for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) all.push([a, b]);
-	for (let t = 0; t < 500; t++) {
-		const out = r.shuffle(all).slice(0, m).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-		if (connected(n, out)) return out;
-	}
-	throw new Error('줄이 너무 적어 모두 이을 수 없다');
 }

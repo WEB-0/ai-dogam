@@ -147,7 +147,7 @@
 	{/snippet}
 
 	{#snippet controls()}
-		<Player {run} play="재생" step="한 바퀴" reset="다시 뒤섞기" always />
+		<Player {run} play="토픽 찾기" step="한 바퀴" reset="다시 뒤섞기" always />
 		<Slider label="묶음의 수" bind:value={K} min={2} max={5} f={(v) => `${v}개`} onchange={remake} />
 		<div class="pair">
 			<Toggle label="흔한 말 빼고 세기" bind:checked={shave} onchange={remake} />

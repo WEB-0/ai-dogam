@@ -199,7 +199,7 @@
 	{/snippet}
 
 	{#snippet now()}
-		<p>{#if n === 1}앞말을 보지 않으니 배운 낱말 <b class="num">{int(total)}곳</b>을 모두 셉니다. 그래서 어느 자리에서나 셈이 같습니다.{:else if !look.used}{lost}. 그래서 배운 낱말 <b class="num">{int(total)}곳</b>을 모두 셉니다.{:else if look.used < look.want}{look.want < pos ? '' : '글 첫머리의 '}‘{wide}’ 다음 자리는 배운 글에 없습니다. 앞말을 ‘{phrase}’{jo(phrase, '으로')} 줄여 <b class="num">{int(total)}곳</b>을 찾았습니다.{:else}{josa(where, '은')} 배운 글에 <b class="num">{int(total)}곳</b> 있습니다.{/if} {verdict}</p>
+		<p>{#if n === 1}앞말을 보지 않으니 배운 낱말 <b class="num">{int(total)}곳</b>을 모두 셉니다. 그래서 어느 자리에서나 센 수가 같습니다.{:else if !look.used}{lost}. 그래서 배운 낱말 <b class="num">{int(total)}곳</b>을 모두 셉니다.{:else if look.used < look.want}{look.want < pos ? '' : '글 첫머리의 '}‘{wide}’ 다음 자리는 배운 글에 없습니다. 앞말을 ‘{phrase}’{jo(phrase, '으로')} 줄여 <b class="num">{int(total)}곳</b>을 찾았습니다.{:else}{josa(where, '은')} 배운 글에 <b class="num">{int(total)}곳</b> 있습니다.{/if} {verdict}</p>
 		{#if made}
 			<p>이어 쓴 {made}낱말{#if !old}{' '}가운데 배운 글과 {LEAST}낱말 이상 똑같은 구간은 없습니다.{:else if old === made && spans.length === 1}이 모두 <b>{longest.doc + 1}번 글과 똑같습니다.</b>{:else if old === made}이 <b>모두 베낀 구간에 듭니다.</b>{#if pasted > 1}{' '}배운 글 {pasted}편을 이어 붙인 셈입니다.{/if}{:else}{' '}가운데 <b class="num">{old}낱말({pct(old / made)})</b>이 베낀 구간에 듭니다. 가장 긴 구간은 {longest.doc + 1}번 글과 같은 {longest.long}낱말입니다.{/if}</p>
 		{/if}

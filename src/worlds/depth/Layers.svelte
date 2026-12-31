@@ -1,5 +1,5 @@
 <script lang="ts">
-	/* 여러 겹을 지나는 값. 가중치 초기화(73), 배치·층 정규화(75), ResNet(106)이 함께 쓴다.
+	/* 여러 겹을 지나는 값. 가중치 초기화(73)와 배치·층 정규화(75)가 함께 쓴다. ResNet(106)은 두 신경망을 나란히 놓는 그림을 따로 그린다(src/sims/resnet/Chain.svelte).
 	   층을 왼쪽에서 오른쪽으로 기둥처럼 늘어놓고, 층마다 위에서 아래로 다음을 보인다.
 	     작은 그림   고른 그림 한 장이 그 층의 칸 64개에서 낸 값. 짙을수록 0에서 멀다
 	     값의 모양   여러 장을 넣었을 때 값이 퍼진 모양. 세로가 값이고, 넓을수록 그 값을 낸 칸이 많다. ReLU 가 0으로 끈 칸은 뺐다.
@@ -12,8 +12,6 @@
 	     const seen = look(net, ids);                                                                    // train.ts
 	     <Layers cols={columns(seen, 'relu')} act="relu" ink={그림 64칸} cells={one(seen, 0)} label="…" />   // columns, one 은 view.ts
 	   ink 와 cells 를 빼면 작은 그림 줄이 없어지고, back={false} 면 탓 줄이 없어진다. 층은 서른 개까지 들어간다(좁으면 이름과 숫자를 건너뛰며 적는다).
-	   skip 을 켜면 층 두 개마다 건너뛰는 지름길을 호로 그린다. onpick 을 주면 층 두 개 묶음을 누를 수 있고, gone 에 든 묶음은 빈 자리로 그린다
-	   (묶음을 빼도 지름길은 남아 값이 그리로 지나간다). look 에도 같은 gone 을 넘겨야 뒤층의 값이 맞는다.
 	   picked 를 주면 그 층(0부터)에 주황 테두리를 두르고, onlayer 를 주면 층을 눌러 고를 수 있다. 고른 층을 바로 아래 그림에서 크게 보일 때는
 	   그 그림의 왼쪽과 오른쪽 끝을 fan 으로 알려 주면 테두리에서 거기로 퍼지는 두 줄을 긋는다(75).
 	   글자는 모두 화면 폭에 맞춰 놓이니 높이만 height 로 바꾼다. [넓은 화면, 좁은 화면] 으로 따로 줄 수도 있다. */
@@ -34,10 +32,6 @@
 		/** 넣은 그림을 누르면 부른다. 주면 그림의 테두리가 주황이 된다 */
 		onswap?: () => void;
 		back?: boolean;
-		skip?: boolean;
-		/** 빼 버린 묶음(층 두 개)의 번호 */
-		gone?: ReadonlySet<number>;
-		onpick?: (block: number) => void;
 		/** 골라 놓은 층(0부터) */
 		picked?: number;
 		onlayer?: (l: number) => void;
@@ -46,7 +40,7 @@
 		/** 그림의 높이(px) 또는 [넓은 화면, 좁은 화면] 의 높이. 없으면 화면 폭에 맞춘다 */
 		height?: number | readonly [number, number];
 	}
-	let { cols, act, label, ink, cells, onswap, back = true, skip = false, gone, onpick, picked, onlayer, fan, height }: Props = $props();
+	let { cols, act, label, ink, cells, onswap, back = true, picked, onlayer, fan, height }: Props = $props();
 
 	const n = $derived(cols.length);
 	let wide = $state(true);
@@ -54,17 +48,16 @@
 	const TICKS: Record<Act, number[]> = { tanh: [1, 0, -1], relu: [4, 2, 0] };
 	/** 작은 그림에서 가장 짙은 색이 되는 값 */
 	const FULL: Record<Act, number> = { tanh: 1, relu: 2.5 };
-	const out = (l: number) => gone?.has(l >> 1) ?? false;
 
 	/** 폭과 높이에서 줄마다의 자리를 정한다 */
 	function lay(s: Scale) {
 		const small = s.w < 560, x0 = s.l + (small ? 38 : 84), cw = (s.r - x0) / n, num = small ? 15 : 18, bar = back ? (small ? 26 : 48) : 0;
 		const pic = cells ? Math.floor(Math.min(small ? 28 : 48, cw - 4) / 8) * 8 : 0, pics = pic >= 16;
-		const arc = s.t + 17, p0 = arc + (skip ? 18 : 2), v0 = p0 + (pics ? pic + (small ? 7 : 12) : 4);
+		const p0 = s.t + 19, v0 = p0 + (pics ? pic + (small ? 7 : 12) : 4);
 		const b1 = s.b - num - (fan ? (small ? 12 : 16) : 0), v1 = back ? b1 - bar - (small ? 7 : 12) - num : b1;
 		const [lo, hi] = SPAN[act], top = v0 + (act === 'relu' ? 12 : 6), low = v1 - 7;
 		return {
-			small, x0, cw, num, bar, pic, pics, arc, p0, v0, v1, b1, half: Math.min(cw * 0.43, 34),
+			small, x0, cw, num, bar, pic, pics, p0, v0, v1, b1, half: Math.min(cw * 0.43, 34),
 			cx: (l: number) => x0 + (l + 0.5) * cw, y: (v: number) => low - ((v - lo) / (hi - lo)) * (low - top), bin: (low - top) / (act === 'relu' ? BINS : BINS - 1),
 			/** 이름과 숫자를 몇 층마다 적나 */
 			each: (need: number) => Math.max(1, Math.ceil(need / cw))
@@ -92,16 +85,14 @@
 			const y = Math.round(a.p0);
 			if (ink) tile(g, Math.round(s.l) + 1, y, a.pic, (k) => mix(c.paper, c.ink, ink[k]));
 			cells!.forEach((v, l) => {
-				if (out(l)) return;
 				const x = Math.round(a.cx(l) - a.pic / 2);
 				tile(g, x, y, a.pic, (k) => alpha(c.model, clamp(Math.abs(v[k]) / FULL[act], 0, 1)));
 				g.strokeStyle = c.rule2; g.strokeRect(x - 0.5, y - 0.5, a.pic + 1, a.pic + 1);
 			});
-			if (!a.small && a.cw > a.pic + 18) for (let l = 0; l < n; l++) if (!out(l)) { const x1 = a.cx(l) - a.pic / 2 - 5, from = l ? a.cx(l - 1) + a.pic / 2 + 5 : s.l + a.pic + 7; arrow(g, Math.max(from, x1 - 18), y + a.pic / 2, x1, y + a.pic / 2, c.ink3, 1.5, 6); }
+			if (!a.small && a.cw > a.pic + 18) for (let l = 0; l < n; l++) { const x1 = a.cx(l) - a.pic / 2 - 5, from = l ? a.cx(l - 1) + a.pic / 2 + 5 : s.l + a.pic + 7; arrow(g, Math.max(from, x1 - 18), y + a.pic / 2, x1, y + a.pic / 2, c.ink3, 1.5, 6); }
 		}
 		cols.forEach((q, l) => {
 			const x = a.cx(l);
-			if (out(l)) { g.strokeStyle = c.ink3; g.setLineDash([3, 4]); g.strokeRect(x - a.half, a.v0 + 6, 2 * a.half, a.v1 - a.v0 - 12); g.setLineDash([]); return; }
 			const most = Math.max(q.over, ...q.bins) || 1;
 			g.fillStyle = c.model;
 			q.bins.forEach((p, i) => {
@@ -118,11 +109,6 @@
 		});
 		arrow(g, a.x0 - 3, a.v1, s.r, a.v1, c.model, 1.5, 7);
 		if (back) arrow(g, s.r, a.b1, a.x0 - 3, a.b1, c.err, 1.5, 7);
-		if (skip) for (let b = 0; 2 * b + 1 < n; b++) {
-			const from = a.cx(2 * b) - a.cw * 0.4, to = a.cx(2 * b + 1) + a.cw * 0.4, y = a.arc + 14;
-			g.strokeStyle = g.fillStyle = c.ink2; g.lineWidth = 1.5; g.beginPath(); g.moveTo(from, y); g.bezierCurveTo(from, y - 15, to, y - 15, to, y - 3); g.stroke();
-			g.beginPath(); g.moveTo(to, y + 1); g.lineTo(to - 3.5, y - 5); g.lineTo(to + 3.5, y - 5); g.fill();
-		}
 		if (picked !== undefined) {
 			const half = Math.max(a.cw / 2 - 2, 14), x0 = a.cx(picked) - half, x1 = x0 + 2 * half, y1 = a.v1 + a.num + 2; // 좁아도 아래 숫자가 테두리 안에 든다
 			g.strokeStyle = c.hand; g.lineWidth = 2; g.strokeRect(x0, s.t, x1 - x0, y1 - s.t);
@@ -148,8 +134,8 @@
 					{/if}
 				{/if}
 				{#each cols as q, l (l)}
-					{#if told(l, names)}<text class={{ gone: out(l) }} x={a.cx(l)} y={s.t + 12} text-anchor="middle">{l + 1}{a.cw < 24 ? '' : '층'}</text>{/if}
-					{#if said(l, nums) && !out(l)}
+					{#if told(l, names)}<text x={a.cx(l)} y={s.t + 12} text-anchor="middle">{l + 1}{a.cw < 24 ? '' : '층'}</text>{/if}
+					{#if said(l, nums)}
 						{const size = $derived(sizeText(q.size))}
 						{const blame = $derived(sizeText(q.back))}
 						<text class={['n', { end: l === n - 1 }]} x={keep(s, a.cx(l), size)} y={a.v1 + a.num - 2} text-anchor="middle">{size}</text>
@@ -168,13 +154,6 @@
 						</g>
 					{/each}
 				{/if}
-				{#if onpick}
-					{#each { length: n >> 1 }, b (b)}
-						<g {@attach openSvg} class="block" role="button" tabindex="0" aria-pressed={!gone?.has(b)} aria-label="{2 * b + 1}층 {2 * b + 2}층" onclick={() => onpick(b)} onkeydown={(e) => press(e, () => onpick(b))}>
-							<rect class="hit" x={a.x0 + 2 * b * a.cw} y={s.t} width={2 * a.cw} height={a.v1 - s.t} />
-						</g>
-					{/each}
-				{/if}
 			</g>
 		{/snippet}
 	</Plot>
@@ -185,7 +164,6 @@
 	.small text { font-size: 12px; }
 	.n { font-variant-numeric: tabular-nums; }
 	.end { fill: var(--ink); font-weight: 700; }
-	.gone { fill: var(--ink3); text-decoration: line-through; }
 	.tick { font-size: 12px; fill: var(--ink3); }
 	.swap, .block { cursor: pointer; outline: none; }
 	.swap rect { fill: none; stroke: var(--hand); stroke-width: 2; }

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Sim, Player, Slider, Btn, Chart, Formula, Runner, openSvg, tex, fmt, int, josa } from '#kit';
+	import { Sim, Player, Slider, Btn, Chart, Formula, M, Runner, openSvg, tex, itex, fmt, int, josa } from '#kit';
 	import Photo from '../../worlds/boxes/Photo.svelte';
 	import Movers from '../../worlds/boxes/Movers.svelte';
 	import { judge, KO, marksOf, nameOf, percent, tagOf, truthOf, type Truth } from '../../worlds/boxes/judge.ts';
@@ -91,7 +91,7 @@
 		const q = lost(cells, got, t, truth), me = nameOf(t, truth), mate = truth.find((o) => o.i !== t.i && homeOf(o) === homeOf(t));
 		if (q.how === 'low') return `${josa(me, '을')} 두른 상자는 점수가 ${percent(cells[q.i].score)}라서 문턱을 넘지 못했습니다.`;
 		if (q.how === 'gone') { const f = fateOf(got, q.i); return f.how === 'gone' ? `${josa(me, '을')} 두른 ${tagOf(cells[q.i])} 상자도 있었지만, ${tagOf(cells[f.by])} 상자와 ${percent(f.iou)} 겹쳐서 지워졌습니다.` : ''; }
-		return mate ? `${josa(me, '은')} 한가운데가 ${josa(nameOf(mate, truth), '과')} 같은 칸에 있습니다. 칸 하나는 상자를 하나만 내므로 둘 가운데 하나를 놓쳤습니다.` : `${josa(me, '을')} 제대로 두른 칸은 하나도 없었습니다.`;
+		return mate ? `${josa(me, '은')} 한가운데가 ${josa(nameOf(mate, truth), '과')} 같은 칸에 있습니다. 칸 하나는 상자를 하나만 내는데, 이 칸은 ${tagOf(cells[homeOf(t)])} 상자를 냈습니다.` : `${josa(me, '을')} 제대로 두른 칸은 하나도 없었습니다.`;
 	};
 	const wrongs = $derived(end ? end.list.filter((v) => !v.ok) : []);
 	const TOLD = { twice: '이미 찾은 물체에 또 친 상자', name: '이름을 틀린 상자', shift: '자리가 어긋난 상자', none: '물체가 없는 곳에 친 상자' };
@@ -107,7 +107,7 @@
 		options: ['여섯 물체를 모두 찾고, 틀린 상자도 없다', '공을 찾지만, 공이 없는 곳에도 상자가 생긴다', '아무리 낮춰도 이 공은 찾지 못한다'],
 		answer: 1,
 		because: '모델은 학교 창문을 공으로 보고 32%를 매겼습니다. 하늘의 진짜 공은 18%입니다. 진짜 공이 나올 만큼 문턱을 낮추면 창문의 가짜 공이 먼저 나옵니다. 이 그림에서는 어떤 문턱을 골라도 하나는 틀립니다.',
-		check: '‘이만큼 확신해야 남긴다’를 50%에서 15%까지 천천히 내려 보세요.'
+		check: '‘문턱’을 50%에서 15%까지 천천히 내려 보세요.'
 	}}
 	tries={[
 		{ title: '문턱을 0%까지 내리기', look: '144칸의 상자가 모두 문턱을 넘습니다. 겹친 것을 지워도 101개가 남습니다. 물체 여섯 개는 다 찾았지만 나머지 95개는 틀린 상자입니다.', run: ready(() => show(FIRST, 0)) },
@@ -119,7 +119,7 @@
 	pre="신경망의 가중치(운동장 그림 6천 장으로 미리 배움), 시험 그림 600장으로 잰 비율"
 >
 	{#snippet intro()}
-		<p>사진에 무엇이 있는지로는 모자라고, 어디에 있는지도 알아야 할 때가 있습니다. YOLO(욜로)는 그림을 칸으로 나누고, 모든 칸이 한꺼번에 상자 하나와 그 이름을 답하게 합니다. 그 가운데 확신이 큰 것만 남깁니다.</p>
+		<p>사진에 무엇이 있는지로는 모자라고, 어디에 있는지도 알아야 할 때가 있습니다. YOLO(욜로)는 그림을 칸으로 나누고, 모든 칸이 한꺼번에 상자 하나와 이름을 답하게 합니다. 그중 확신이 문턱을 넘는 것만 남깁니다.</p>
 	{/snippet}
 
 	{#snippet stage()}
@@ -159,7 +159,7 @@
 
 	{#snippet controls()}
 		<Player {run} play="겹친 상자 지우기" step="한 차례" reset="처음으로" always />
-		<Slider label="이만큼 확신해야 남긴다" bind:value={th} min={0} max={95} f={(v) => `${v}%`} onchange={still} />
+		<Slider label="문턱 (이만큼 확신해야 남김)" bind:value={th} min={0} max={95} f={(v) => `${v}%`} onchange={still} />
 		<Btn onclick={() => show(pictureAt(++turn), th)}>다른 그림</Btn>
 	{/snippet}
 
@@ -186,7 +186,7 @@
 
 	{#snippet formula()}
 		<Formula html={tex`\model{\text{점수}}=P(\text{물체})\times P(\text{종류})=\live{o}{0.000}\times\live{c}{0.000}=\model{\live{s}{0.000}}`} live={{ o: me ? fmt(me.obj, 3) : '–', c: me ? fmt(me.probs[me.cls], 3) : '–', s: me ? fmt(me.score, 3) : '–' }} say="점수는 물체가 있다는 확신에 가장 그럴듯한 종류의 확률을 곱한 값">
-			고른 칸의 숫자입니다. 물체가 있다고 믿어도 무엇인지 헷갈리면 점수가 낮아집니다. <span class="k-hand">문턱</span>은 이 점수와 견줍니다.
+			고른 칸의 숫자입니다. <M t={itex`P(\text{물체})`} />는 물체가 있다는 확신, <M t={itex`P(\text{종류})`} />는 여섯 종류 가운데 가장 그럴듯한 것의 확률입니다. 물체가 있다고 믿어도 무엇인지 헷갈리면 점수가 낮아집니다. <span class="k-hand">문턱</span>은 이 점수와 견줍니다.
 		</Formula>
 		<Formula html={tex`\mathrm{IoU}=\frac{\text{겹친 넓이}}{\text{합친 넓이}}=\frac{\live{i}{0000}}{\live{u}{0000}}=\live{v}{0.00}`} live={{ i: whole ? int(both) : '–', u: whole ? int(whole) : '–', v: whole ? fmt(both / whole) : '–' }} say="두 상자가 겹친 비율은 겹친 넓이를 합친 넓이로 나눈 값">
 			두 상자가 얼마나 겹쳤는지 재는 값입니다. 고른 칸의 상자와, 그것과 가장 많이 겹치는 같은 종류의 상자를 견주었습니다. 0.5를 넘으면 같은 물체를 두 번 찾은 것으로 봅니다.
@@ -199,7 +199,7 @@
 	{#snippet graph()}
 		<Chart label="문턱에 따라 찾은 물체와 맞은 상자의 비율" height={230} x={[0, 95]} y={[0, 100]} xlabel="문턱 (%)" ylabel="비율 (%)" fx={(v) => int(v)} fy={(v) => int(v)} vline={{ at: th, text: '지금 문턱' }}
 			series={[{ name: '찾은 물체의 비율', data: rise('found'), tone: 'model' }, { name: '남긴 상자 가운데 맞은 비율', data: rise('right'), tone: 'good' }]} />
-		<p class="say">문턱을 낮추면 놓치는 물체는 줄지만 틀린 상자가 빠르게 늘어납니다.</p>
+		<p class="say">맞은 상자란 정답 상자와 절반 넘게 겹치고 이름도 맞힌 상자입니다. 문턱을 낮추면 놓치는 물체는 줄지만 틀린 상자가 빠르게 늘어납니다.</p>
 		<Chart label="상자에 적힌 점수와 실제" height={230} x={[0, 100]} y={[0, 100]} xlabel="상자에 적힌 점수 (%)" ylabel="비율 (%)" fx={(v) => int(v)} fy={(v) => int(v)} vline={me ? { at: 100 * me.score, text: '고른 상자' } : undefined}
 			series={[{ name: '실제로 맞은 비율', data: curve('hit'), tone: 'good' }, { name: '정답과 겹친 비율의 평균', data: curve('iou'), tone: 'model' }, { name: '점수와 같다면', data: [[0, 0], [100, 100]], tone: 'ink3', dash: true }]} />
 		<p class="say">점수가 50% 안팎인 상자는 열에 셋이나 넷만 맞았고, 70%를 넘은 상자는 거의 다 맞았습니다. 점수는 맞을 확률보다 정답 상자와 겹친 비율에 가깝습니다. 30%와 95% 사이에서는 둘의 차이가 5%포인트가 안 됩니다.</p>

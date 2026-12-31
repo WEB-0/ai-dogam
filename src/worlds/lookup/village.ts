@@ -20,7 +20,7 @@ export type What = 'open' | 'close' | 'adult' | 'child' | 'rest' | 'loan';
 export type Value = number | string;
 export interface Note { n: number; place: string; topic: Topic; old: boolean; facts: Partial<Record<What, Value>>; go: string | null; text: string }
 export const NOTES: readonly Note[] = file.map((q) => ({ n: q.n, place: q.p, topic: q.t as Topic, old: q.old, facts: q.f as Note['facts'], go: q.go, text: q.text }));
-export const VILLAGE_SOURCE = '직접 지어낸 마을의 안내문 36장';
+export const VILLAGE_SOURCE = '지어낸 마을의 안내문 36장 (직접 만듦, CC0)';
 export const DAYS = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
 export const PLACES = [...new Set(NOTES.map((q) => q.place))];
 /** 빌려주는 것 */

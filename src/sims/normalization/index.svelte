@@ -185,7 +185,7 @@
 	{#snippet graph()}
 		<Chart label="시작하는 숫자의 크기에 따라 맞힌 그림 수" height={270} x={[-4.1, -0.9]} y={[0, 200]} fx={(v) => fmt(2 ** v, 3)} xlabel="시작하는 숫자의 크기" ylabel="맞힌 그림 (200장 가운데)" vline={Math.abs(Math.log2(sd) + 2.5) < 1.6 ? { at: Math.log2(sd), text: '지금' } : undefined}
 			series={[{ name: '정규화 안 함', tone: 'ink3', dash: true, data: SPOTS.none }, { name: '배치 정규화', tone: 'c1', data: SPOTS.batch }, { name: '층 정규화', tone: 'c2', data: SPOTS.layer }]} />
-		<p class="cap">정규화를 하지 않으면 시작하는 크기가 0.177에서 조금만 벗어나도 잘 배우지 못합니다. 정규화를 하면 이 범위의 어디서 시작해도 평균 166장 넘게 맞힙니다. 0.250의 점선은 다섯 벌 가운데 네 벌이 넘쳐 멈추고 한 벌만 187장을 맞힌 평균입니다.</p>
+		<p class="note">정규화를 하지 않으면 시작하는 크기가 0.177에서 조금만 벗어나도 잘 배우지 못합니다. 정규화를 하면 이 범위의 어디서 시작해도 평균 166장 넘게 맞힙니다. 0.250에서는 다섯 벌 가운데 네 벌이 넘쳐 멈췄고, 버틴 한 벌이 187장을 맞혀 평균이 37장쯤입니다.</p>
 	{/snippet}
 
 	{#snippet limit()}
@@ -199,6 +199,7 @@
 </Sim>
 
 <style>
+	.note { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	.start { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 18px; margin-bottom: 8px; }
 	.start p { margin: 0; font-size: 15px; font-weight: 550; line-height: 1.5; }
 	.race { margin-top: 14px; }
@@ -211,6 +212,5 @@
 	.lane i::after { content: ''; position: absolute; left: 10%; top: -2px; bottom: -2px; border-left: 1.5px dashed var(--ink3); }
 	.lane .num { text-align: right; color: var(--ink); }
 	.on span { color: var(--ink); font-weight: 650; }
-	.cap { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink3); }
 	@media (max-width: 560px) { .start { grid-template-columns: minmax(0, 1fr); } .lane { font-size: 13px; line-height: 21px; column-gap: 8px; } }
 </style>

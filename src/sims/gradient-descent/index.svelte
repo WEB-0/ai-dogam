@@ -64,7 +64,7 @@
 	tries={[
 		{ title: '아주 작은 걸음으로', look: '내리막으로 가기는 하지만 좀처럼 나아가지 않습니다. 13걸음이면 닿던 바닥까지 143걸음이 걸립니다.', run: () => { choose('two'); power = -1.5; run.play(); } },
 		{ title: '출발점을 조금 오른쪽으로 옮기기', look: '이번에는 오른쪽의 더 깊은 골짜기로 내려갑니다. 처음 출발점에서는 왼쪽 얕은 골짜기에서 멈춥니다. 발밑의 기울기만으로는 어느 쪽이 더 깊은지 알 수 없습니다.', run: () => { choose('two'); power = -0.5; put({ x: 0, y: 1.75 }); run.play(); } },
-		{ title: '좁고 긴 골짜기에서 걷기', look: '가파른 세로 쪽으로 이리저리 튀는 동안 완만한 가로 쪽으로는 조금씩만 나아갑니다. 다음 편 ‘옵티마이저’에서 이 문제를 고칩니다.', run: () => { key = RAVINE.key; start = RAVINE.start; power = Math.log10(0.8); run.reset(); run.play(); } }
+		{ title: '좁고 긴 골짜기에서 걷기', look: '가파른 세로 쪽으로 이리저리 튀는 동안 완만한 가로 쪽으로는 조금씩만 나아갑니다. 이 문제는 ‘옵티마이저’에서 고칩니다.', run: () => { key = RAVINE.key; start = RAVINE.start; power = Math.log10(0.8); run.reset(); run.play(); } }
 	]}
 >
 	{#snippet intro()}

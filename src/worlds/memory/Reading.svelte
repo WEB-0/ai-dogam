@@ -160,7 +160,8 @@
 	.yes { color: var(--good-ink); }
 	.no { color: var(--err-ink); }
 	@media (max-width: 700px) {
-		.reading { --cols: 148px 1fr; font-size: 13px; }
+		/* 첫 화면에서 답 줄까지 보이도록 줄과 손잡이를 낮춘다 */
+		.reading { --rh: 26px; --cols: 148px 1fr; font-size: 13px; }
 		.wide { --cols: 146px 1fr var(--side-small, 24%); }
 		.head, .row { column-gap: 8px; }
 		.head { font-size: 12px; }
@@ -172,7 +173,7 @@
 		.narrow .names button { pointer-events: none; box-shadow: none !important; font-weight: 500; }
 		.word, .pick { padding: 0 2px; }
 		.ask { grid-template-columns: 1fr; row-gap: 2px; padding: 4px 0 7px; }
-		.grip { min-height: 32px; }
+		.grip { min-height: 28px; }
 		.ask ul { gap: 0 6px; }
 		.ask li { grid-template-columns: 1fr; }
 		.ans { font-size: 16px; }

@@ -21,8 +21,8 @@ export function auto(v: number): string {
 
 const DIGIT = [true, true, false, true, false, false, true, true, true, false]; // 영 일 이 삼 사 오 육 칠 팔 구
 const LETTER = 'LMNRlmn';
-/** 끝 글자만으로는 알 수 없는, 받침으로 읽는 영문 끝 (넷, 벡, 프롭, 클립, 유맵) */
-const CLOSED = /(net|vec|prop|clip|umap)$/i;
+/** 끝 글자만으로는 알 수 없는, 받침으로 읽는 영문 끝 (넷, 벡, 프롭, 클립, 유맵, 업, 스톱) */
+const CLOSED = /(net|vec|prop|clip|umap|up|stop)$/i;
 function tail(word: string): { has: boolean; rieul: boolean } {
 	const s = word.replace(/[)\]'"’”%\s]+$/g, '');
 	const ch = s[s.length - 1] ?? '';

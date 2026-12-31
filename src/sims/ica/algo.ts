@@ -86,15 +86,26 @@ export interface Heard {
 	/** 첫째 소리, 둘째 소리, 잡음만 들었을 때 두 마이크의 값이 퍼진 정도 */
 	parts: readonly [Sym, Sym, Sym];
 }
-const own: Pair<Float64Array> = [hiss(11), hiss(12)];
-/** 두 마이크로 듣는다 */
+const own = [hiss(11), hiss(12)].map((n) => n.map((v) => v * HISS));
+/** 마이크 하나에 들어온 것: 첫째 소리, 둘째 소리, 잡음과, 셋을 더해 크기를 맞춘 물결 */
+interface Ear { src: Pair<Float32Array>; at: Point; echo: boolean; raw: readonly Float64Array[]; g: number; x: Float32Array }
+/* 마이크마다 마지막으로 셈한 것을 적어 둔다. 하나를 끄는 동안 다른 하나는 다시 셈하지 않는다 */
+const ears: (Ear | undefined)[] = [];
+function ear(src: Pair<Float32Array>, m: 0 | 1, at: Point, echo: boolean): Ear {
+	const old = ears[m];
+	if (old && old.src[0] === src[0] && old.src[1] === src[1] && old.at.x === at.x && old.at.y === at.y && old.echo === echo) return old;
+	const p = reach(src[0], SPOTS[0], at, echo), q = reach(src[1], SPOTS[1], at, echo), r = own[m], n = p.length, x = new Float32Array(n);
+	let top = 1e-9;
+	for (let i = 0; i < n; i++) { x[i] = p[i] + q[i] + r[i]; const v = Math.abs(x[i]); if (v > top) top = v; }
+	const g = PEAK / top;
+	for (let i = 0; i < n; i++) x[i] *= g;
+	return (ears[m] = { src, at, echo, raw: [p, q, r], g, x });
+}
+/** 두 마이크로 듣는다. 돌려준 물결은 고치지 않는다 */
 export function hear(src: Pair<Float32Array>, mics: Pair<Point>, echo = false): Heard {
-	const at = [...src.map((s, k) => mics.map((m) => reach(s, SPOTS[k], m, echo))), own.map((n) => n.map((v) => v * HISS))];
-	const n = src[0].length, x = mics.map((_, m) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = at[0][m][i] + at[1][m][i] + at[2][m][i]; return o; });
-	const g = x.map((o) => { let top = 1e-9; for (const v of o) if (Math.abs(v) > top) top = Math.abs(v); return PEAK / top; });
-	x.forEach((o, m) => { for (let i = 0; i < n; i++) o[i] *= g[m]; });
-	const parts = at.map(([p, q]) => { let a = 0, b = 0, d = 0; for (let i = 0; i < n; i++) { a += p[i] * p[i]; b += p[i] * q[i]; d += q[i] * q[i]; } return [(a * g[0] * g[0]) / n, (b * g[0] * g[1]) / n, (d * g[1] * g[1]) / n] as const; });
-	return { x: [x[0], x[1]], parts: [parts[0], parts[1], parts[2]] };
+	const one = ear(src, 0, mics[0], echo), two = ear(src, 1, mics[1], echo), n = src[0].length;
+	const part = (k: number): Sym => { const p = one.raw[k], q = two.raw[k]; let a = 0, b = 0, d = 0; for (let i = 0; i < n; i++) { a += p[i] * p[i]; b += p[i] * q[i]; d += q[i] * q[i]; } return [(a * one.g * one.g) / n, (b * one.g * two.g) / n, (d * two.g * two.g) / n]; };
+	return { x: [one.x, two.x], parts: [part(0), part(1), part(2)] };
 }
 /** 두 마이크의 값에 a, b 를 곱해 더한 물결에서 첫째 소리, 둘째 소리, 잡음이 차지하는 몫. 모두 더하면 1 */
 export function made(a: number, b: number, parts: Heard['parts']): [number, number, number] {

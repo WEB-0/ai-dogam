@@ -127,18 +127,18 @@
 		{ title: '한 번만 뽑기', look: '둘 다 틀립니다. 풀이를 적는 모델은 넷째 줄에서 이미 맞는 답 21을 얻고도, 방금 뺀 5를 도로 더해 26이라고 답합니다.', run: () => set({ ...HOME, trap: false, n: 1 }) },
 		{ title: '서른 번 뽑아 투표하기', look: '풀이를 적는 모델은 서른 번 가운데 열다섯 번만 맞습니다. 그래도 틀린 답이 여섯 가지로 흩어져 21이 이깁니다. 답만 적는 모델은 바로 옆의 22를 고릅니다.', run: () => set({ ...HOME, trap: false, n: 30 }) },
 		{ title: '적은 숫자 고치기', look: '첫 줄의 14를 17로 고쳤습니다. 모델은 17에서부터 이어 계산해 24라고 답합니다. 3을 더 적었더니 답도 3만큼 커졌습니다.', run: () => set({ ...HOME, trap: false, n: 20, fix: { at: 4, v: 17 } }) },
-		{ title: '상관없는 숫자 끼우기', look: '‘그중 2개는 아주 크다’를 끼웠습니다. 셈에 쓸 일이 없는 수인데도 서른 번 가운데 스물여덟 번이 2를 더해 22라고 답합니다. 이 문장을 빼면 서른 번 모두 맞힙니다.', run: () => set({ ...TRICK, trap: true, n: 30 }) }
+		{ title: '상관없는 숫자 끼우기', look: '‘그중 2개는 아주 크다’를 끼웠습니다. 계산에 쓸 일이 없는 수인데도 서른 번 가운데 스물여덟 번이 2를 더해 22라고 답합니다. 이 문장을 빼면 서른 번 모두 맞힙니다.', run: () => set({ ...TRICK, trap: true, n: 30 }) }
 	]}
-	data="셈 문제와 맞는 풀이는 모두 규칙으로 만들었습니다 (CC0). 화면에 나오는 문제는 두 모델이 배우지 않은 것입니다."
-	pre="두 모델의 가중치, 첫 화면의 풀이, 식 옆의 그래프(셈하는 횟수마다 문제 {RATES.problems}개)"
+	data="계산 문제와 맞는 풀이 (직접 만듦, CC0). 화면에 나오는 문제는 두 모델이 배우지 않은 것입니다."
+	pre="두 모델의 가중치, 첫 화면의 풀이, 식 옆의 그래프(계산하는 횟수마다 문제 {RATES.problems}개)"
 >
 	{#snippet intro()}
-		<p>크기도 배운 문제도 같은 작은 모델 둘에게 셈 문제를 냅니다. 하나는 풀이를 적은 다음 답을 적고, 하나는 답만 적습니다. 같은 문제를 여러 번 풀게 하면서 답이 어디에 쌓이는지 견주어 보세요.</p>
+		<p>크기도 배운 문제도 같은 작은 모델 둘에게 계산 문제를 냅니다. 하나는 풀이를 적은 다음 답을 적고, 하나는 답만 적습니다. 같은 문제를 여러 번 풀게 하면서 답이 어디에 쌓이는지 견주어 보세요.</p>
 	{/snippet}
 
 	{#snippet stage()}
 		<div class="top">
-			<span>셈<i>하는 횟수</i></span><Choice label="셈하는 횟수" hideLabel value={steps} options={[2, 3, 4, 5].map((v) => ({ value: v, label: `${v}번` }))} onchange={(v) => set({ steps: v, seed: FIRST[v as 2 | 3 | 4 | 5] })} />
+			<span>계산<i>하는 횟수</i></span><Choice label="계산하는 횟수" hideLabel value={steps} options={[2, 3, 4, 5].map((v) => ({ value: v, label: `${v}번` }))} onchange={(v) => set({ steps: v, seed: FIRST[v as 2 | 3 | 4 | 5] })} />
 			<Btn onclick={() => set({ seed: seed + 1 })}>다른 문제</Btn>
 		</div>
 		<p class="ask">{#each asked as s, i (i)}<span class={{ odd: i === odd }}>{#each s as [t, num], j (j)}{#if num}<b>{t}</b>{:else}{t}{/if}{/each}</span>{' '}{/each}<span class="truth">맞는 답 <b>{p.answer}</b></span></p>
@@ -157,7 +157,7 @@
 										{:else}<span class={{ still: at <= from, n: v !== null }} style:animation-delay="{late}ms">{VOCAB[text[at]]}</span>{/if}
 									{/each}
 									{#if text[l[0]] === ANS}{#if text.length > ends + 3}<span>…</span>{/if}<em class={{ ok: work.answer === p.answer }} style:animation-delay="{after(l)}ms">{work.answer === p.answer ? '맞음' : '틀림'}</em>
-									{:else if i === bad && !fixed && work.steps[i] && lines.length <= 5}<em style:animation-delay="{after(l)}ms">{odds.includes(4) ? (miscount(work.steps[i]) ? `맞게 셈하면 ${sum(work.steps[i])}` : '문제와 다른 셈') : '숫자를 잘못 옮김'}</em>{/if}
+									{:else if i === bad && !fixed && work.steps[i] && lines.length <= 5}<em style:animation-delay="{after(l)}ms">{odds.includes(4) ? (miscount(work.steps[i]) ? `맞게 계산하면 ${sum(work.steps[i])}` : '문제와 다른 계산') : '숫자를 잘못 옮김'}</em>{/if}
 								</li>
 							{/each}
 						</ol>
@@ -175,7 +175,7 @@
 				<div class="paper">
 					<h3>{WHO.direct}<small><i></i>{seen + 1}번째 답</small></h3>
 					<Tokens label="모델이 적은 답" items={runs.direct[seen].filter((id) => id !== EOS).map((id) => ({ text: VOCAB[id], tone: 'model' as const, w: 0.16 }))} />
-					<p class="note">셈 {steps}번을 적지 않고 한 번에 끝냅니다.</p>
+					<p class="note">계산 {steps}번을 적지 않고 한 번에 끝냅니다.</p>
 				</div>
 				<div class="poll">{@render plot('direct')}</div>
 			</div>
@@ -204,13 +204,13 @@
 				<p>{#if astray}풀이를 적는 모델이 {astray}{/if} {#if ok > 1}맞은 {ok}번은 {ways > 1 ? `푼 길이 ${ways}가지인데도 답은 하나입니다` : '푼 길도 같습니다'}.{/if}</p>
 			{/if}
 			{#if work.answer !== p.answer}
-				<p>펼친 {seen + 1}번째 풀이는 {#if bad >= 0 && work.steps[bad]}{NTH[bad]}째 줄에서 틀렸습니다. {miscount(work.steps[bad]) ? `${line(work.steps[bad])}의 답을 ${josa(work.steps[bad].c, '으로')} 적었습니다.` : `${josa(line(work.steps[bad]), '은')} 문제와 맞지 않는 셈입니다.`}{:else if bad >= 0}셈을 다 하지 않고 답을 적었습니다.{:else}풀이는 맞았는데 답을 잘못 옮겼습니다.{/if}</p>
+				<p>펼친 {seen + 1}번째 풀이는 {#if bad >= 0 && work.steps[bad]}{NTH[bad]}째 줄에서 틀렸습니다. {miscount(work.steps[bad]) ? `${line(work.steps[bad])}의 답을 ${josa(work.steps[bad].c, '으로')} 적었습니다.` : `${josa(line(work.steps[bad]), '은')} 문제와 맞지 않는 셈입니다.`}{:else if bad >= 0}계산을 다 하지 않고 답을 적었습니다.{:else}풀이는 맞았는데 답을 잘못 옮겼습니다.{/if}</p>
 			{/if}
 		{/if}
 	{/snippet}
 
 	{#snippet how()}
-		<p>모델은 한 조각을 쓸 때마다 앞에 적힌 글을 모두 다시 읽습니다. 그래서 중간 셈을 적어 두면 다음 줄에서 그 수를 그대로 가져다 쓸 수 있습니다. 답만 적는 모델은 모든 셈을 한 번에 끝내야 해서, 맞는 답 둘레를 어림하는 데 그칩니다. 풀이를 먼저 적게 하는 이 방법을 <b>사고의 사슬</b>이라고 부릅니다.</p>
+		<p>모델은 한 조각을 쓸 때마다 앞에 적힌 글을 모두 다시 읽습니다. 그래서 중간 계산을 적어 두면 다음 줄에서 그 수를 그대로 가져다 쓸 수 있습니다. 답만 적는 모델은 모든 계산을 한 번에 끝내야 해서, 맞는 답 둘레를 어림하는 데 그칩니다. 풀이를 먼저 적게 하는 이 방법을 <b>사고의 사슬</b>이라고 부릅니다.</p>
 		<p>풀이를 적어도 한 줄이 틀리면 대개 답까지 틀립니다. 그래서 같은 문제를 여러 번 풀게 하고 가장 많이 나온 답을 고릅니다. 맞는 풀이는 푸는 길이 달라도 한 답에 닿고, 틀린 풀이는 저마다 다른 줄에서 틀려 답이 흩어지기 때문입니다. 이렇게 고르는 방법이 <b>자기 일관성</b>입니다.</p>
 	{/snippet}
 
@@ -219,18 +219,18 @@
 			arg max는 괄호 안을 가장 크게 하는 a를 고르라는 뜻입니다. 지금은 {josa(poll?.chain[0]?.[0] ?? '–', '이')} {poll?.chain[0]?.[1] ?? '–'}표로 가장 많습니다.
 		</Formula>
 		<Formula html={tex`q^{\,k}=\live{q}{0.90}^{\,\live{k}{4}}=\model{\live{r}{0.66}}`} live={{ q: fmt(q, 2), k: steps, r: fmt(q ** steps, 2) }} say="큐를 케이 번 곱한 값">
-			q는 지금까지 뽑은 풀이에서 한 줄을 맞게 적은 비율, k는 셈을 하는 횟수입니다. 모든 줄이 맞아야 답이 맞는다고 보면, 한 번에 맞힐 확률은 셈이 늘수록 작아집니다. 실제로는 {n}번 가운데 {got ? right('chain') : '–'}번 맞았습니다.
+			q는 지금까지 뽑은 풀이에서 한 줄을 맞게 적은 비율, k는 계산을 하는 횟수입니다. 모든 줄이 맞아야 답이 맞는다고 보면, 한 번에 맞힐 확률은 계산이 늘수록 작아집니다. 실제로는 {n}번 가운데 {got ? right('chain') : '–'}번 맞았습니다.
 		</Formula>
 	{/snippet}
 
 	{#snippet graph()}
-		<Chart label="뽑는 횟수에 따라 투표로 맞힌 문제의 비율" series={[{ name: '풀이 적기', tone: 'model', data: rate('chain') }, { name: '풀이 적기, 상관없는 숫자가 끼었을 때', tone: 'err', dash: true, data: rate('trap') }, { name: '답만 적기', tone: 'ink2', data: rate('direct') }]} x={[1, MOST]} y={[0, 100]} height={240} xlabel="뽑는 횟수" ylabel="셈을 {steps}번 하는 문제에서 투표로 맞힌 비율 (%)" fx={(v) => fmt(v, 0)} fy={(v) => fmt(v, 0)} vline={{ at: n, text: `지금 ${n}번` }} />
-		<Chart label="셈을 하는 횟수에 따라 투표로 맞힌 문제의 비율" series={(['chain', 'direct'] as const).map((k) => ({ name: k === 'chain' ? '풀이 적기' : '답만 적기', tone: k === 'chain' ? ('model' as const) : ('ink2' as const), data: RATES[k].map((v, i) => [i + 1, v[n - 1]] as const) }))} x={[1, 5]} y={[0, 100]} height={200} xlabel="문제마다 셈을 하는 횟수" ylabel="{n}번 뽑아 투표로 맞힌 비율 (%)" fx={(v) => (Number.isInteger(v) ? fmt(v, 0) : '')} fy={(v) => fmt(v, 0)} vline={{ at: steps, text: `지금 문제` }} />
+		<Chart label="뽑는 횟수에 따라 투표로 맞힌 문제의 비율" series={[{ name: '풀이 적기', tone: 'model', data: rate('chain') }, { name: '풀이 적기, 상관없는 숫자가 끼었을 때', tone: 'err', dash: true, data: rate('trap') }, { name: '답만 적기', tone: 'ink2', data: rate('direct') }]} x={[1, MOST]} y={[0, 100]} height={240} xlabel="뽑는 횟수" ylabel="계산을 {steps}번 하는 문제에서 투표로 맞힌 비율 (%)" fx={(v) => fmt(v, 0)} fy={(v) => fmt(v, 0)} vline={{ at: n, text: `지금 ${n}번` }} />
+		<Chart label="계산을 하는 횟수에 따라 투표로 맞힌 문제의 비율" series={(['chain', 'direct'] as const).map((k) => ({ name: k === 'chain' ? '풀이 적기' : '답만 적기', tone: k === 'chain' ? ('model' as const) : ('ink2' as const), data: RATES[k].map((v, i) => [i + 1, v[n - 1]] as const) }))} x={[1, 5]} y={[0, 100]} height={200} xlabel="문제마다 계산을 하는 횟수" ylabel="{n}번 뽑아 투표로 맞힌 비율 (%)" fx={(v) => (Number.isInteger(v) ? fmt(v, 0) : '')} fy={(v) => fmt(v, 0)} vline={{ at: steps, text: `지금 문제` }} />
 	{/snippet}
 
 	{#snippet limit()}
 		<p>많이 뽑기만 한다고 맞지는 않습니다. 모델이 같은 실수를 되풀이하는 문제에서는 표를 늘릴수록 틀린 답이 더 확실하게 이깁니다. 뽑는 횟수만큼 계산도 더 듭니다.</p>
-		<p>여기 나온 두 모델은 이런 셈 문제만 배운 아주 작은 모델이고, 실수가 보이도록 일부러 짧게 배우게 했습니다. 상관없는 숫자가 든 문장은 배운 적이 없습니다. 큰 언어 모델도 이런 문장에 흔들립니다. 2023년 구글이 함께한 연구에서 초등학교 수학 문제에 상관없는 문장을 하나씩 끼웠더니 맞힌 비율이 크게 떨어졌습니다.</p>
+		<p>여기 나온 두 모델은 이런 계산 문제만 배운 아주 작은 모델이고, 실수가 보이도록 일부러 짧게 배우게 했습니다. 상관없는 숫자가 든 문장은 배운 적이 없습니다. 큰 언어 모델도 이런 문장에 흔들립니다. 2023년 구글이 함께한 연구에서 초등학교 수학 문제에 상관없는 문장을 하나씩 끼웠더니 맞힌 비율이 크게 떨어졌습니다.</p>
 		<p>큰 언어 모델은 풀이가 담긴 예시를 몇 개 보여 주거나 차근차근 풀라고 시키면 풀이를 적습니다. 적힌 풀이가 모델이 답을 정한 진짜 까닭이라는 보장은 없습니다.</p>
 	{/snippet}
 
