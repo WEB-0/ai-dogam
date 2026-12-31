@@ -1,0 +1,12 @@
+node_modules/
+.svelte-kit/
+build/
+build-single/
+# 저절로 만들어지는 것: 줄인 글꼴(tools/fonts.mjs), 한 파일짜리 판의 임시 복사본
+static/fonts/
+src/.routes-single/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*

@@ -1,0 +1,143 @@
+/* ------------------------------------------------------------------
+   색 약속: 사이트 전체에서 뜻이 변하지 않는다.
+     파랑 --model  모델이 계산한 것      주황 --hand  독자가 움직이는 것
+     자홍 --err    틀린 만큼(오차·손실)   초록 --good  정답·목표·보상
+     --c1 … --c5   데이터의 무리          먹색 --ink   데이터·축·글자
+   무리 색과 model·hand 는 색각 이상에서도 구별되는지 계산으로 확인한 값이다.
+------------------------------------------------------------------- */
+:root {
+	color-scheme: light;
+	--paper: #ffffff;
+	--paper2: #f5f5f6;
+	--ink: #17181a;
+	--ink2: #505359;
+	--ink3: #6d7177;
+	--rule: #e2e3e5;
+	--rule2: #b9bcc1;
+	--model: #1f5fe0;
+	--model-ink: #1a52c4;
+	--model-wash: #e8eefc;
+	--hand: #e8590c;
+	--hand-ink: #bd4508;
+	--hand-wash: #fdeee5;
+	--err: #c81e5b;
+	--err-ink: #b3174f;
+	--err-wash: #fbe8ef;
+	--good: #1f9a78;
+	--good-ink: #11735a;
+	--good-wash: #e3f4ef;
+	--c1: #1f9a78;
+	--c2: #bb77d0;
+	--c3: #8e2b67;
+	--c4: #b38600;
+	--c5: #194305;
+	--sans: 'Pretendard', 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+	--serif: 'Hahmlet', 'AppleMyungjo', 'Batang', 'Noto Serif KR', serif;
+	--gutter: clamp(16px, 4vw, 40px);
+	--wide: 1200px;
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--paper: #141517;
+	--paper2: #1d1f22;
+	--ink: #edeef0;
+	--ink2: #b4b8be;
+	--ink3: #90959c;
+	--rule: #2c2f33;
+	--rule2: #53585f;
+	--model: #5f93ff;
+	--model-ink: #8db2ff;
+	--model-wash: #1b2740;
+	--hand: #f27f3d;
+	--hand-ink: #ff9a5f;
+	--hand-wash: #38241a;
+	--err: #f0487f;
+	--err-ink: #ff7ba4;
+	--err-wash: #3a1c28;
+	--good: #2dba97;
+	--good-ink: #4fd0b0;
+	--good-wash: #15332b;
+	--c1: #2dba97;
+	--c2: #9a4fe0;
+	--c3: #dd3a90;
+	--c4: #94780f;
+	--c5: #e4df2c;
+}
+
+@font-face {
+	font-family: 'Pretendard';
+	src: url('/fonts/pretendard.woff2') format('woff2');
+	font-weight: 45 920;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Hahmlet';
+	src: url('/fonts/hahmlet.woff2') format('woff2');
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body {
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font: 400 17px/1.75 var(--sans);
+	word-break: keep-all;
+	overflow-wrap: break-word;
+	-webkit-font-smoothing: antialiased;
+	overflow-x: clip;
+}
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; margin: 0; text-wrap: balance; }
+p { margin: 0 0 1em; }
+p:last-child { margin-bottom: 0; }
+a { color: inherit; text-decoration-color: var(--rule2); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: currentColor; }
+b, strong { font-weight: 650; }
+button, input, select, textarea { font: inherit; color: inherit; }
+svg { display: block; }
+/* 크롬은 inline 인 요소의 touch-action 을 따르지 않는다. svg 안의 도형도 기본값이 inline 이라, 이 줄이 없으면 휴대전화에서 손가락으로 끌 때 쪽이 밀린다 */
+svg :is(g, circle, ellipse, rect, path, line, polygon, polyline) { display: block; }
+/* 그림은 폭을 재기 전에 정해 둔 폭으로 한 번 그려진다. 좁은 화면에서 그 짧은 동안 쪽이 옆으로 밀리지 않게 한다 */
+html:not([data-ready]) main { overflow-x: clip; }
+svg text { font-family: var(--sans); fill: var(--ink2); }
+img, canvas { max-width: 100%; }
+:focus-visible { outline: 2px solid var(--hand); outline-offset: 3px; border-radius: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+
+/* 글 속에서 그림의 색을 가리킬 때: 글자색은 읽히는 진한 단계, 앞에 같은 색 점 */
+.k-model { color: var(--model-ink); font-weight: 600; }
+.k-hand { color: var(--hand-ink); font-weight: 600; }
+.k-err { color: var(--err-ink); font-weight: 600; }
+.k-good { color: var(--good-ink); font-weight: 600; }
+
+/* 표 */
+.tbl { border-collapse: collapse; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { padding: 6px 12px 6px 0; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.tbl thead th { font-weight: 600; color: var(--ink2); border-bottom-color: var(--rule2); }
+.tbl tbody th { font-weight: 500; }
+.tbl .n { text-align: right; }
+.scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+
+/* 식 */
+.katex { font-size: 1.08em; }
+.katex-display { margin: 0; text-align: left; }
+.katex-display > .katex { text-align: left; white-space: normal; }
+.katex-display > .katex > .katex-html { display: inline-block; }
+.katex-display > .katex > .katex-html > .base { margin-block: 0.18em; }
+.katex .t-model, .katex .t-model * { color: var(--model-ink); }
+.katex .t-hand, .katex .t-hand * { color: var(--hand-ink); }
+.katex .t-err, .katex .t-err * { color: var(--err-ink); }
+.katex .t-good, .katex .t-good * { color: var(--good-ink); }
+.katex .t-dim, .katex .t-dim * { color: var(--ink3); }
+.katex .t-c1, .katex .t-c1 * { color: var(--good-ink); }
+.katex .t-c2, .katex .t-c2 * { color: color-mix(in oklab, var(--c2) 78%, var(--ink)); }
+.katex .t-c3, .katex .t-c3 * { color: var(--c3); }
+.katex .t-c4, .katex .t-c4 * { color: color-mix(in oklab, var(--c4) 80%, var(--ink)); }
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
