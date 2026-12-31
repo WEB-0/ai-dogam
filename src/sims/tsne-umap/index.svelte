@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { Sim, Pixels, Bars, Player, Slider, Choice, Chart, Formula, M, Runner, tex, itex, fmt, int, josa, mean, type Scale } from '#kit';
 	import { sheet, SIDE, SOURCE } from '../../worlds/dimension/digits.ts';
@@ -35,7 +36,9 @@
 		} else map = new Umap(web(f.D, f.n, count), f.start);
 		show();
 	}
-	function show() { at = map.at.slice(); moves = map.it; if (map instanceof Tsne) loss = map.loss(); }
+	/* 손실은 아래 식에만 나오는데, 셈하는 데 점을 두 번 옮기는 것보다 오래 걸린다. 움직이는 동안에는 여섯 단계에 한 번만 셈하고 멈추면 바로 맞춘다 */
+	function show() { at = map.at.slice(); moves = map.it; if (!run.playing || run.count % 6 === 0) cost(); }
+	function cost() { if (map instanceof Tsne) loss = map.loss(); }
 	const run = new Runner({
 		rate: 45,
 		step() {
@@ -52,6 +55,7 @@
 		},
 		reset: begin
 	});
+	$effect(() => { if (!run.playing) untrack(cost); });
 	function go() { run.reset(); if (prefersReducedMotion.current) run.skip(END); else run.play(); }
 	function start(k: Key, w: Way, n: number, who = pick[k]) { key = k; way = w; dial = COUNTS.indexOf(n); pick = { ...pick, [k]: who }; go(); }
 	const choose = (i: number) => (pick = { ...pick, [key]: i });
@@ -130,6 +134,11 @@
 	{/snippet}
 
 	{#snippet stage()}
+		<!-- 조작부에 두면 휴대전화에서 높이가 32%를 넘어 화면 아래에 붙지 않는다 -->
+		<div class="picks">
+			<Choice label="놓을 자료" hideLabel bind:value={key} options={[{ value: 'digits', label: '손글씨 400장' }, { value: 'even', label: '한 덩어리' }, { value: 'three', label: '세 무리' }]} onchange={go} />
+			<Choice label="지도를 만드는 법" hideLabel bind:value={way} options={[{ value: 'tsne', label: SNE }, { value: 'umap', label: 'UMAP' }]} onchange={go} />
+		</div>
 		<div class="box"><div class="all">
 			<section class="main">
 				<h3>{name} 지도 <span class="soft">{key === 'digits' ? '숫자 하나가 손글씨 한 장입니다. 눌러서 고릅니다.' : key === 'even' ? '눌러서 점을 고릅니다.' : '기준에서 넓은 무리까지를 1배로 보았습니다.'}</span></h3>
@@ -175,10 +184,6 @@
 	{#snippet controls()}
 		<Slider label="가깝다고 볼 이웃의 수" bind:value={dial} min={0} max={COUNTS.length - 1} f={(v) => COUNTS[v] + '개'} ends={['바로 곁만', '멀리까지']} onchange={go} />
 		<Player {run} play="처음부터 놓기" step={false} always={moves > 0} />
-		<div class="picks">
-			<Choice label="지도를 만드는 법" hideLabel bind:value={way} options={[{ value: 'tsne', label: SNE }, { value: 'umap', label: 'UMAP' }]} onchange={go} />
-			<Choice label="놓을 자료" hideLabel bind:value={key} options={[{ value: 'digits', label: '손글씨 400장' }, { value: 'even', label: '한 덩어리' }, { value: 'three', label: '세 무리' }]} onchange={go} />
-		</div>
 	{/snippet}
 
 	{#snippet now()}
@@ -218,7 +223,7 @@
 				<span class="k-model">지도 위의 두 점</span>을 이웃으로 보는 정도입니다. 앞의 식보다 천천히 줄어드는 t 분포 곡선을 썼습니다. 조금 떨어진 점을 지도에서 넉넉히 떼어 놓아도 되어서 가운데로 몰리지 않습니다. {SNE}의 t가 이 곡선입니다.
 			</Formula>
 			<Formula html={tex`C=\sum_{i\ne j}p_{ij}\log\frac{p_{ij}}{\model{q_{ij}}}=\err{\live{C}{0.81}}`} live={{ C: fmt(loss, 2) }} say="C는 모든 짝에서 p 곱하기, p 나누기 q의 로그를 더한 값">
-				<M t={itex`p`} />와 <M t={itex`\model{q}`} />가 어긋난 만큼을 모두 모은 <span class="k-err">틀린 정도(손실)</span>입니다. 이웃을 멀리 떼어 놓으면 크게 늘지만, 원래 먼 짝은 더 멀리 두든 덜 멀리 두든 거의 바뀌지 않습니다. 점은 이 값이 줄어드는 쪽으로 움직입니다. <M t={itex`p_{ij}`} say="피 아이 제이" />는 <M t={itex`i`} />와 <M t={itex`j`} />가 서로를 보는 정도를 평균한 것입니다.
+				<M t={itex`p`} />와 <M t={itex`\model{q}`} />가 어긋난 만큼을 모두 모은 <span class="k-err">틀린 정도(손실)</span>입니다. 이웃을 멀리 떼어 놓으면 크게 늘지만, 원래 먼 짝은 더 멀리 두든 덜 멀리 두든 거의 바뀌지 않습니다. 점은 이 값이 줄어드는 쪽으로 움직입니다. <M t={itex`p_{ij}`} say="피 아이 제이" />는 <M t={itex`i`} />와 <M t={itex`j`} />가 서로를 보는 정도를 평균한 뒤 {unit}의 수로 나눈 것입니다.
 			</Formula>
 		{:else}
 			<Formula html={tex`v_{j|i}=\exp\!\left(-\frac{d_{ij}-\rho_i}{\hand{\sigma_i}}\right)`} say="i가 j에게 이은 선의 세기는, 거리에서 로를 뺀 것을 시그마로 나눈 값이 클수록 빠르게 작아진다">
@@ -279,7 +284,7 @@
 	.m { display: inline-block; vertical-align: middle; width: 12px; height: 12px; border: 1.5px solid var(--rule2); border-radius: 50%; }
 	.m.on { border-color: var(--model); background: var(--model); }
 	.two { display: grid; gap: 12px 40px; }
-	.picks { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+	.picks { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 12px; }
 	.note { font-size: 14px; color: var(--ink2); margin: 8px 0 0; }
 	@container (min-width: 640px) {
 		.all { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: 'main other' 'strip strip'; }

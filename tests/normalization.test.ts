@@ -57,6 +57,13 @@ test('다 배운 뒤 맞힌 그림 수: 쪽에 적은 값, PyTorch 의 범위', 
 	const big = finish('none', 0.25);
 	expect([big.broken, big.fixed]).toEqual([true, 3]);
 }, 120000);
+test('크게 시작하면 정규화 안 함은 정말 넘쳐서 멈춘다: 그래프의 오른쪽 끝, 글에 적은 187장', () => {
+	const ends = (t: number) => [1, 2, 3, 4, 5].map((s) => { const L = finish('none', 2 ** t, 20, s); return L.broken ? 0 : L.test().right; });
+	const at = { [-2]: ends(-2), [-1.5]: ends(-1.5), [-1]: ends(-1) };
+	expect(at).toEqual({ [-2]: [0, 0, 0, 187, 0], [-1.5]: [0, 0, 0, 0, 0], [-1]: [0, 0, 0, 0, 0] });
+	for (const [t, v] of SPOTS.none) if (t >= -2) expect(v).toBeCloseTo(at[t as -2].reduce((a, b) => a + b) / 5, 6);
+	for (const m of ['batch', 'layer'] as const) expect(Math.min(...SPOTS[m].map(([, v]) => v))).toBeGreaterThan(166); // 글: 어디서 시작해도 평균 166장 넘게
+});
 test('식 옆의 그래프는 PyTorch 로 배운 평균과 가깝다', () => {
 	for (const m of HOW) for (const [t, v] of SPOTS[m]) {
 		const r = ref.place[t.toFixed(1) as '-3.5'][m], mean = r.reduce((a, b) => a + b, 0) / r.length;

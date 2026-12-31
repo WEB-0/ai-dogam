@@ -69,7 +69,7 @@
 	];
 </script>
 
-<Head title="흐름" text="AI가 어떻게 바뀌어 왔는지, 알고리즘 {ENTRIES.length}개가 서로 어떻게 이어지는지 보여 줍니다." />
+<Head title="AI의 역사" text="AI가 어떻게 바뀌어 왔는지, 알고리즘 {ENTRIES.length}개가 서로 어떻게 이어지는지 보여 줍니다." />
 
 {#snippet side(title: string, list: { e: Entry; why: string }[], all: number, none: string)}
 	<div>
@@ -82,7 +82,7 @@
 {/snippet}
 
 <div class="wrap">
-	<h1>흐름</h1>
+	<h1>AI의 역사</h1>
 	<p class="lead">점 하나가 알고리즘 하나입니다. 누르면 어떤 생각을 이어받았고 어디로 이어졌는지 선으로 보입니다.</p>
 
 	<div class="figure">

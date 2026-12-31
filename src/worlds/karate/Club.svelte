@@ -13,7 +13,7 @@
 		/** 답이 틀린 사람. 자홍 테두리를 두른다 */
 		miss?: boolean;
 	}
-	/** 사람에게 단 주황 이름표. 이름과 알려 준 답을 나란히 적는다. tone 을 주면 좁은 화면에서 답을 글 대신 그 사람의 모양(mark)으로 줄여 그린다 */
+	/** 사람에게 단 이름표. 이름과 알려 준 답을 나란히 적는다. 끌 수 있으면 주황, 붙박이면 먹색이다. tone 을 주면 좁은 화면에서 답을 글 대신 그 사람의 모양(mark)으로 줄여 그린다 */
 	export interface Label { who: number; name: string; text: string; tone?: Tone }
 	/** 줄을 따라 a 에서 b 로 가는 조각. r 은 반지름(그림이 600×430 일 때의 px). 몫이 다르면 크기로 보인다 */
 	export interface Piece { a: number; b: number; r: number; tone?: Tone }
@@ -27,9 +27,11 @@
 	   people  KARATE 와 같은 차례. tone 은 답한 편(사범 c1, 회장 c2), depth 는 |확률 − 0.5| × 2, mark 는 실제 편(사범 dot, 회장 square), miss 는 틀린 사람.
 	           배운 확률을 Tween 에 넣어 depth 로 주면 색이 서서히 번진다. name 은 고른 사람처럼 꼭 필요한 몇 명에게만 준다.
 	   ties    보통 줄은 { width: 1.2, tone: 'rule2' }, 고른 사람의 줄은 { width: 2.4, tone: 'ink2' } 로 맨 뒤에 둔다.
-	           이웃마다 몫이 다르면(그래프 어텐션) width 를 몫에 맞춘다.
+	           이웃마다 몫이 다르면(src/sims/gat) width 를 몫에 맞춘다.
+	   oncut   줄을 누르면 불린다(ties 의 몇째). 누를 수 있는 줄에만 tap: true 를, 나머지에는 tap: false 를 준다. 막힌 줄은 { dash: true, cross: true }.
 	   pieces  이웃에게서 모여드는 숫자 조각. u 를 0에서 1로 올리는 동안 a 에서 b 로 간다. 몫이 다르면 넓이가 몫이 되게 r 을 몫의 제곱근에 맞춘다.
 	   labels  편을 알려 준 사람의 주황 이름표. 이름표나 그 사람의 점을 끌거나 화살표를 눌러 다른 사람에게 옮기면 ontag(몇째 이름표, 새 사람)이 불린다.
+	           ontag 을 주지 않으면 붙박이라, 이름표는 눌리지 않고 그 밑의 점과 줄이 눌린다.
 	   x, y, aspect 를 주면 동아리가 아닌 그림(분자 따위)에도 쓴다. 한 사람에게 섞인 몫을 따로 보이는 작은 지도는 Blend.svelte,
 	   맞힌 사람 세기(grade, tally)와 섞인 몫(blend, overlap)은 src/sims/gcn/algo.ts 에 있다. */
 	import { openSvg, theme, type Scale } from '#kit';
@@ -43,9 +45,9 @@
 		picked?: number | null; r?: number;
 		/** Net.svelte 에 그대로 넘긴다. 주지 않으면 동아리가 들어가는 범위 */
 		x?: [number, number]; y?: [number, number]; aspect?: number; maxHeight?: number;
-		onpick?: (i: number) => void; ontag?: (k: number, to: number) => void;
+		onpick?: (i: number) => void; ontag?: (k: number, to: number) => void; oncut?: (k: number) => void;
 	}
-	let { people, ties, label, labels = [], pieces = [], u = 1, picked = null, r = 10, x, y, aspect, maxHeight = 430, onpick, ontag }: Props = $props();
+	let { people, ties, label, labels = [], pieces = [], u = 1, picked = null, r = 10, x, y, aspect, maxHeight = 430, onpick, ontag, oncut }: Props = $props();
 
 	/* 바탕에는 빈 점(value 0)을 깔고, 색은 over 에서 진하기만큼 덧칠한다 */
 	const dots = $derived<Dot[]>(people.map((m) => ({ x: m.x, y: m.y, r, value: 0, mark: m.mark, say: m.say })));
@@ -104,6 +106,15 @@
 	}
 </script>
 
+{#snippet badge(l: Label, b: Badge)}
+	<rect class="back" x={-b.w / 2} y={-HALF} width={b.w} height={2 * HALF} />
+	<rect class="wash" x={b.cut - b.w / 2} y={-HALF} width={b.w - b.cut} height={2 * HALF} />
+	<rect class="edge" x={-b.w / 2} y={-HALF} width={b.w} height={2 * HALF} />
+	<text class="name" text-anchor="middle" dy="0.36em" x={(b.cut - b.w) / 2}>{l.name}</text>{' '}
+	{#if !b.small}<text class="name side" text-anchor="middle" dy="0.36em" x={b.cut / 2}>{l.text}</text>
+	{:else if people[l.who].mark === 'square'}<rect x={b.cut / 2 - 4.5} y="-4.5" width="9" height="9" fill={theme.c[l.tone!]} />{:else}<circle cx={b.cut / 2} r="5" fill={theme.c[l.tone!]} />{/if}
+{/snippet}
+
 {#snippet over(s: Scale, t: Tool)}
 	{const B = $derived(badges(s, t))}
 	<g class="paint">
@@ -132,24 +143,19 @@
 		{const bx = $derived(go ? Math.max(b.w / 2 + 2, Math.min(s.w - b.w / 2 - 2, tip.x)) : b.x)}
 		{const by = $derived(go ? tip.y - 30 : b.y)}
 		{#if go}<path class="pin" d="M{bx} {by}L{tip.x} {tip.y}" />{:else if b.line}<line class="lead" x1={b.line[0]} y1={b.line[1]} x2={b.line[2]} y2={b.line[3]} />{/if}
-		<g {@attach openSvg} data-grab class={['tag', { held: held === k, still: !ontag, quiet }]} role="button" tabindex="0" aria-label="{l.name} {l.text} 이름표. 화살표로 옆 사람에게 옮깁니다" transform="translate({bx} {by})" onpointerdown={(e) => down(e, k, s)} onpointermove={(e) => move(e, s, t)} onpointerup={up} onpointercancel={() => { held = -1; onto = -1; }} onkeydown={(e) => key(e, k, t)} onblur={() => (quiet = false)}>
-			<circle class="hit" cx={t.at(l.who).x - b.x} cy={t.at(l.who).y - b.y} r={Math.max(t.at(l.who).r + 4, 15)} />
-			<rect class="hit" x={-b.w / 2 - 3} y="-15" width={b.w + 6} height="30" />
-			<rect class="back" x={-b.w / 2} y={-HALF} width={b.w} height={2 * HALF} />
-			<rect class="wash" x={b.cut - b.w / 2} y={-HALF} width={b.w - b.cut} height={2 * HALF} />
-			<rect class="edge" x={-b.w / 2} y={-HALF} width={b.w} height={2 * HALF} />
-			<text class="name" text-anchor="middle" dy="0.36em" x={(b.cut - b.w) / 2}>{l.name}</text>{' '}
-			{#if !b.small}<text class="name side" text-anchor="middle" dy="0.36em" x={b.cut / 2}>{l.text}</text>
-			{:else if people[l.who].mark === 'square'}<rect x={b.cut / 2 - 4.5} y="-4.5" width="9" height="9" fill={theme.c[l.tone!]} />{:else}<circle cx={b.cut / 2} r="5" fill={theme.c[l.tone!]} />{/if}
-		</g>
+		{#if ontag}
+			<g {@attach openSvg} data-grab class={['tag', { held: held === k, quiet }]} role="button" tabindex="0" aria-label="{l.name} {l.text} 이름표. 화살표로 옆 사람에게 옮깁니다" transform="translate({bx} {by})" onpointerdown={(e) => down(e, k, s)} onpointermove={(e) => move(e, s, t)} onpointerup={up} onpointercancel={() => { held = -1; onto = -1; }} onkeydown={(e) => key(e, k, t)} onblur={() => (quiet = false)}>
+				<circle class="hit" cx={t.at(l.who).x - b.x} cy={t.at(l.who).y - b.y} r={Math.max(t.at(l.who).r + 4, 15)} />
+				<rect class="hit" x={-b.w / 2 - 3} y="-15" width={b.w + 6} height="30" />
+				{@render badge(l, b)}
+			</g>
+		{:else}<g class="fixed" transform="translate({b.x} {b.y})">{@render badge(l, b)}</g>{/if}
 	{/each}
 {/snippet}
 
-<div class="club"><Net {dots} {ties} {label} {picked} {x} {y} {aspect} {maxHeight} {onpick} {over} /></div>
+<div class="club"><Net {dots} {ties} {label} {picked} {x} {y} {aspect} {maxHeight} {onpick} {oncut} {over} /></div>
 
 <style>
-	/* 사람은 누르기만 한다 */
-	.club :global(.dot) { cursor: pointer; touch-action: pan-y; }
 	.paint { pointer-events: none; }
 	.miss { fill: none; stroke: var(--err); stroke-width: 2.5; }
 	.piece { stroke: var(--paper); stroke-width: 1; }
@@ -159,7 +165,10 @@
 	.out { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
 	.tag { cursor: grab; touch-action: none; outline: none; }
 	.held { cursor: grabbing; }
-	.still { cursor: pointer; touch-action: pan-y; }
+	.fixed { pointer-events: none; }
+	.fixed .edge { stroke: var(--ink3); }
+	.fixed .wash { fill: var(--paper2); }
+	.fixed .side { fill: var(--ink2); }
 	.hit { fill: transparent; }
 	.back { fill: var(--paper); }
 	.wash { fill: var(--hand-wash); }

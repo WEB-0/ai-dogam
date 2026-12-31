@@ -6,12 +6,13 @@
    const now = c.at(lean(s));           그 자리의 예상
    const d = gain(now, 다음 예상);       한 걸음에 예상보다 얼마나 나았나. 넘어졌으면 다음 예상은 0, 10초에서 끊겼으면 넘어진 것이 아니니 끊긴 모습의 예상을 그대로 쓴다
    c.fix(beta * d);                     방금 at 한 자리의 예상을 그만큼 옮긴다(가까운 두 매듭에 가까운 만큼 나누어)
-   foresee(베껴 둔 v, 도)                그림과 글에서 그 자리의 예상을 셈할 때 */
+   foresee(베껴 둔 v, 도)                그림과 글에서 그 자리의 예상을 셈할 때
+   걸음마다 배우는 예와, 배운 판을 걸음마다 되짚어 그림에 넘기는 예(trace)는 sims/a2c/algo.ts 에 있다 */
 import { DT } from './physics.ts';
 import { GAP, KNOTS, theta } from './curve.ts';
 
-/** 한 걸음 멀어질 때마다 앞날에 곱하는 수(할인율 γ)와, 끝없이 버틸 때의 예상(초) */
-export const FAR = 0.98, FULL = DT / (1 - FAR);
+/** 한 걸음 멀어질 때마다 앞날에 곱하는 수(할인율 γ)와, 끝없이 버틸 때의 예상(초). 0.02 ÷ (1 − 0.98) */
+export const FAR = 0.98, FULL = 1;
 const N = KNOTS.length, END = KNOTS[N - 1];
 
 /** 베껴 둔 매듭들로 u 도에서의 예상(초) */

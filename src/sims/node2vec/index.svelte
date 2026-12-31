@@ -157,7 +157,7 @@
 
 <Sim
 	data={KARATE_SOURCE}
-	pre="식 옆의 그래프(줄 수마다 연결망 {CURVE.runs}개), ‘여기까지만 된다’에 적은 {fmt(KEPT.again, 1)}명과 {fmt(KEPT.stay, 1)}명(100번 되풀이한 평균)"
+	pre="식 옆의 그래프(줄 수마다 연결망 {CURVE.runs}개), ‘한계’에 적은 {fmt(KEPT.again, 1)}명과 {fmt(KEPT.stay, 1)}명(100번 되풀이한 평균)"
 	change={{ from: 'louvain', text: '무리를 나누는 대신 사람마다 숫자 두 개를 배워서, 누가 누구와 얼마나 가까운지까지 나타냅니다.' }}
 	legend={[
 		{ tone: 'c1', text: '사범 편으로 간 사람' }, { tone: 'c2', text: '회장 편으로 간 사람', mark: 'square' },

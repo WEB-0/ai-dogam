@@ -13,6 +13,32 @@
 | 작은 이야기 세계 | `src/worlds/story/` | 이야기 200편, 낱말 조각, 처음부터 배운 작은 GPT 와 더 작은 초안 모델 |
 | 운동장 그림 | `src/worlds/scene/` | 시드로 그리는 운동장 그림과, 그것을 보는 모델(상자·분할·자세·물어서 오리기) |
 | 소리 | `src/worlds/sound/` | 낱말 녹음, 만들어 낸 소리, 푸리에 변환과 멜, CTC·받아쓰기·WaveNet 모델 |
+| 산 | `src/worlds/mountain/` | 봉우리가 넷인 안개 낀 산. 언덕 오르기, 담금질, 입자 군집, 유전 알고리즘, 베이지안 최적화 |
+| 네 칸 잇기 | `src/worlds/boardgame/` | 5×4 판의 규칙, 끝까지 따져 푸는 셈, 나무 탐색 |
+| 자전거 | `src/worlds/bike/`, `seasons/`, `verdict/` | 기온과 대여 수의 점(회귀), 시간마다의 선(시계열), 유난히 다른 날(이상 탐지) |
+| 펭귄 평면 | `src/worlds/penguins/`, `trees/`, `clusters/` | 점과 경계, 질문 나무, 이름표 없이 묶기 |
+| 믿음 막대 | `src/worlds/belief/` | 확률을 막대와 글자로 보이기 |
+| 날씨 | `src/worlds/weather/` | 맑음·흐림·비를 오가는 화살표. 마르코프 연쇄, HMM |
+| 글자 그림의 점 | `src/worlds/dimension/` | 손글씨 숫자를 점으로 찍는 지도. PCA, t-SNE·UMAP, 자기조직화 지도, NMF |
+| 깊은 신경망 | `src/worlds/depth/` | 층마다 값이 어떻게 퍼지는지. 초기화, 정규화, 잔차 연결 |
+| 이야기 세기 | `src/worlds/counts/` | 이야기 200편의 낱말 수. TF-IDF, 토픽 모델, N-gram |
+| 기억하며 읽기 | `src/worlds/memory/` | 낱말을 하나씩 읽는 RNN, LSTM·GRU, Seq2Seq, 어텐션, 맘바 |
+| 호 | `src/worlds/attention/` | 글자 줄 위에 어텐션을 굵기로 긋기 |
+| 다음 말 | `src/worlds/nextword/` | 이야기 GPT 로 한 조각씩 이어 쓰기 |
+| 미리 배운 모델 | `src/worlds/pretrained/` | 앞뒤를 다 보는 작은 BERT 와 가중치, 빈칸 그림 |
+| 사람의 뜻 | `src/worlds/align/` | 문제 하나와 답 여덟 개. RLHF, DPO, GRPO |
+| 마을 안내문 | `src/worlds/lookup/` | 안내문을 읽고 답하고 도구를 부르는 작은 언어 모델. RAG, 벡터 검색, 에이전트 |
+| 가라테 동아리 | `src/worlds/karate/` | 34명의 줄. 페이지랭크, 루뱅, Node2Vec, 그래프 신경망 |
+| 별점표 | `src/worlds/taste/` | 책 별점. 협업 필터링, 행렬 분해 |
+| 방 | `src/worlds/room/` | 칸으로 된 방과 보상. 가치 반복, TD, Q-러닝 |
+| 막대 세우기 | `src/worlds/cartpole/` | 수레 위의 막대, 배우는 수레 여러 대의 곡선. DQN, 정책 경사, 액터-크리틱 |
+| 찾은 상자 | `src/worlds/boxes/` | 찾은 상자를 정답과 견주어 맞음·놓침으로 나누기. YOLO, R-CNN |
+| 지워진 글씨 | `src/worlds/restore/` | 줄였다가 되살린 손글씨. 오토인코더와 그 뒤의 편 |
+| 흩어진 점 | `src/worlds/dots/` | 점을 그림으로 옮기는 작은 신경망. 확산 모델, 플로 매칭 |
+| 작은 그림 | `src/worlds/icons/` | 괴물 얼굴과 그 밑그림. 그림을 만드는 편 |
+| 모형과 카메라 | `src/worlds/space/` | 사진 여러 장과 그것을 찍은 자리. NeRF, 3D 가우시안 |
+| 사진 바꾸기 | `src/worlds/change/` | 사진을 줄이고 늘리기 |
+| 빗금 | `src/worlds/unseen/` | 모델에게 안 보이는 곳을 덮는 빗금 |
 
 각 폴더의 파일 맨 위에 쓰는 법이 적혀 있다. 아래에는 무엇이 있고, 무엇을 재어 두었고, 무엇을 조심할지만 적는다. 화면에 쓰는 숫자는 `measured.ts`처럼 재어 둔 값에서 가져오고, 없으면 그 자리에서 잰다.
 

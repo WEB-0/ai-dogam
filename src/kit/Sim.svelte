@@ -35,13 +35,13 @@
 <script lang="ts">
 	import { getContext } from 'svelte';
 	import Predict from './Predict.svelte';
-	import { bySlug, type Entry } from '../data/catalog';
+	import { bySlug, PARTS, type Entry } from '../data/catalog';
 	import { READY, isReady } from '../data/ready';
 	import { josa } from './format';
 	import { toPage, toSim } from './links';
 
 	let { intro, stage, controls, legend, predict, now, change, how, formula, graph, tries, limit, history, data, pre }: SimProps = $props();
-	const ctx = getContext<{ entry: Entry; chapter: { n: number; title: string; slug: string }; prev?: Entry; next?: Entry }>('sim');
+	const ctx = getContext<{ entry: Entry; chapter: { n: number; part: number; title: string }; prev?: Entry; next?: Entry }>('sim');
 	const e = $derived(ctx.entry);
 	const from = $derived(change && bySlug.get(change.from));
 	/* 같은 묶음은 같은 그림을 두고 방법만 바꾼다. 바로 건너갈 수 있게 늘 보여 준다 */
@@ -76,7 +76,7 @@
 <article class="wrap">
 	<header>
 		<div>
-			<p class="crumb"><a href="{toPage('/')}#ch{ctx.chapter.n}">{ctx.chapter.n}장 {ctx.chapter.title}</a></p>
+			<p class="crumb"><a href="{toPage('/')}#ch{ctx.chapter.n}">{PARTS[ctx.chapter.part]} › {ctx.chapter.title}</a></p>
 			<div class="name"><h1>{e.name}</h1><p>{e.full[0] ? `${e.full[0]}, ` : ''}<span lang="en">{e.full[1]}</span></p></div>
 			<p class="q">{e.question}</p>
 			<div class="intro">{@render intro()}</div>
@@ -100,9 +100,9 @@
 	<p class="credit">{COMPUTE[e.compute]}{#if pre}&ensp;미리 계산해 둔 것: {pre}.{/if}{#if data}&ensp;자료: {data}{/if}</p>
 
 	<div class="text">
-		<section><h2>어떻게 움직이나</h2><div class="body">{#if change && from}<p class="change">{#if isReady(from.slug)}<a href={toSim(from.slug)}>{from.name}</a>{:else}{from.name}{/if}{josa(from.name, '과').slice(from.name.length)} 다른 점: <b>{change.text}</b></p>{/if}{@render how()}</div></section>
+		<section><h2>작동 원리</h2><div class="body">{#if change && from}<p class="change">{#if isReady(from.slug)}<a href={toSim(from.slug)}>{from.name}</a>{:else}{from.name}{/if}{josa(from.name, '과').slice(from.name.length)} 다른 점: <b>{change.text}</b></p>{/if}{@render how()}</div></section>
 		{#if formula || graph}
-			<section><h2>식으로 보면</h2><div class={['body math', { two: formula && graph }]}>{#if formula}<div>{@render formula()}</div>{/if}{#if graph}<div>{@render graph()}</div>{/if}</div></section>
+			<section><h2>{formula && graph ? '수식과 그래프' : formula ? '수식' : '그래프'}</h2><div class={['body math', { two: formula && graph }]}>{#if formula}<div>{@render formula()}</div>{/if}{#if graph}<div>{@render graph()}</div>{/if}</div></section>
 		{/if}
 		<section>
 			<h2>해 보기</h2>
@@ -115,8 +115,8 @@
 				{/each}
 			</ol>
 		</section>
-		<section><h2>여기까지만 된다</h2><div class="body">{@render limit()}</div></section>
-		<section><h2>언제 나왔나</h2><div class="body">{@render history()}</div></section>
+		<section><h2>한계</h2><div class="body">{@render limit()}</div></section>
+		<section><h2>역사</h2><div class="body">{@render history()}</div></section>
 	</div>
 
 	<div class="below">{@render siblings()}</div>

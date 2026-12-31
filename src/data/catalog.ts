@@ -11,7 +11,7 @@ export interface Entry {
 	full: readonly [string, string];
 	/** 이 시뮬레이션이 답하는 물음 하나 */
 	question: string;
-	/** 처음 발표된 해. 근거는 그 편의 ‘언제 나왔나’ */
+	/** 처음 발표된 해. 근거는 그 편의 ‘역사’ */
 	year: number;
 	/** live 브라우저가 바로 계산, mini 줄인 모델을 실제로 계산, replay 미리 계산한 결과 */
 	compute: Compute;
@@ -23,87 +23,97 @@ export interface Entry {
 }
 export interface Chapter { n: number; part: number; slug: string; title: string; question: string; sections: { title: string; items: number[] }[] }
 
-export const PARTS = ['규칙을 따라 찾는 AI', '자료에서 배우는 AI', '신경망', '해 보면서 배우는 AI', '만들고 대답하는 AI', '따져 보기'] as const;
+/** 대분류. 장 이름과 묶음 이름까지, 이 분야에서 두루 쓰는 말만 쓴다 */
+export const PARTS = ['알고리즘', '머신러닝', '딥러닝', '강화학습', '생성 AI', '신뢰할 수 있는 AI'] as const;
 
+/* 묶음이 하나뿐인 장은 묶음 이름을 장 이름과 똑같이 적는다. 그러면 목차에서 한 번만 보인다 */
 export const CHAPTERS: Chapter[] = [
-	{ n: 1, part: 0, slug: 'search', title: '다 해 보지 않고 답 찾기', question: '가능한 경우가 너무 많을 때, 무엇부터 해 보면 좋을까?', sections: [
-		{ title: '동네 지도에서 길 찾기', items: [1, 2, 3, 11] },
-		{ title: '안개 낀 산에서 꼭대기 찾기', items: [7, 8, 10, 9] },
-		{ title: '규칙으로 따져 보기', items: [4, 12, 13, 14] },
-		{ title: '상대가 있는 게임', items: [5, 6] }
+	{ n: 1, part: 0, slug: 'search', title: '탐색', question: '가능한 경우가 너무 많을 때, 무엇부터 해 보면 좋을까?', sections: [
+		{ title: '탐색', items: [1, 2, 3, 4, 5, 6] }
 	] },
-	{ n: 2, part: 1, slug: 'predict', title: '지난 기록으로 숫자 맞히기', question: '지난 기록에 꼭 맞는 선이 앞으로도 잘 맞을까?', sections: [
-		{ title: '기온을 보고 자전거 대여 수 맞히기', items: [15, 16, 31, 17, 18] },
-		{ title: '날짜를 따라 이어 그리기', items: [63, 64, 65] }
+	{ n: 2, part: 0, slug: 'optimization', title: '최적화', question: '모두 따져 볼 수 없을 때, 가장 좋은 답에 어떻게 다가갈까?', sections: [
+		{ title: '최적화', items: [7, 8, 10, 9, 11] }
 	] },
-	{ n: 3, part: 1, slug: 'classify', title: '예시를 보고 종류 가려내기', question: '규칙을 적어 주지 않아도, 예시만 보고 종류를 맞힐 수 있을까?', sections: [
-		{ title: '펭귄 사이에 경계선 긋기', items: [19, 20, 21, 23, 24] },
-		{ title: '질문 나무와 여럿의 투표', items: [25, 26, 30, 27, 28, 29] },
-		{ title: '맞힌 비율에 속지 않기', items: [32, 33] }
+	{ n: 3, part: 0, slug: 'rules', title: '규칙 추론', question: '사람의 지식을 규칙으로 적어 주면 기계도 판단할 수 있을까?', sections: [
+		{ title: '규칙 추론', items: [12, 13, 14] }
 	] },
-	{ n: 4, part: 1, slug: 'unlabeled', title: '정답 없이 알아내기', question: '정답을 알려 주는 사람이 없어도 배울 수 있을까?', sections: [
-		{ title: '비슷한 것끼리 묶기', items: [35, 36, 37, 38, 39, 40] },
-		{ title: '유난히 다른 것 찾기', items: [47, 48, 49] },
-		{ title: '많은 숫자를 몇 개로 줄이기', items: [42, 43, 44, 41, 46] }
+	{ n: 4, part: 1, slug: 'regression', title: '회귀·시계열', question: '지난 기록에 꼭 맞는 선이 앞으로도 잘 맞을까?', sections: [
+		{ title: '회귀', items: [15, 16, 17, 18] },
+		{ title: '시계열', items: [63, 64, 65] }
 	] },
-	{ n: 5, part: 1, slug: 'belief', title: '단서를 모아 짐작하기', question: '단서가 모자라거나 틀릴 수도 있을 때, 얼마나 믿어야 할까?', sections: [
-		{ title: '단서를 보고 생각 고치기', items: [55, 22, 56, 62] },
-		{ title: '다음을 짐작하며 따라가기', items: [57, 58, 59, 60, 61] }
+	{ n: 5, part: 1, slug: 'classification', title: '분류·앙상블', question: '규칙을 적어 주지 않아도, 예시만 보고 종류를 맞힐 수 있을까?', sections: [
+		{ title: '분류', items: [19, 20, 21, 23, 24] },
+		{ title: '의사결정나무·앙상블', items: [25, 26, 30, 27, 28, 29] },
+		{ title: '모델 평가', items: [31, 32, 33] }
 	] },
-	{ n: 6, part: 2, slug: 'neurons', title: '신경망이 배우는 법', question: '고쳐야 할 숫자가 수천 개일 때, 무엇을 얼마나 고칠지 어떻게 알까?', sections: [
-		{ title: '계산 칸 이어 붙이기', items: [67, 68] },
-		{ title: '덜 틀리는 쪽으로 한 걸음씩', items: [69, 72, 70] },
-		{ title: '여러 겹으로 깊게 쌓기', items: [73, 75, 106, 74] }
+	{ n: 6, part: 1, slug: 'unsupervised', title: '비지도 학습', question: '정답을 알려 주는 사람이 없어도 배울 수 있을까?', sections: [
+		{ title: '군집', items: [35, 36, 37, 38, 39, 40] },
+		{ title: '이상 탐지', items: [47, 48, 49] },
+		{ title: '차원 축소', items: [42, 43, 44, 41, 46] }
 	] },
-	{ n: 7, part: 2, slug: 'vision', title: '사진 알아보기', question: '컴퓨터에게 사진은 숫자가 빼곡한 표인데, 거기서 사람과 공을 어떻게 찾을까?', sections: [
-		{ title: '작은 창으로 훑기', items: [104, 105, 107] },
-		{ title: '무엇이 어디에 있는지 찾기', items: [111, 112, 113, 114, 115, 116] }
+	{ n: 7, part: 1, slug: 'probability', title: '확률 모델', question: '단서가 모자라거나 틀릴 수도 있을 때, 얼마나 믿어야 할까?', sections: [
+		{ title: '베이즈 추론', items: [55, 22, 56, 62] },
+		{ title: '마르코프 모델', items: [57, 58, 59, 60, 61] }
 	] },
-	{ n: 8, part: 2, slug: 'text', title: '글 읽기', question: '‘배가 고프다’의 배와 ‘배를 탔다’의 배를 컴퓨터는 어떻게 구별할까?', sections: [
-		{ title: '세어서 알아내기', items: [84, 86, 85] },
-		{ title: '낱말을 지도에 놓기', items: [87, 88, 89] },
-		{ title: '앞에서부터 읽으며 기억하기', items: [90, 91, 92, 93, 100] },
-		{ title: '문장을 한꺼번에 보기', items: [94, 95, 96, 97, 98, 99] }
+	{ n: 8, part: 1, slug: 'recommendation', title: '추천·연결망', question: '말한 적도 없는데, 앱은 내가 좋아할 것을 어떻게 알까?', sections: [
+		{ title: '추천 시스템', items: [50, 51, 52] },
+		{ title: '연결망 분석', items: [53, 54] }
 	] },
-	{ n: 9, part: 2, slug: 'few', title: '적은 사진으로 배우기', question: '이름표 붙은 사진이 몇 장뿐이라면 어떻게 배울까?', sections: [
-		{ title: '사진 몇 장을 알뜰하게 쓰기', items: [118, 117, 121, 77] },
-		{ title: '닮은 것은 당기고 다른 것은 밀기', items: [108, 119] },
-		{ title: '사진을 글처럼 읽기', items: [109, 120, 110] }
+	{ n: 9, part: 2, slug: 'neural-networks', title: '신경망 기초', question: '고쳐야 할 숫자가 수천 개일 때, 무엇을 얼마나 고칠지 어떻게 알까?', sections: [
+		{ title: '신경망 구조', items: [67, 68] },
+		{ title: '경사하강법·역전파', items: [69, 72, 70] },
+		{ title: '깊은 신경망 학습', items: [73, 75, 106, 74] }
 	] },
-	{ n: 10, part: 2, slug: 'relations', title: '취향과 관계 읽기', question: '말한 적도 없는데, 앱은 내가 좋아할 것을 어떻게 알까?', sections: [
-		{ title: '별점표의 빈칸 채우기', items: [50, 51, 52] },
-		{ title: '사람 사이의 줄 읽기', items: [53, 54, 80, 81, 82, 83] }
+	{ n: 10, part: 2, slug: 'language', title: '자연어 처리', question: '‘배가 고프다’의 배와 ‘배를 탔다’의 배를 컴퓨터는 어떻게 구별할까?', sections: [
+		{ title: '텍스트 분석', items: [84, 86, 85] },
+		{ title: '단어 임베딩', items: [87, 88, 89] },
+		{ title: '순환 신경망·어텐션', items: [90, 91, 92, 93, 100] },
+		{ title: '트랜스포머', items: [94, 95, 96, 97, 98, 99] }
 	] },
-	{ n: 11, part: 2, slug: 'sound', title: '소리 듣고 말하기', question: '공기의 떨림에서 어떻게 말을 알아들을까?', sections: [
-		{ title: '소리 풀어 보기', items: [101, 45, 66] },
-		{ title: '말소리를 글로 옮기기', items: [102, 103] },
-		{ title: '글을 목소리로 바꾸기', items: [153, 154] }
+	{ n: 11, part: 2, slug: 'vision', title: '컴퓨터 비전', question: '컴퓨터에게 사진은 숫자가 빼곡한 표인데, 거기서 사람과 공을 어떻게 찾을까?', sections: [
+		{ title: '합성곱 신경망', items: [104, 105, 107] },
+		{ title: '객체 탐지·분할', items: [111, 112, 113, 114, 115, 116] },
+		{ title: '적은 사진으로 배우기', items: [118, 117, 121, 77] },
+		{ title: '대조학습', items: [108, 119] },
+		{ title: '비전 트랜스포머', items: [109, 120, 110] }
 	] },
-	{ n: 12, part: 3, slug: 'reward', title: '점수를 받으며 배우기', question: '정답은 알려 주지 않고 점수만 알려 줘도 잘하게 될까?', sections: [
-		{ title: '점수표를 채우며 배우기', items: [125, 126, 127, 128] },
-		{ title: '막대 세우기', items: [129, 130, 131, 132, 133] },
-		{ title: '그려 보고, 따라 하고, 함께 하기', items: [135, 136, 137, 134] }
+	{ n: 12, part: 2, slug: 'graphs', title: '그래프 신경망', question: '누구와 이어져 있는지를 보고 그 사람을 알 수 있을까?', sections: [
+		{ title: '그래프 신경망', items: [80, 81, 82, 83] }
 	] },
-	{ n: 13, part: 4, slug: 'images', title: '없던 그림 만들기', question: '그림 만드는 AI는 있는 그림을 오려 붙이는 걸까?', sections: [
-		{ title: '지워진 그림 되살리기', items: [71, 138, 139, 140, 141] },
-		{ title: '흩어진 점을 그림으로 모으기', items: [142, 144, 145, 146] },
-		{ title: '원하는 그림 주문하기', items: [143, 147, 152] },
-		{ title: '사진 바꾸기', items: [149, 148, 150, 151] },
-		{ title: '사진 몇 장으로 입체 만들기', items: [155, 156] }
+	{ n: 13, part: 2, slug: 'sound', title: '음성 처리', question: '공기의 떨림에서 어떻게 말을 알아들을까?', sections: [
+		{ title: '소리 분석', items: [101, 45, 66] },
+		{ title: '음성 인식', items: [102, 103] },
+		{ title: '음성 합성', items: [153, 154] }
 	] },
-	{ n: 14, part: 4, slug: 'chat', title: '챗봇이 대답하는 법', question: '다음 말을 고르기만 하는데 어떻게 대답이 될까?', sections: [
-		{ title: '다음 말 잇기', items: [157, 158, 159, 160, 161] },
-		{ title: '사람의 뜻에 맞추기', items: [168, 169, 170, 171] },
-		{ title: '찾아보고, 해 보고, 사진도 보기', items: [163, 164, 166, 165] }
+	{ n: 14, part: 3, slug: 'reinforcement', title: '강화학습 기초', question: '정답은 알려 주지 않고 점수만 알려 줘도 잘하게 될까?', sections: [
+		{ title: '강화학습 기초', items: [125, 126, 127, 128] }
 	] },
-	{ n: 15, part: 4, slug: 'light', title: '작고 빠르게 만들기', question: '같은 답을 더 적은 계산으로 낼 수 있을까?', sections: [
-		{ title: '모델 줄이기', items: [76, 173, 172] },
-		{ title: '덜 계산하기', items: [174, 175] }
+	{ n: 15, part: 3, slug: 'deep-reinforcement', title: '심층 강화학습', question: '겪을 수 있는 상황이 셀 수 없이 많으면 점수표 대신 무엇을 쓸까?', sections: [
+		{ title: '심층 강화학습', items: [129, 130, 131, 132, 133] }
 	] },
-	{ n: 16, part: 5, slug: 'trust', title: 'AI의 판단 따져 보기', question: 'AI의 답은 어디까지 믿고, 내 기록은 어디까지 맡겨도 될까?', sections: [
-		{ title: '왜 그렇게 답했는지 들여다보기', items: [123, 34, 122, 162] },
-		{ title: '속이기와 알아채기', items: [124, 167] },
-		{ title: '기록을 내보내지 않고 배우기', items: [78, 79] }
+	{ n: 16, part: 3, slug: 'planning', title: '계획·모방·협력', question: '혼자 부딪치며 배우는 것보다 빠른 길이 있을까?', sections: [
+		{ title: '계획·모방·협력', items: [135, 136, 137, 134] }
+	] },
+	{ n: 17, part: 4, slug: 'images', title: '이미지·3D 생성', question: '그림 만드는 AI는 있는 그림을 오려 붙이는 걸까?', sections: [
+		{ title: '압축과 복원', items: [71, 138, 139, 140, 141] },
+		{ title: 'GAN·확산 모델', items: [142, 144, 145, 146] },
+		{ title: '스타일·조건 제어', items: [143, 147, 152] },
+		{ title: '이미지 변환', items: [149, 148, 150, 151] },
+		{ title: '3D 생성', items: [155, 156] }
+	] },
+	{ n: 18, part: 4, slug: 'llm', title: '대규모 언어 모델(LLM)', question: '다음 말을 고르기만 하는데 어떻게 대답이 될까?', sections: [
+		{ title: 'LLM 원리', items: [157, 158, 159, 160, 161] },
+		{ title: 'LLM 학습', items: [168, 169, 170, 171] },
+		{ title: 'LLM 활용', items: [163, 164, 166, 165] }
+	] },
+	{ n: 19, part: 4, slug: 'efficiency', title: '모델 경량화', question: '같은 답을 더 적은 계산으로 낼 수 있을까?', sections: [
+		{ title: '모델 경량화', items: [76, 173, 172, 174, 175] }
+	] },
+	{ n: 20, part: 5, slug: 'explainable', title: '설명 가능한 AI', question: 'AI가 왜 그렇게 답했는지 들여다볼 수 있을까?', sections: [
+		{ title: '설명 가능한 AI', items: [123, 34, 122, 162] }
+	] },
+	{ n: 21, part: 5, slug: 'security', title: '보안·개인정보 보호', question: 'AI는 얼마나 쉽게 속고, 내 기록은 어떻게 지킬까?', sections: [
+		{ title: '보안·개인정보 보호', items: [124, 167, 78, 79] }
 	] }
 ];
 
@@ -305,4 +315,4 @@ export const byNumber = new Map(ENTRIES.map((e) => [e.n, e]));
 
 /** 처음 읽는 사람에게 권하는 길 (읽는 순서대로) */
 const FIRST = [3, 15, 16, 25, 32, 35, 55, 68, 69, 104, 105, 87, 94, 128, 145, 158, 159, 163, 123];
-export const STARTER = ENTRIES.filter((e) => FIRST.includes(e.n));
+export const STARTER = FIRST.map((n) => byNumber.get(n)!);

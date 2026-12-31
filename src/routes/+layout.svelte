@@ -16,7 +16,7 @@
 		mq.addEventListener('change', follow);
 		return () => mq.removeEventListener('change', follow);
 	});
-	const NAV = [{ to: '/', text: '목차' }, { to: '/flow', text: '흐름' }, { to: '/find', text: '찾아보기' }] as const;
+	const NAV = [{ to: '/', text: '목차' }, { to: '/flow', text: '역사' }, { to: '/find', text: '찾아보기' }] as const;
 	let main: HTMLElement;
 </script>
 

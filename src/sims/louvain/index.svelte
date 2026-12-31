@@ -198,7 +198,7 @@
 
 <Sim
 	data={KARATE_SOURCE}
-	pre="식 옆의 그래프(뒤섞은 연결망 1,000개), ‘여기까지만 된다’에 적은 모듈성의 범위"
+	pre="식 옆의 그래프(뒤섞은 연결망 1,000개), ‘한계’에 적은 모듈성의 범위"
 	change={{ from: 'pagerank', text: '줄을 보고 한 사람씩 점수를 매기는 대신, 서로 많이 이어진 사람들을 한 무리로 묶습니다.' }}
 	legend={[
 		...(table.some((t) => t.c >= 0) ? [{ tone: hue(table.find((t) => t.c >= 0)!.c), text: '색이 같으면 한 무리', mark: 'area' }] as const : [{ tone: 'ink3', text: '아직 혼자인 사람', mark: 'ring' }] as const),

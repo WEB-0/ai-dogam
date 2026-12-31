@@ -122,9 +122,11 @@
 	{/snippet}
 
 	{#snippet controls()}
-		<Player {run} play="처음부터 읽기" step="한 낱말" reset="다 읽은 모습" />
-		<Slider label="모든 문의 남기는 비율" bind:value={level} min={0} max={100} step={10} f={(v) => (all === null ? '기계가 정함' : v + '%')} ends={['모두 지우기', '모두 남기기']} onchange={() => { all = level; hand = {}; run.reset(); }} />
-		<Btn disabled={free} onclick={() => { all = null; hand = {}; run.reset(); }}>되돌리기</Btn>
+		<Player {run} play="처음부터 읽기" step="한 낱말" reset="끝까지" />
+		<div class="one">
+			<Slider label="모든 문의 남기는 비율" bind:value={level} min={0} max={100} step={10} f={(v) => (all === null ? '기계가 정함' : v + '%')} ends={['모두 지우기', '모두 남기기']} onchange={() => { all = level; hand = {}; run.reset(); }} />
+			<Btn disabled={free} onclick={() => { all = null; hand = {}; run.reset(); }}>되돌리기</Btn>
+		</div>
 	{/snippet}
 
 	{#snippet now()}
@@ -183,6 +185,9 @@
 	.tag { font-size: 12px; height: auto; font-weight: 400; white-space: nowrap; }
 	.sums { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin-top: 8px; }
 	.sums .num { white-space: nowrap; }
+	/* 폭 360px 휴대전화에서도 막대와 단추가 한 줄에 들어, 조작부가 화면 아래에 붙어 있게 */
+	.one { display: flex; flex: 1 1 300px; align-items: flex-end; gap: 14px; min-width: 0; }
+	.one > :global(:first-child) { flex: 1 1 0; min-width: 0; }
 	/* 휴대전화 첫 화면에서 답 줄까지 보이도록 */
 	@media (max-width: 700px) {
 		.long { display: none; }

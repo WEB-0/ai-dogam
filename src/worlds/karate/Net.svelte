@@ -15,7 +15,13 @@
 		value?: number;
 		mark?: 'dot' | 'square';
 	}
-	export interface Tie { a: number; b: number; width?: number; tone?: Tone; soft?: boolean; dash?: boolean; arrow?: boolean }
+	export interface Tie {
+		a: number; b: number; width?: number; tone?: Tone; soft?: boolean; dash?: boolean; arrow?: boolean;
+		/** 한가운데에 가위표를 그린다 */
+		cross?: boolean;
+		/** oncut 이 있을 때 누를 수 있는 줄인지. 주지 않으면 점선이 아닌 줄은 모두 눌린다. true 이면 손을 뗄 때 불려, 그 위로 쪽을 넘겨도 눌리지 않는다 */
+		tap?: boolean;
+	}
 	/** under·over 조각에 함께 넘기는 것: 사람의 화면 자리, 줄이 지나는 길, 크기 비율 */
 	export interface Tool { at: (i: number) => { x: number; y: number; r: number }; arc: (t: Tie, bend?: number) => Arc | null; k: number }
 	/** 줄의 길. s 에서 c 쪽으로 휘어 e 까지 (2차 곡선) */
@@ -135,7 +141,8 @@
 			{#if a}
 				<path class="tie" d={a.d} stroke={hue(tie)} stroke-width={tie.width ?? 1.5} stroke-dasharray={tie.dash ? '6 5' : undefined} />
 				{#if a.head}<path d={a.head} fill={hue(tie)} />{/if}
-				{#if oncut && !tie.dash}<path class="cut" role="presentation" d={a.d} onpointerdown={(e) => { e.preventDefault(); oncut(k); }} />{/if}
+				{#if tie.cross}{const m = $derived(along(a, 0.5))}<path class="cross" d="M{m[0] - 6} {m[1] - 6}l12 12m0 -12l-12 12" />{/if}
+				{#if oncut && tie.tap}<path class="cut" role="presentation" d={a.d} onclick={() => oncut(k)} />{:else if oncut && tie.tap === undefined && !tie.dash}<path class="cut" role="presentation" d={a.d} onpointerdown={(e) => { e.preventDefault(); oncut(k); }} />{/if}
 			{/if}
 		{/each}
 		{#if pull}
@@ -174,6 +181,7 @@
 
 <style>
 	.tie { fill: none; pointer-events: none; }
+	.cross { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }
 	.cut { fill: none; stroke: transparent; stroke-width: 18px; cursor: pointer; }
 	.cut:hover { stroke: var(--hand); stroke-opacity: 0.28; }
 	.dot { cursor: grab; touch-action: none; outline: none; }

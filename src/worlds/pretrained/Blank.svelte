@@ -1,6 +1,6 @@
 <script lang="ts">
 	/*
-	  글을 조각마다 상자로 늘어놓은 그림. 조각을 누르면 그 자리가 빈칸이 되고, 빈칸에서 다른 조각으로 줄을 긋는다. 글이 길면 여러 줄로 접는다.
+	  글을 조각마다 상자로 늘어놓은 그림. 조각을 누르면 그 자리가 괄호로 싼 빈칸이 되고, 빈칸에서 다른 조각으로 줄을 긋는다. 글이 길면 여러 줄로 접는다.
 
 	    <Blank {pieces} {at} fill="썰매" lines={by} veil marks={marks} swap={{ at: 5, words: ['먹었다', '만났다'] }} label="…" onpick={(i) => (at = i)} onswap={(k) => …} />
 
@@ -23,7 +23,7 @@
 
 	let wide = $state(829);
 	const W = $derived(Math.max(280, wide || 0)), small = $derived(W < 620);
-	const l = $derived(lay(pieces, W, { big: pieces.length < 12 ? (small ? 21 : 29) : small ? 16 : 20, least: 13, blank: { at, text: fill || '?' }, pad: small ? 3 : 5, slim: small ? 24 : 28 }));
+	const l = $derived(lay(pieces, W, { big: pieces.length < 12 ? (small ? 21 : 29) : small ? 16 : 20, least: 13, blank: { at, text: `(${fill || '?'})` }, pad: small ? 3 : 5, slim: small ? 24 : 28 }));
 	const one = $derived(l.rows === 1), H = $derived(one ? (small ? 40 : 48) : 34), SKY = $derived(one ? (small ? 62 : 84) : small ? 20 : 26), UNDER = 11, CHIP = 44;
 	const shift = $derived(one ? (W - l.end[0]) / 2 : 0), chipRow = $derived(swap?.words.length ? l.box[swap.at].row : -1);
 	const top = $derived((r: number) => SKY + r * (H + UNDER + SKY) + (chipRow >= 0 && r > chipRow ? CHIP - 10 : 0));
@@ -50,11 +50,11 @@
 </script>
 
 <div class="blank" bind:clientWidth={wide} style:height="{Math.max(tall, least)}px" role="group" aria-label="{label}. 좌우 화살표로 빈칸을 옮긴다">
-	<svg width={W} height={tall} style:top="{low}px" aria-hidden="true">{#each paths as p, j (j)}{#if p.w > 0.03}<path d={p.d} style:stroke-width={thick(p.w, one ? 11 : 8)} style:opacity={strong(p.w)} />{/if}{/each}</svg>
+	<svg width={W} height={tall} style:top="{low}px" aria-hidden="true">{#each paths as p, j (j)}{#if p.w > 0.05}<path d={p.d} style:stroke-width={thick(p.w, one ? 11 : 8)} style:opacity={strong(p.w)} />{/if}{/each}</svg>
 	{#each pieces as p, i (i)}
 		{const b = $derived(l.box[i])}{const dot = $derived(p.after ? 0.3 * l.fs : 0)}{const m = $derived(marks[i])}
 		<button type="button" class={['piece', { on: i === at, veil: veil && i > at, glue: p.glue }]} tabindex={i === at ? 0 : -1} aria-pressed={i === at} aria-label={i === at ? `빈칸, 모델의 답 ${fill || '아직 없음'}` : p.text}
-			style:left="{b.x + shift}px" style:top="{low + top(b.row)}px" style:width="{b.w - dot + (p.glue ? 1 : 0)}px" style:margin-left={p.glue ? '-1px' : '0'} style:height="{H}px" style:font-size="{l.fs}px" onclick={() => onpick?.(i)} onkeydown={(e) => keys(e, i)}>{i === at ? fill || '?' : p.text}</button>
+			style:left="{b.x + shift}px" style:top="{low + top(b.row)}px" style:width="{b.w - dot + (p.glue ? 1 : 0)}px" style:margin-left={p.glue ? '-1px' : '0'} style:height="{H}px" style:font-size="{l.fs}px" onclick={() => onpick?.(i)} onkeydown={(e) => keys(e, i)}>{#if i === at}<i>(</i>{fill || '?'}<i>)</i>{:else}{p.text}{/if}</button>
 		{#if p.after}<span class="after" style:left="{b.x + shift + b.w - dot}px" style:top="{low + top(b.row)}px" style:line-height="{H}px" style:font-size="{l.fs}px" aria-hidden="true">{p.after}</span>{/if}
 		{#if m}<span class="mark" style:left="{b.x + shift + 1}px" style:width="{b.w - dot - 2}px" style:top="{low + top(b.row) + H + 3}px"><i class={{ hit: m[0] }}></i><i class={{ hit: m[1] }}></i></span>{/if}
 	{/each}
@@ -68,6 +68,9 @@
 	.piece, .chip { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--rule2); border-radius: 3px; background: var(--paper); color: var(--ink); font-weight: 550; line-height: 1; white-space: nowrap; cursor: pointer; }
 	.piece:hover { border-color: var(--hand); z-index: 1; }
 	.on { outline: 2.5px solid var(--hand); outline-offset: -1px; color: var(--model-ink); font-weight: 700; z-index: 2; }
+	.on i { font-style: normal; font-weight: 400; color: var(--hand-ink); }
+	.on i:first-child { margin-right: 0.08em; }
+	.on i:last-child { margin-left: 0.08em; }
 	.veil { background: repeating-linear-gradient(135deg, transparent 0 5px, var(--rule2) 5px 6px), var(--paper); }
 	.after { position: absolute; pointer-events: none; }
 	.mark { position: absolute; display: grid; gap: 2px; }

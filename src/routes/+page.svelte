@@ -16,6 +16,12 @@
 		addEventListener('scroll', see, { passive: true });
 		return () => removeEventListener('scroll', see);
 	});
+	/* 창이 낮아 옆 목록이 다 보이지 않으면, 지금 읽는 장이 보이게 목록을 함께 넘긴다 */
+	let side: HTMLElement;
+	$effect(() => {
+		const a = at ? side.querySelector<HTMLElement>(`[href$="#ch${at}"]`) : null;
+		if (a && side.scrollHeight > side.clientHeight) side.scrollTop += a.getBoundingClientRect().top - side.getBoundingClientRect().top - side.clientHeight / 2;
+	});
 	/* 이 쪽 안의 자리. 한 파일짜리 판에서는 주소의 # 뒤가 쪽 이름이라 앞에 쪽 주소를 함께 적는다 */
 	const spot = (id: string) => `${toPage('/')}#${id}`;
 </script>
@@ -45,7 +51,7 @@
 	</section>
 
 	<div class="contents" id="contents">
-		<nav aria-label="장">
+		<nav aria-label="장" bind:this={side}>
 			<h2>목차</h2>
 			<ol>
 				{#each CHAPTERS as c (c.n)}
@@ -56,6 +62,7 @@
 		</nav>
 		<div class="list">
 			{#each CHAPTERS as c (c.n)}
+				{#if c.n === 1 || CHAPTERS[c.n - 2].part !== c.part}<p class="field">{PARTS[c.part]}</p>{/if}
 				<section class="chapter" id="ch{c.n}" data-n={c.n}>
 					<header>
 						<p>{c.n}장</p>
@@ -63,8 +70,8 @@
 						<p class="q">{c.question}</p>
 					</header>
 					{#each c.sections as s (s.title)}
-						<h4>{s.title}</h4>
-						<ul>
+						{#if s.title !== c.title}<h4>{s.title}</h4>{/if}
+						<ul class={{ lone: s.title === c.title }}>
 							{#each s.items as n (n)}
 								{const e = byNumber.get(n)!}
 								<li>
@@ -78,7 +85,7 @@
 			{/each}
 		</div>
 	</div>
-	<p class="foot">오른쪽 숫자는 그 방법이 처음 나온 해입니다. 원래 분류나 이름으로 찾으려면 <a href={toPage('/find')}>찾아보기</a>를 여세요.</p>
+	<p class="foot">오른쪽 숫자는 그 방법이 처음 나온 해입니다. 이름이나 분야로 찾으려면 <a href={toPage('/find')}>찾아보기</a>를 여세요.</p>
 </div>
 
 <style>
@@ -106,15 +113,17 @@
 
 	.contents { border-top: 2px solid var(--ink); display: grid; gap: 0 40px; padding-top: 26px; }
 	.contents nav ol { list-style: none; margin: 12px 0 0; padding: 0; font-size: 15px; line-height: 1.5; }
-	.contents nav a { display: grid; grid-template-columns: 28px 1fr; padding: 4px 0; text-decoration: none; color: var(--ink2); }
+	.contents nav a { display: grid; grid-template-columns: 28px 1fr; padding: 2.5px 0; text-decoration: none; color: var(--ink2); }
 	.contents nav a:hover, .contents nav a[aria-current] { color: var(--ink); }
 	.contents nav a[aria-current] { font-weight: 650; }
-	.part { margin: 12px 0 2px; font-size: 14px; color: var(--ink3); }
+	.part { margin: 11px 0 2px; font-size: 14px; font-weight: 600; color: var(--ink); }
 	@media (max-width: 1039px) { .contents nav { padding-bottom: 28px; } .contents nav ol { columns: 2 260px; column-gap: 32px; } .contents nav a { padding: 7px 0; break-inside: avoid; } }
 	@media (min-width: 1040px) {
 		.contents { grid-template-columns: 240px minmax(0, 1fr); }
 		.contents nav { position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 84px); overflow-y: auto; scrollbar-width: thin; }
 	}
+	.field { margin: 0 0 20px; font: 650 20px/1.5 var(--sans); }
+	.chapter + .field { padding-top: 18px; border-top: 2px solid var(--ink); }
 	.chapter { padding: 0 0 52px; }
 	.chapter header p { margin: 0; color: var(--ink2); }
 	.chapter header > p:first-child { font-size: 15px; }
@@ -122,6 +131,7 @@
 	.chapter .q { margin-top: 5px; font-size: 17px; }
 	h4 { margin: 26px 0 0; padding-bottom: 7px; font: 600 15px/1.5 var(--sans); letter-spacing: 0; color: var(--ink2); border-bottom: 1px solid var(--rule2); }
 	.chapter ul { list-style: none; margin: 0; padding: 0; }
+	.chapter .lone { margin-top: 18px; border-top: 1px solid var(--rule2); }
 	.chapter li { border-bottom: 1px solid var(--rule); }
 	.chapter li > * { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; padding: 9px 0 10px; text-decoration: none; }
 	.chapter b { font-size: 17px; line-height: 1.5; }

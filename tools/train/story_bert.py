@@ -1,7 +1,7 @@
 """작은 이야기 세계의 BERT 를 학습한다. 앞뒤를 모두 보고 가린 조각을 맞힌다.
 
-    python tools/train/story_bert.py bert 0            # 시드 0 으로 배운다 → bert-0.pt
-    python tools/train/story_bert.py more bert-0.pt    # 작은 학습률로 이어서 더 배운다 → bert-0-more.pt
+    python tools/train/story_bert.py bert 0            # 시드 0 으로 4,000걸음 배운다 → bert-0.pt (코어 하나로 6분쯤)
+    python tools/train/story_bert.py more bert-0.pt    # 이어서 10,000걸음 더 배운다 → bert-0-more.pt (15분쯤)
     python tools/train/story_bert.py export bert-0-more.pt
                                                        # 8비트로 줄여 src/worlds/pretrained/bert.json 으로 내보내고, 안 배운 이야기에서 GPT 와 견주어
                                                        # src/worlds/pretrained/measured.ts 와 tests/bert.ref.json 을 쓴다
@@ -185,7 +185,7 @@ def reference(m, D):
 if __name__ == '__main__':
     what = sys.argv[1]; D = load(60000); torch.set_num_threads(int(os.environ.get('STORY_THREADS', 1))); V = len(D.tok.pieces)
     if what in ('bert', 'more'):
-        if what == 'bert': seed = int(sys.argv[2]); torch.manual_seed(seed); m = Bert(V, **SIZE); hist, name, plan = [], f'bert-{seed}', dict(steps=int(os.environ.get('STEPS', 9000)), lr=4e-3)
+        if what == 'bert': seed = int(sys.argv[2]); torch.manual_seed(seed); m = Bert(V, **SIZE); hist, name, plan = [], f'bert-{seed}', dict(steps=int(os.environ.get('STEPS', 4000)), lr=4e-3)
         else: q = torch.load(out_dir() / sys.argv[2]); m = Bert(V, **SIZE); m.load_state_dict(q['state']); hist = q['hist']; seed = 1000 + hist[-1][0]; name = pathlib.Path(sys.argv[2]).stem + '-more'; plan = dict(steps=int(os.environ.get('STEPS', 10000)), lr=float(os.environ.get('LR', 3e-3)))
         print(name, f'{sum(p.numel() for p in m.parameters()):,}개', flush=True); done = hist[-1][0] if hist else 0
         hist = hist + [(done + i, a, b) for i, a, b in fit(m, D, seed=seed, loss=blank_loss, score=blank_score, feed=Pages(D, 64, seed), log=500, threads=torch.get_num_threads(), **plan)]

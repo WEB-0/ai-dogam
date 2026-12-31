@@ -1,10 +1,11 @@
 /*
-  소리 그림. 소리를 다루는 여러 편이 같은 모양으로 쓴다. 부품 네 개가 이 폴더에 있다.
+  소리 그림. 소리를 다루는 여러 편이 같은 모양으로 쓴다. 부품 다섯 개가 이 폴더에 있다.
 
     Wave.svelte         물결. 가로는 시간(초), 위아래는 -1…1. 먹색
     Spectrogram.svelte  가로는 시간, 세로는 높낮이(Hz), 진할수록 센 소리. 파랑
     Spectrum.svelte     한 순간의 높낮이를 옆으로 누운 봉우리로. 길수록 센 소리. Spectrogram 의 오른쪽에 둔다
     Lens.svelte         시간축을 따라 끌어 옮기는 주황 창. Wave 와 Spectrogram 의 children 안에 넣는다
+    Listen.svelte       들어 보기 단추. 지금 들리는 자리(초)를 head 로 알려 준다
 
   보통은 이렇게 쓴다 (본보기: src/sims/spectrogram/index.svelte).
     let at = $state(0.4);                                        // 창의 한가운데(초)
@@ -20,6 +21,9 @@
   - 이미 0…1 인 표(dsp.ts 의 logMel, 모델이 낸 확률)는 picture 없이 S 에 바로 넣고, 세로 눈금은 yticks 로 적는다.
   - 세기는 순음의 크기로 잰다(크기 0.5 인 순음이 0.5). 약한 소리도 보이게 제곱근을 씌워 칠하니(level) 화면 어딘가에 밝힌다.
   - 여러 소리를 견줄 때는 ref 를 같게 준다. 주지 않으면 소리마다 가장 센 곳이 가장 진해진다.
+  - 소리에 맞춘 다른 표(시간 칸마다의 글자 확률 등)를 아래에 둘 때는 left 를 같게 준다. 세로 눈금 글자가 필요 없으면 yticks={[]}, 시간 눈금이 필요 없으면 bottom={0}.
+    본보기: src/sims/ctc/index.svelte (소리를 잘라 쓰고, 표의 한 칸이 그림의 0.02초와 꼭 맞는다)
+  - 잡음의 크기를 조작으로 둘 때는 dsp.ts 의 addHiss(x, 말소리의 몇 배, 씨앗). 그림의 ref 는 잡음이 없는 소리의 것을 그대로 쓴다.
   - 맞는지 보는 검사: tests/spectrogram.test.ts (SciPy 의 stft 와 견준다)
 */
 import type { Scale } from '../../kit/scale';

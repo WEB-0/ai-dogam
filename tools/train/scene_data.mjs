@@ -1,12 +1,13 @@
 /*
   운동장 그림 학습 자료를 만들어 .npy 로 내보낸다. 브라우저에서 쓰는 것과 똑같은 코드(src/worlds/scene/scene.ts)로 그린다.
-    node tools/train/scene_data.mjs <내보낼 폴더> [학습 장 수=6000] [검증=400] [시험=600]
+    node tools/train/scene_data.mjs <내보낼 폴더> [학습 장 수=6000] [검증=400] [시험=600] [crowd]
   화면에서 쓰는 작은 시드(1…99999)는 학습에 쓰지 않는다: 학습 100001~, 검증 200001~, 시험 300001~
+  끝에 crowd 를 붙이면 사람 둘이나 셋이 바짝 겹쳐 선 그림만 만든다 (scene_mask.py 가 쓴다): 학습 400001~, 검증 500001~, 시험 600001~
 */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { CLASSES, makeScene, SIZE } from '../../src/worlds/scene/scene.ts';
 
-const [, , dir, a = '6000', b = '400', c = '600'] = process.argv;
+const [, , dir, a = '6000', b = '400', c = '600', kind = ''] = process.argv;
 if (!dir) throw new Error('내보낼 폴더를 적어 주세요');
 mkdirSync(dir, { recursive: true });
 /** 물체는 한 장에 많아야 M 개 */
@@ -18,10 +19,10 @@ function npy(file, data, shape) {
 	const h = Buffer.alloc(10); h.write('\x93NUMPY', 0, 'latin1'); h[6] = 1; h[7] = 0; h.writeUInt16LE(head.length, 8);
 	writeFileSync(file, Buffer.concat([h, Buffer.from(head, 'latin1'), Buffer.from(data.buffer, data.byteOffset, data.byteLength)]));
 }
-for (const [name, n, base] of [['train', +a, 100000], ['val', +b, 200000], ['test', +c, 300000]]) {
+for (const [name, n, base] of [['train', +a, kind === 'crowd' ? 400000 : 100000], ['val', +b, kind === 'crowd' ? 500000 : 200000], ['test', +c, kind === 'crowd' ? 600000 : 300000]]) {
 	const img = new Uint8Array(n * S2 * 3), seg = new Uint8Array(n * S2), inst = new Uint8Array(n * S2), part = new Uint8Array(n * S2), obj = new Float32Array(n * M * 12).fill(-1), kp = new Float32Array(n * M * 14 * 3), cnt = new Uint8Array(n), t0 = Date.now();
 	for (let i = 0; i < n; i++) {
-		const s = makeScene(base + 1 + i), id = s.inst(), k = s.plate.n / SIZE, v = new Int32Array(8);
+		const s = makeScene(base + 1 + i, kind === 'crowd' ? { crowd: true, people: 2 + (i % 2) } : {}), id = s.inst(), k = s.plate.n / SIZE, v = new Int32Array(8);
 		if (s.objects.length > M) throw new Error('물체가 너무 많습니다');
 		for (let p = 0; p < S2 * 3; p++) img[i * S2 * 3 + p] = Math.round(s.img[p] * 255);
 		seg.set(s.seg(), i * S2); inst.set(id, i * S2);

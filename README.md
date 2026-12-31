@@ -54,11 +54,11 @@ npm run build:single
 | `src/sims/<이름>/` | 시뮬레이션 한 편. `index.svelte` 가 화면, `algo.ts` 가 계산 |
 | `src/worlds/` | 여러 편이 함께 쓰는 자료, 그림, 미리 배운 작은 모델 |
 | `src/kit/` | 그래프, 손잡이, 재생기, 식 같은 공통 부품 |
-| `src/routes/` | 첫 화면, 흐름, 찾아보기, 자료와 출처 |
+| `src/routes/` | 첫 화면, 역사, 찾아보기, 자료와 출처 |
 | `tools/train/` | 작은 모델을 배우게 한 파이썬 코드 |
 | `docs/authoring.md` | 새 시뮬레이션을 만드는 법 |
 
-새 편을 만들려면 `catalog.ts` 에 적힌 이름으로 `src/sims/<이름>/index.svelte` 를 만들면 됩니다. 목차와 흐름, 찾아보기에 저절로 나타납니다.
+새 편을 만들려면 `catalog.ts` 에 적힌 이름으로 `src/sims/<이름>/index.svelte` 를 만들면 됩니다. 목차와 역사, 찾아보기에 저절로 나타납니다.
 
 ## 검사
 

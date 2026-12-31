@@ -16,6 +16,7 @@ const WORDS = [
 	[/—/, '긴 줄표(—) 대신 문장을 나누거나 쉼표를 쓴다'], [/!/, '느낌표를 쓰지 않는다'], [/[\u{1F300}-\u{1FAFF}\u2728\u2B50]/u, '그림 문자를 쓰지 않는다'],
 	[/혁신|놀라운|놀랍게도|마법|여정|강력한|손쉽게|한눈에|비밀은|핵심은 바로|바로 이것/, '광고 투의 말'], [/알아보겠습니다|살펴보겠습니다|알아봅시다|살펴봅시다|함께 떠나/, '하겠다는 예고 대신 내용을 바로 쓴다'],
 	[/단순히 .{1,30}(이|가) 아니라|뿐만 아니라/, '‘단순히 ~가 아니라’ 꼴'], [/되어집|보여집|지게 됩니다/, '이중 피동'], 
+	[/‘(여기까지만 된다|언제 나왔나|어떻게 움직이나|식으로 보면)’/, '소제목 이름이 바뀌었다. ‘한계’, ‘역사’, ‘작동 원리’, ‘수식과 그래프’로 부른다'],
 	[/NaN|undefined|\[object|Infinity/, '계산되지 않은 값이 화면에 나왔다']
 ];
 let b, shared = false;
@@ -46,7 +47,7 @@ async function one(slug) {
 		const g = await p.evaluate(() => { const bar = document.querySelector('.controls'); if (bar) bar.style.position = 'static'; /* 붙어 있는 조작부의 제자리를 잰다 */ const r = (q) => document.querySelector(q)?.getBoundingClientRect(); const f = r('.figure'), s = r('.stage'), c = r('.controls'); if (bar) bar.style.position = ''; return { fig: f?.height, stage: s?.height, low: c && f ? c.bottom - f.top : s && f ? s.bottom - f.top : 0, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, secs: [...document.querySelectorAll('.text h2')].map((e) => e.textContent) }; });
 		if (g.low > 790) say(warn, `그림과 조작부가 한 화면에 들어오지 않는다 (${Math.round(g.low)}px > 790px)`);
 		if (g.over > 0) say(bad, `컴퓨터 화면에서 가로로 ${g.over}px 넘친다`);
-		if (!g.secs.includes('식으로 보면')) say(warn, '‘식으로 보면’이 없다');
+		if (!g.secs.some((s) => /수식|그래프/.test(s))) say(warn, '수식도 그래프도 없다');
 		/* 만들다 만 글이 남지 않았는지 본다 */
 		const thin = await p.evaluate(() => { const n = (e) => e?.innerText.replace(/\s+/g, '').length ?? 0, out = []; if (n(document.querySelector('.intro')) < 25) out.push('상황 설명'); for (const s of document.querySelectorAll('.text section')) if (n(s) < 45) out.push(s.querySelector('h2')?.textContent); for (const b of document.querySelectorAll('.predict ul button')) if (n(b) < 2) out.push('예상 보기'); if (n(document.querySelector('.predict')) < 40) out.push('먼저 예상하기'); return [...new Set(out)]; });
 		if (thin.length) say(bad, `글이 비었거나 너무 짧다: ${thin.join(', ')}`);

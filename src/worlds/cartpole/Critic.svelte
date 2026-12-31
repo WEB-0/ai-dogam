@@ -25,7 +25,7 @@
 </script>
 
 <div bind:clientWidth={width}>
-	<Plot x={[-R, R]} y={[-0.08 * FULL, 1.15 * FULL]} xticks={[...KNOTS]} yticks={[0, FULL / 2, FULL]} fx={(u) => `${u < 0 ? '−' : ''}${Math.abs(u)}°`} fy={(q) => `${q}초`} grid ylabel="앞으로 버틸 시간의 예상" xlabel="0.1초 뒤의 기울기" aspect={1.2} maxHeight={width && width < 460 ? small : height} {label} {draw}>
+	<Plot x={[-R, R]} y={[-0.08 * FULL, 1.15 * FULL]} xticks={[...KNOTS]} yticks={[0, FULL / 2, FULL]} fx={(u) => `${u < 0 ? '−' : ''}${Math.abs(u)}°`} fy={(q) => `${q}초`} grid ylabel="앞으로 버틸 시간의 예상 (끝없이 버티면 1초)" xlabel="0.1초 뒤의 기울기" aspect={1.2} maxHeight={width && width < 460 ? small : height} {label} {draw}>
 		{#snippet children(s)}
 			{#if now}
 				<path class="wire" d="M{s.x(now.u)} {s.t}V{s.b}" />

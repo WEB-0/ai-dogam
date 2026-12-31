@@ -81,7 +81,8 @@ function each(a: T, f: (x: number) => number, df: (x: number, y: number) => numb
 }
 export const scale = (a: T, k: number) => each(a, (x) => x * k, () => k);
 export const shift = (a: T, k: number) => each(a, (x) => x + k, () => 1);
-export const relu = (a: T) => each(a, (x) => (x > 0 ? x : 0), (x) => (x > 0 ? 1 : 0));
+/* 넘쳐서 NaN 이 된 값을 0으로 숨기지 않는다 (PyTorch 와 같다) */
+export const relu = (a: T) => each(a, (x) => (x <= 0 ? 0 : x), (x) => (x > 0 ? 1 : 0));
 export const leaky = (a: T, k = 0.2) => each(a, (x) => (x > 0 ? x : k * x), (x) => (x > 0 ? 1 : k));
 export const tanh = (a: T) => each(a, Math.tanh, (_, y) => 1 - y * y);
 export const sigmoid = (a: T) => each(a, (x) => 1 / (1 + Math.exp(-x)), (_, y) => y * (1 - y));

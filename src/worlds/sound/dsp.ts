@@ -234,6 +234,8 @@ export function addNoise(x: ArrayLike<number>, snr: number, kind: NoiseKind = 'w
 	const n = noise(kind, x.length, seed), g = rms(x) * 10 ** (-snr / 20);
 	return n.map((v, i) => x[i] + v * g);
 }
+/** 말소리의 times 배로 잡음을 섞는다 (0이면 그대로, 1이면 말소리와 같은 세기). addNoise 와 같은 것을 데시벨 대신 배로 적는다 */
+export const addHiss = (x: ArrayLike<number>, times: number, seed = 1): Float32Array => (times ? addNoise(x, -20 * Math.log10(times), 'white', seed) : Float32Array.from(x));
 /** 말이 있는 구간 [시작, 끝) 의 시간 칸. 앞뒤의 조용한 곳을 뺄 때 쓴다 */
 export function speechSpan(x: ArrayLike<number>): [number, number] {
 	const e = stft(x).map((r) => 10 * Math.log10(r.reduce((s, v, k) => s + (k > 2 ? v * v : 0), 1e-9))), sorted = [...e].sort((a, b) => a - b), top = sorted[sorted.length - 1], floor = sorted[Math.floor(sorted.length * 0.1)];
