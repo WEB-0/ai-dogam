@@ -11,6 +11,7 @@ test('숫자와 단위 사이를 띄우고 줄이 바뀌지 않게 한다', () =
 	expect(dot('<b>{x}</b>km입니다')).toBe('<b>{x}</b>·km입니다');
 	expect(dot('{fmt(v, 1)}mm {넓어졌나 ? 1 : 2}')).toBe('{fmt(v, 1)}·mm {넓어졌나 ? 1 : 2}');
 	expect(dot('30g씩 200 ms마다')).toBe('30·g씩 200·ms마다');
+	expect(dot('−25 °C보다 {fmt(v)}°C 높다')).toBe('−25·°C보다 {fmt(v)}·°C 높다');
 	expect(dot("fmt(v, 1) + 'mm보다'")).toBe("fmt(v, 1) + '·mm보다'");
 	expect(glueUnits("'\\u00a0m'")).toBe("'\\u00a0m'");
 });

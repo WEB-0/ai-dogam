@@ -63,9 +63,9 @@
 			onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} />
 	</svg>
 	<p class="hint">
-		{#if ride.mine}{#if ride.down}<b>{fmt(ride.time, 1)}초</b> 만에 넘어졌습니다. 다시 밀면 새로 시작합니다.{:else if waiting}수레를 잡고 좌우로 끌거나 ← → 키를 눌러 막대를 세워 보세요.{/if}
+		{#if ride.mine}{#if ride.down}<b>{fmt(ride.time, 1)}초</b> 만에 넘어졌습니다. 다시 밀면 새로 시작합니다.{:else if waiting}수레를 잡고 좌우로 <span class="keys">끌거나 ← → 키를 눌러</span><span class="bare">끌어</span> 막대를 세워 보세요.{/if}
 		{:else if ride.replaying}{ride.quick > 1.5 ? '긴 판이라 빨리 감아 보여 줍니다.' : '한 판을 달립니다.'}
-		{:else if ride.down}{who}: <b>{fmt(ride.time, 1)}초</b> 만에 넘어졌습니다.{:else}왼쪽이나 오른쪽을 누르면(← → 키) 막대를 그쪽으로 툭 칩니다.{/if}
+		{:else if ride.down}{who}: <b>{fmt(ride.time, 1)}초</b> 만에 넘어졌습니다.{:else}왼쪽이나 오른쪽을 누르면<span class="keys">(← → 키)</span> 막대를 그쪽으로 툭 칩니다.{/if}
 	</p>
 	<p class="time">버틴 시간 <b class="num">{fmt(ride.time, 1)}</b>초</p>
 </div>
@@ -95,6 +95,9 @@
 	.pad:focus-visible { stroke: var(--hand); stroke-width: 3; }
 	p { position: absolute; left: 0; right: 0; margin: 0; pointer-events: none; }
 	.hint { top: 7px; padding: 0 10px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
+	/* 키보드가 없는 화면에서는 화살표 키 이야기를 하지 않는다 */
+	.bare { display: none; }
+	@media (hover: none) and (pointer: coarse) { .keys { display: none; } .bare { display: inline; } }
 	.time { bottom: 4px; text-align: center; font-size: 15px; line-height: 1.4; }
 	.time b { font-size: 18px; }
 </style>

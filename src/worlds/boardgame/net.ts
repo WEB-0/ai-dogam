@@ -14,7 +14,11 @@ export function shapeOf(h: number): Shape {
 	const w1 = 0, b1 = w1 + IN * h, w2 = b1 + h, b2 = w2 + h * h, wo = b2 + h, bo = wo + h * (W + 1);
 	return { h, w1, b1, w2, b2, wo, bo, size: bo + W + 1 };
 }
-export interface Net { s: Shape; theta: Float32Array }
+export interface Net {
+	s: Shape; theta: Float32Array;
+	/** 이미 본 판의 답 여섯 개. 같은 판을 되풀이해 묻는 학습에서만 쓴다. 가중치가 바뀌면 비워야 한다 */
+	memo?: Map<number, Float32Array>;
+}
 
 /** 돌이 놓인 자리의 입력 번호. 앞 20은 이제 둘 쪽의 돌, 뒤 20은 상대의 돌 */
 export const SQUARE = Array.from({ length: CELLS }, (_, i) => 1 << (Math.floor(i / H) * S + (i % H)));
@@ -27,7 +31,8 @@ const on = new Int8Array(CELLS);
 let a1 = new Float32Array(0), a2 = new Float32Array(0);
 /** 첫 느낌은 out[0..4] 에 적고 (둘 수 없는 열은 0) 판세 짐작을 돌려준다 */
 export function look(net: Net, p: Pos, out: Float32Array | Float64Array | number[]): number {
-	const { h, w1, b1, w2, b2, wo, bo } = net.s, t = net.theta;
+	const { h, w1, b1, w2, b2, wo, bo } = net.s, t = net.theta, key = net.memo ? p.me + (p.me | p.op) : 0, old = net.memo?.get(key);
+	if (old) { for (let c = 0; c < W; c++) out[c] = old[c]; return old[W]; }
 	if (a1.length !== h) { a1 = new Float32Array(h); a2 = new Float32Array(h); }
 	const m = inputs(p, on);
 	for (let j = 0; j < h; j++) a1[j] = t[b1 + j];
@@ -39,10 +44,11 @@ export function look(net: Net, p: Pos, out: Float32Array | Float64Array | number
 	for (let c = 0; c <= W; c++) {
 		let z = t[bo + c];
 		for (let j = 0; j < h; j++) if (a2[j] > 0) z += a2[j] * t[wo + j * (W + 1) + c];
-		if (c === W) value = Math.tanh(z);
+		if (c === W) value = Math.fround(Math.tanh(z)); // tanh 와 exp 의 끝자리는 브라우저마다 다를 수 있다. 32비트로 맞추면 어디서나 같은 나무가 자란다
 		else if (open(all, c)) { out[c] = z; if (z > top) top = z; } else out[c] = -Infinity;
 	}
-	for (let c = 0; c < W; c++) sum += out[c] = Math.exp(out[c] - top);
-	for (let c = 0; c < W; c++) out[c] /= sum;
+	for (let c = 0; c < W; c++) sum += out[c] = Math.fround(Math.exp(out[c] - top));
+	for (let c = 0; c < W; c++) out[c] = Math.fround(out[c] / sum);
+	if (net.memo) { const keep = new Float32Array(W + 1); for (let c = 0; c < W; c++) keep[c] = out[c]; keep[W] = value; net.memo.set(key, keep); }
 	return value;
 }

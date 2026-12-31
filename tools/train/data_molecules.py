@@ -44,7 +44,7 @@ line = lambda new: ';'.join(f'{s} {t:g}' for _, s, t, c in rows if c == new); n 
 pathlib.Path(__file__).resolve().parents[2].joinpath('src/sims/mpnn/molecules.ts').write_text(f"""/* 탄소·수소·산소로 된 사슬 모양 분자 {sum(n)}개의 끓는점(°C, 1기압). tools/train/data_molecules.py 가 만든 파일이다. 손으로 고치지 않는다.
    값은 파이썬 꾸러미 chemicals 1.5.2 (Caleb Bell, MIT, https://github.com/CalebBell/chemicals) 에 든 CRC 핸드북, NIST WebBook, Yaws, 위키데이터 표의 가운데 값이다.
    분자는 SMILES 로 적었다: C 와 O 가 이어진 차례대로 놓이고, = 은 이중, # 은 삼중 결합, 괄호는 가지이고 수소는 적지 않는다. */
-export const MOLECULE_SOURCE = '분자의 끓는점: chemicals 1.5.2 (MIT)에 실린 CRC 핸드북, NIST, Yaws, 위키데이터 표의 가운데 값';
+export const MOLECULE_SOURCE = '분자 {sum(n)}개의 끓는점: CRC 핸드북, NIST, Yaws, 위키데이터 표의 가운데 값 (chemicals 1.5.2, MIT)';
 const list = (s: string): readonly (readonly [smiles: string, temp: number])[] => s.split(';').map((v) => {{ const [a, b] = v.split(' '); return [a, Number(b)]; }});
 /** 학습에 쓴 {n[0]}개 */
 export const TAUGHT = list('{line(False)}');

@@ -220,4 +220,5 @@
 		.track .none { font-size: 13px; }
 		.lane { width: 30px; }
 	}
+	@media (max-width: 345px) { .said { font-size: 13.5px; } .said thead th { font-size: 12.5px; } .said th { padding-right: 5px; } .said td { padding-right: 3px; } }
 </style>

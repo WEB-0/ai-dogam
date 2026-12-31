@@ -5,7 +5,9 @@
 	  조각은 처음에 있던 자리의 번호 k 로 부른다. order[자리] 는 그 자리에 지금 놓인 조각이다. 주지 않으면 모두 제자리다.
 	  onswap 을 주지 않으면 끌리지 않고 누르기만 되며, 그때는 그림 위에서도 손가락으로 쪽을 넘길 수 있다.
 	  onpaint 를 주면 누른 채 지나가는 조각마다 불린다(여러 장을 한 번에 가릴 때). 화살표 글쇠로도 옮긴다.
+	  사이에 넣은 것(children)은 조각 위에 겹쳐 그린다. 자리는 백분율로 잡는다.
 	*/
+	import type { Snippet } from 'svelte';
 	import { Pixels } from '#kit';
 	interface Props {
 		/** tiles[k] 는 처음에 k번 자리에 있던 조각 */
@@ -25,8 +27,9 @@
 		onswap?: (a: number, b: number) => void;
 		onpick?: (k: number) => void;
 		onpaint?: (k: number, first: boolean) => void;
+		children?: Snippet;
 	}
-	let { tiles, order, off, picked = -1, tint, label, gap = 4, name, onswap, onpick, onpaint }: Props = $props();
+	let { tiles, order, off, picked = -1, tint, label, gap = 4, name, onswap, onpick, onpaint, children }: Props = $props();
 	const n = $derived(tiles.length), g = $derived(Math.round(Math.sqrt(n))), side = $derived(Math.round(Math.sqrt(tiles[0].length)));
 	/** 조각 → 지금 자리 */
 	const seat = $derived.by(() => { const s = new Array<number>(n); for (let i = 0; i < n; i++) s[order?.[i] ?? i] = i; return s; });
@@ -59,7 +62,8 @@
 		skip = true;
 		if (over >= 0 && over !== seat[k]) onswap?.(k, order?.[over] ?? over);
 	}
-	function click(k: number) { if (skip) { skip = false; return; } if (onpaint) onpaint(k, true); else onpick?.(k); }
+	/* 끌거나 칠한 뒤에 따라오는 누름은 버린다. 글쇠로 누른 것(detail 0)은 늘 받는다 */
+	function click(e: MouseEvent, k: number) { const drop = skip && e.detail > 0; skip = false; if (drop) return; if (onpaint) onpaint(k, true); else onpick?.(k); }
 	const STEP: Record<string, [number, number]> = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
 	function key(e: KeyboardEvent, k: number) {
 		const d = STEP[e.key]; if (!d || !onswap) return; e.preventDefault();
@@ -72,11 +76,12 @@
 		{const s = $derived(seat[k])}{const mine = $derived(held?.k === k && held.go)}
 		<button type="button" data-grab={onswap ? '' : undefined} class={{ on: k === picked, out: off?.has(k), held: mine, free: onswap || onpaint, over: held?.go && held.over === s && !mine }} style:--c={s % g} style:--r={Math.floor(s / g)} style:transform={mine ? `translate(${held!.dx}px, ${held!.dy}px)` : undefined}
 			aria-label={name?.(s + 1, k) ?? `${s + 1}번 자리 조각${off?.has(k) ? ', 뺌' : ''}`} aria-pressed={onpaint ? off?.has(k) : k === picked}
-			onpointerdown={(e) => down(e, k)} onpointermove={move} onpointerup={up} onpointercancel={() => (held = null)} onclick={() => click(k)} onkeydown={(e) => key(e, k)}>
+			onpointerdown={(e) => down(e, k)} onpointermove={move} onpointerup={up} onpointercancel={() => (held = null)} onclick={(e) => click(e, k)} onkeydown={(e) => key(e, k)}>
 			<Pixels data={t} w={side} h={side} label="" frame={false} />
 			{#if tint}<i style:opacity={off?.has(k) ? 0 : tint[s]}></i>{/if}
 		</button>
 	{/each}
+	{@render children?.()}
 </div>
 
 <style>

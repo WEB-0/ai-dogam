@@ -12,6 +12,8 @@ export const ALPHA = 1;
 export const LONE = 0.03;
 /** 고를 수 있는 ‘짝이 배우는 크기’ β 와 처음에 고른 것 */
 export const BETAS = [0, 0.001, 0.01, 0.1, 0.3, 1], USUAL = 4;
+/** ‘스무 대씩의 기록’에 그리는 수레와 판의 수. 그 기록은 미리 구해 실었다(records.ts) */
+export const SIZE = 20, TOTAL = 400;
 
 export interface Shot {
 	/** 이 판을 배운 뒤 매듭마다의 θ 와, 짝의 예상(초) */

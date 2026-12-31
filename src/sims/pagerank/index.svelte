@@ -267,4 +267,5 @@
 	.walker { fill: var(--ink); stroke: var(--paper); stroke-width: 2; pointer-events: none; }
 	.hint { font-size: 13px; font-weight: 600; fill: var(--hand-ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; pointer-events: none; }
 	@media (max-width: 760px) { .both { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+	@media (max-width: 345px) { table { font-size: 13px; } .mark { gap: 5px; } .mark .num { width: 38px; } .ticks { gap: 1px; margin-right: 4px; } .ticks i { width: 3px; } }
 </style>

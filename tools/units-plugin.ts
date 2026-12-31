@@ -6,7 +6,7 @@ import type { Plugin } from 'vite';
   앞은 숫자, 값을 넣는 자리의 닫는 괄호 }, 닫는 태그 </b> 이고, 뒤는 단위다.
   SVG 의 d="M0 0m5 5" 와 헷갈리지 않게 뒤에 숫자나 부호, { 가 오면 두고 간다. CSS 에도 쓰는 px 와 ms 는 붙여 쓴 것을 건드리지 않는다.
 */
-const LONG = 'km\\/h|m\\/s|km|cm|mm|kg|mg|g|KB|MB|GB|TB|kHz|Hz|dB', BOTH = LONG + '|m';
+const LONG = 'km\\/h|m\\/s|km|cm|mm|kg|mg|g|KB|MB|GB|TB|kHz|Hz|dB|°C', BOTH = LONG + '|m';
 /** 단위 뒤에 와도 되는 것. ‘m {값}’은 SVG 길(d="M0 0 m {x} 3")일 수 있어서 m 만 더 까다롭게 본다 */
 const NOT = '[A-Za-z0-9_(=;:{\\[]|\\.[A-Za-z0-9_]| *<[ =0-9]| *[-+*/%=>&|?0-9$\\[(]';
 const END = `(?!${NOT})`, STRICT = `(?!${NOT}| *\\{)`;

@@ -1,10 +1,16 @@
 /*
   네 칸 잇기 신경망을 혼자 두게 하며 학습시킨다. 브라우저에서 쓰는 것과 똑같은 규칙·탐색·신경망 코드로 둔다.
     node tools/train/boardgame.mts [--gens 30] [--games 80] [--sims 50] [--hid 48] [--seed 1] [--out 파일]
+  --out 을 주면 세대마다의 가중치를 그 파일에 32비트로 이어 적는다 (0세대부터 차례로).
+    node tools/train/boardgame.mts --pack 파일 [--hid 64]
+  그 파일을 8비트와 16비트로 줄여 화면이 읽는 src/sims/alphazero/nets.json 으로 만든다. 실력은 줄인 가중치로 다시 잰다(boardgame_rates.mts).
+  화면에 실은 것은 이렇게 만들었다 (코어 하나로 10분쯤):
+    node tools/train/boardgame.mts --gens 20 --games 500 --sims 100 --hid 64 --steps 1500 --keep 5 --warm 10 --open 6 --out nets.bin
+    node tools/train/boardgame.mts --pack nets.bin --hid 64
   한 세대: 지금 신경망으로 games 판을 혼자 두고, 최근 판들에서 (판, 탐색이 고친 확률, 결과)를 뽑아 배운다.
   사람의 기보도, 완전 탐색의 정답도 학습에 쓰지 않는다. 정답은 끝에 실력을 잴 때만 쓴다.
 */
-import { writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { rng, type Rng } from '../../src/kit/rng.ts';
 import { CELLS, EMPTY, ended, H, moves, open, play, S, W, type Pos } from '../../src/worlds/boardgame/four.ts';
 import { rightMoves, solve, verdicts } from '../../src/worlds/boardgame/solve.ts';
@@ -12,8 +18,8 @@ import { IN, inputs, look, shapeOf, type Net } from '../../src/worlds/boardgame/
 import { Guided } from '../../src/worlds/boardgame/puct.ts';
 
 const arg = (k: string, d: number) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : Number(process.argv[i + 1]); };
-export interface Setting { gens: number; games: number; sims: number; hid: number; seed: number; /** 배우는 걸음. 첫 세대의 lr 에서 마지막 세대의 last 까지 줄인다 */ lr: number; last: number; keep: number; steps: number; batch: number; warm: number; decay: number }
-export const SETTING: Setting = { gens: arg('gens', 30), games: arg('games', 80), sims: arg('sims', 50), hid: arg('hid', 48), seed: arg('seed', 1), lr: arg('lr', 0.003), last: arg('last', 0.0006), keep: arg('keep', 8), steps: arg('steps', 80), batch: arg('batch', 64), warm: arg('warm', 10), decay: arg('decay', 1e-4) };
+export interface Setting { gens: number; games: number; sims: number; hid: number; seed: number; /** 배우는 걸음. 첫 세대의 lr 에서 마지막 세대의 last 까지 줄인다 */ lr: number; last: number; keep: number; steps: number; batch: number; warm: number; decay: number; /** 처음 0…open 수는 아무 데나 두고 시작한다 (0이면 늘 빈 판부터) */ open: number }
+export const SETTING: Setting = { gens: arg('gens', 30), games: arg('games', 80), sims: arg('sims', 50), hid: arg('hid', 48), seed: arg('seed', 1), lr: arg('lr', 0.003), last: arg('last', 0.0006), keep: arg('keep', 8), steps: arg('steps', 80), batch: arg('batch', 64), warm: arg('warm', 10), decay: arg('decay', 1e-4), open: arg('open', 0) };
 
 /** 배울 거리 하나. x 는 돌이 놓인 입력 번호들 */
 export interface Lesson { x: Int8Array; legal: number; pi: Float32Array; z: number }
@@ -65,6 +71,7 @@ export function grad(net: Net, list: readonly Lesson[], g: Float64Array): { poli
 /** 한 판을 혼자 둔다 */
 export function selfPlay(net: Net, r: Rng, o: Setting): Lesson[] {
 	const seen: { p: Pos; pi: number[] }[] = []; let p: Pos = EMPTY;
+	for (let k = o.open ? r.int(o.open + 1) : 0; k > 0; k--) { const q = play(p, r.pick(moves(p))); if (ended(q) !== null) break; p = q; }
 	const noise = (q: number[]) => { const e = q.map((v) => (v > 0 ? -Math.log(1 - r.next()) : 0)), s = e.reduce((a, b) => a + b, 0); return q.map((v, c) => 0.75 * v + 0.25 * (e[c] / s)); };
 	while (ended(p) === null) {
 		const pi = new Guided(net, p, o.sims, noise).run(o.sims).share();
@@ -106,9 +113,9 @@ export function train(o: Setting, each: (gen: number, net: Net, info: { policy: 
 	const shelf: Lesson[][] = []; let t = 0;
 	each(0, net, { policy: NaN, value: NaN, lessons: 0 });
 	for (let gen = 1; gen <= o.gens; gen++) {
-		const now: Lesson[] = [];
+		const now: Lesson[] = []; net.memo = new Map();
 		for (let i = 0; i < o.games; i++) now.push(...selfPlay(net, r, o));
-		shelf.push(now); if (shelf.length > o.keep) shelf.shift();
+		net.memo = undefined; shelf.push(now); if (shelf.length > o.keep) shelf.shift();
 		const all = shelf.flat(), lr = o.lr * (o.last / o.lr) ** ((gen - 1) / Math.max(1, o.gens - 1)); let lp = 0, lv = 0;
 		for (let k = 0; k < o.steps; k++) {
 			const L = grad(net, Array.from({ length: o.batch }, () => all[r.int(all.length)]), g); lp += L.policy; lv += L.value; t++;
@@ -120,10 +127,26 @@ export function train(o: Setting, each: (gen: number, net: Net, info: { policy: 
 	return net;
 }
 
-if (process.argv[1]?.endsWith('boardgame.mts')) {
-	const o = SETTING, list = exam(400, 2024), t0 = performance.now();
+/** src/kit/nn.ts 의 unpack() 이 읽는 꼴로 줄인다. 큰 두 층은 8비트, 나머지는 16비트. 세대가 첫째 축이다 */
+export function pack(all: Float32Array, h: number) {
+	const s = shapeOf(h), G = all.length / s.size, cut = { w1: [s.w1, s.b1, 8], b1: [s.b1, s.w2, 16], w2: [s.w2, s.b2, 8], b2: [s.b2, s.wo, 16], wo: [s.wo, s.bo, 16], bo: [s.bo, s.size, 16] } as const;
+	return Object.fromEntries(Object.entries(cut).map(([name, [a, b, bits]]) => {
+		const v = Array.from({ length: G }, (_, g) => Array.from(all.subarray(g * s.size + a, g * s.size + b))).flat(), top = bits === 8 ? 127 : 32767, scale = v.reduce((m, x) => Math.max(m, Math.abs(x)), 0) / top;
+		const q = v.map((x) => Math.round(x / scale)), raw = bits === 8 ? Int8Array.from(q) : Int16Array.from(q);
+		return [name, { shape: [G, b - a], bits, scale, data: Buffer.from(raw.buffer).toString('base64') }];
+	}));
+}
+
+if (process.argv.includes('--pack')) {
+	const b = readFileSync(process.argv[process.argv.indexOf('--pack') + 1]), all = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), to = 'src/sims/alphazero/nets.json';
+	writeFileSync(to, JSON.stringify(pack(all, SETTING.hid)));
+	console.log(to, Math.round(readFileSync(to).length / 1024) + 'KB', all.length / shapeOf(SETTING.hid).size + '세대');
+} else if (process.argv[1]?.endsWith('boardgame.mts')) {
+	const o = SETTING, list = exam(400, 2024), t0 = performance.now(), oi = process.argv.indexOf('--out'), out = oi < 0 ? '' : process.argv[oi + 1];
 	console.log(JSON.stringify(o), '가중치', shapeOf(o.hid).size);
+	if (out) writeFileSync(out, '');
 	train(o, (gen, net, info) => {
+		if (out) appendFileSync(out, new Uint8Array(net.theta.buffer));
 		if (gen > 5 && gen % 5 && gen !== o.gens) return;
 		const q = measure(net, list, 50);
 		console.log(String(gen).padStart(3), '첫 느낌', (100 * q.first).toFixed(1), '탐색 50번', (100 * q.search).toFixed(1), '판세 어긋남', q.off.toFixed(3), '손실', info.policy.toFixed(3), info.value.toFixed(3), ((performance.now() - t0) / 1000).toFixed(0) + '초');

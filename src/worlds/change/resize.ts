@@ -1,7 +1,7 @@
 /*
   사진 줄이고 늘리기. 이중삼차 보간(bicubic): 새 점 하나를 옛 점들의 가중 평균으로 정한다. 가까운 점일수록 무게가 크다.
   줄일 때는 무게의 폭을 줄인 배율만큼 넓혀, 버려지는 점의 값도 골고루 섞이게 한다 (계단 무늬가 생기지 않게).
-  PyTorch 의 F.interpolate(mode='bicubic', antialias=True) 와 같은 셈이다.
+  PyTorch 의 F.interpolate(mode='bicubic', antialias=True) 와 같은 계산이다.
 */
 /** 거리 x 만큼 떨어진 점의 무게 (a = −0.5) */
 export function cubic(x: number): number {

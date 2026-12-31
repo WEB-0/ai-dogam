@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Head from '../Head.svelte';
 	import { KARATE_LICENSE } from '#data/karate.ts';
+	import { MOLECULE_LICENSE } from '../../sims/mpnn/license';
 	import hahmlet from '../../../tools/fonts-src/Hahmlet-OFL.txt?raw';
 	import svelte from '../../../node_modules/svelte/LICENSE.md?raw';
 	import kit from '../../../node_modules/@sveltejs/kit/LICENSE?raw';
@@ -12,6 +13,7 @@
 		{ what: '유방 종괴의 세포핵 측정값 569건', use: '혼동 행렬·ROC 곡선, SMOTE', from: 'Breast Cancer Wisconsin (Diagnostic) (Wolberg 외 1993, UCI 자료 저장소)', url: 'https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic', terms: 'CC BY 4.0' },
 		{ what: '독자 24명이 책 16권에 준 별점', use: '협업 필터링, 행렬 분해', from: 'goodbooks-10k (Zajac 2017)에서 뽑음', url: 'https://github.com/zygmuntz/goodbooks-10k', terms: 'CC BY-SA 4.0' },
 		{ what: '가라테 동아리 34명의 친구 관계', use: '페이지랭크, 루뱅, 그래프 신경망', from: 'Zachary 1977, NetworkX에 실린 것', url: 'https://networkx.org/documentation/stable/reference/generated/networkx.generators.social.karate_club_graph.html', terms: 'BSD 3-Clause' },
+		{ what: '분자 605개의 끓는점', use: '메시지 패싱 신경망', from: 'chemicals 1.5.2 (Caleb Bell)에 실린 CRC 핸드북, NIST, Yaws, 위키데이터 표의 가운데 값', url: 'https://github.com/CalebBell/chemicals', terms: 'MIT' },
 		{ what: '손글씨 숫자', use: 'CNN, 오토인코더, LIME 등', from: 'MNIST (Yann LeCun, Corinna Cortes)에서 골라 줄임', url: 'https://en.wikipedia.org/wiki/MNIST_database', terms: 'CC BY-SA 3.0' },
 		{ what: '한국어 낱말 559개와 글자 조각의 벡터', use: 'Word2Vec·GloVe, FastText 등', from: 'spaCy 한국어 모델 ko_core_news_md 3.8.0 (Explosion)에서 골라 줄임', url: 'https://github.com/explosion/spacy-models/releases/tag/ko_core_news_md-3.8.0', terms: 'CC BY-SA 4.0' },
 		{ what: '한국어 낱말 빈도 목록', use: 'FastText에 실을 글자 조각 고르기', from: 'wordfreq 3.1.1 (Robyn Speer)', url: 'https://github.com/rspeer/wordfreq', terms: 'CC BY-SA 4.0' },
@@ -21,6 +23,7 @@
 	];
 	const TEXTS = [
 		{ name: 'NetworkX (가라테 동아리 자료)', text: KARATE_LICENSE },
+		{ name: 'chemicals (분자의 끓는점)', text: MOLECULE_LICENSE },
 		{ name: 'Hahmlet, Pretendard, KaTeX 글꼴 (SIL Open Font License 1.1)', text: 'Hahmlet: Copyright The Hahmlet Project Authors\nPretendard: Copyright (c) 2021, Kil Hyung-jin, with Reserved Font Name Pretendard.\n\n' + hahmlet },
 		{ name: 'KaTeX', text: katex },
 		{ name: 'Svelte, SvelteKit', text: svelte + '\n\n' + kit }

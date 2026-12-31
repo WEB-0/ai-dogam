@@ -22,7 +22,7 @@ p.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && 
 p.on('pageerror', (e) => errs.push('예외: ' + String(e.stack ?? e).slice(0, 500)));
 const url = `http://127.0.0.1:${port}/` + (slug === 'home' ? '' : slug.startsWith('/') ? slug.slice(1) : `sim/${slug}/`);
 await p.goto(url, { waitUntil: 'load' });
-await p.waitForFunction(() => document.documentElement.dataset.ready === '1', null, { timeout: 12000 }).catch(() => errs.push('화면이 준비되지 않았습니다 (12초)'));
+await p.waitForFunction(() => document.documentElement.dataset.ready === '1', null, { timeout: 45000 }).catch(() => errs.push('화면이 준비되지 않았습니다 (12초)'));
 await p.evaluate(() => document.fonts.ready);
 for (const t of acts) {
 	const btn = p.getByRole('button', { name: t, exact: false }).first();

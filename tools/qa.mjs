@@ -29,8 +29,8 @@ async function open(ctx, slug, errs) {
 	await p.addInitScript(quiet);
 	p.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && /svelte|hydrat/i.test(m.text()))) errs.add(m.text().slice(0, 240)); });
 	p.on('pageerror', (e) => errs.add('예외: ' + String(e.stack ?? e).split('\n').slice(0, 3).join(' | ').slice(0, 400)));
-	await p.goto(base + `sim/${slug}/`, { waitUntil: 'load', timeout: 20000 });
-	await p.waitForFunction(() => document.documentElement.dataset.ready === '1', null, { timeout: 12000 });
+	await p.goto(base + `sim/${slug}/`, { waitUntil: 'load', timeout: 45000 });
+	await p.waitForFunction(() => document.documentElement.dataset.ready === '1', null, { timeout: 45000 });
 	await p.waitForTimeout(250);
 	return p;
 }

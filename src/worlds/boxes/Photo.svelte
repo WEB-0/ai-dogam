@@ -31,11 +31,11 @@
 		{#if grid}<path class="grid" d={lines} />{/if}
 		{#each marks as m, i (i)}{#if !m.bare}
 			{#if m.kind !== 'wait' && m.kind !== 'gone' && !(many && m.kind === 'wrong')}<rect class={['halo', { strong: m.strong }]} x={m.box[0]} y={m.box[1]} width={Math.max(0, m.box[2] - m.box[0])} height={Math.max(0, m.box[3] - m.box[1])} />{/if}
-			<rect class={[m.kind, { strong: m.strong }]} x={m.box[0]} y={m.box[1]} width={Math.max(0, m.box[2] - m.box[0])} height={Math.max(0, m.box[3] - m.box[1])} />
+			<rect class={[m.kind, { strong: m.strong, toned: m.tone }]} style:--t={m.tone && `var(--${m.tone})`} x={m.box[0]} y={m.box[1]} width={Math.max(0, m.box[2] - m.box[0])} height={Math.max(0, m.box[3] - m.box[1])} />
 		{/if}{/each}
 		{@render children?.()}
 	</svg>
-	{#each named as m, i (i)}{#if placed[i]}<span class={['tag', m.kind]} style:left="{placed[i].x}px" style:top="{placed[i].y}px" style:width="{placed[i].w}px" style:height="{placed[i].h}px" style:line-height="{placed[i].h}px" style:font-size="{size}px">{m.text}</span>{/if}{/each}
+	{#each named as m, i (i)}{#if placed[i]}<span class={['tag', m.kind, { toned: m.tone }]} style:--t={m.tone && `var(--${m.tone})`} style:left="{placed[i].x}px" style:top="{placed[i].y}px" style:width="{placed[i].w}px" style:height="{placed[i].h}px" style:line-height="{placed[i].h}px" style:font-size="{size}px">{m.text}</span>{/if}{/each}
 </div>
 
 <style>
@@ -51,10 +51,13 @@
 	.pick { stroke: var(--hand); stroke-width: 3px; }
 	.wait { stroke: var(--model); stroke-width: 1.25px; opacity: 0.85; }
 	.gone { stroke: var(--ink); stroke-width: 1.5px; stroke-dasharray: 3 3; }
+	rect.toned { stroke: var(--t); }
 	.strong { stroke-width: 4px; }
 	.many .wrong { stroke-width: 1.25px; }
 	.tag { position: absolute; font-weight: 650; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; color: var(--paper); }
 	.tag.right, .tag.plain, .tag.wait { background: var(--model); }
+	/* 옅은 색 위의 흰 글자는 읽기 어려워 먹색을 섞는다 (밝은 화면에서는 어둡게, 어두운 화면에서는 밝게) */
+	.tag.toned { background: color-mix(in oklab, var(--t) 66%, var(--ink)); }
 	.tag.wrong { background: var(--err); }
 	.tag.pick { background: var(--hand-ink); }
 	.tag.gone { background: var(--ink2); }

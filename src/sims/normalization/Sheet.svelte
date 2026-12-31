@@ -125,7 +125,7 @@
 		{#snippet children(s)}
 			{const d = $derived(f.dots)}
 			<g class={{ small: f.small }}>
-				<text x={f.left} y={f.low + 16}>가로줄은 {rows === 1 ? '그림 한 장' : `${f.small ? '' : '함께 넣은 '}그림 ${rows}장`}, 세로줄은 칸 {CELLS}개. 눌러서 줄을 고릅니다</text>
+				<text x={f.small ? 0 : f.left} y={f.low + 16}>가로줄은 {rows === 1 ? '그림 한 장' : `${f.small ? '' : '함께 넣은 '}그림 ${rows}장`}, 세로줄은 칸 {CELLS}개. 눌러서 줄을 고릅니다</text>
 				<text class="strong" x={d.x} y={d.y + 12}>{turn}{name}</text>
 				<text x={d.x} y={d.y + 32}>정규화 전</text>
 				<text class="n" x={d.x + d.w} y={d.y + 32} text-anchor="end">{stored && how === 'batch' ? '모아 둔 ' : ''}평균 {short(mean)}, 폭 {short(sd)}</text>

@@ -70,7 +70,7 @@ npm run check
 npm test
 ```
 
-`npm run qa -- <이름>` 은 화면을 열어 조작해 보고 오류, 넘침, 접근성을 살핍니다. Playwright가 필요합니다.
+`npm run qa -- <이름>` 은 화면을 열어 조작해 보고 오류, 넘침, 접근성을 살핍니다. `npm run widths -- <이름>` 은 휴대전화부터 큰 모니터까지 여러 너비에서 잘린 곳을 찾습니다. 둘 다 Playwright가 필요하고, `npm run dev` 를 켜 둔 채로 돌립니다.
 
 ## 자료와 이용 조건
 

@@ -2,7 +2,7 @@
      node --experimental-strip-types tools/train/mpnn.mts check            기울기를 수치 미분과 견준다
      node --experimental-strip-types tools/train/mpnn.mts run <폴더> <T> [씨앗 수]   T번짜리를 씨앗마다 학습해 <폴더>/T.json 에 적는다(있으면 이어서)
      node --experimental-strip-types tools/train/mpnn.mts few <폴더>        분자 40개로만 학습하면 어떻게 되는지 센다
-     node --experimental-strip-types tools/train/mpnn.mts write <폴더>      횟수마다 학습한 분자에서 가장 덜 틀린 씨앗을 골라 가중치 파일을 적는다
+     node --experimental-strip-types tools/train/mpnn.mts write <폴더>      성적이 평균에 가장 가까운 씨앗의 가중치를 파일로 적고, 씨앗 모두의 평균을 보여 준다
    같은 이웃을 가진 원자는 숫자가 똑같다. 그래서 깊이마다 서로 다른 이웃만 모아 한 번씩 계산한다. 원자마다 계산한 것과 결과가 정확히 같고 열 배쯤 빠르다. */
 import fs from 'node:fs';
 import { rng } from '../../src/kit/rng.ts';
@@ -81,7 +81,10 @@ if (mode === 'check') for (const T of [0, 1, 3]) {
 	const T = 2, rows = Array.from({ length: 20 }, (_, i) => { const pick = rng(i + 1).shuffle(taught.map((_, k) => k)).slice(0, 40), s = stack(pick.map((k) => taught[k]), pick.map((k) => TAUGHT[k][1]), T), net = train(s, T, i + 1); return [miss(net, pick.map((k) => taught[k]), pick.map((k) => TAUGHT[k]), T), miss(net, unseen, UNSEEN, T)]; });
 	console.log('분자 40개로 학습(20번): 학습한 분자', mean(rows.map((r) => r[0])).toFixed(2), '처음 보는 분자', mean(rows.map((r) => r[1])).toFixed(2), rows.map((r) => r.map((v) => v.toFixed(1)).join('/')).join(' ')); fs.writeFileSync(`${dir}/few.json`, JSON.stringify(rows));
 } else if (mode === 'write') {
-	const all = Array.from({ length: MOST + 1 }, (_, T) => JSON.parse(fs.readFileSync(`${dir}/${T}.json`, 'utf8')) as { seed: number; taught: number; unseen: number; net: Net }[]), best = all.map((r) => r.reduce((x, y) => (y.taught < x.taught ? y : x)));
-	fs.writeFileSync(new URL('../../src/sims/mpnn/weights.ts', import.meta.url), `/* 쪽지를 0번, 1번, … ${MOST}번 주고받는 신경망 ${MOST + 1}개의 가중치. tools/train/mpnn.mts 가 만든 파일이다. 손으로 고치지 않는다.\n   분자 ${TAUGHT.length}개로 ${STEPS}번씩 고쳐 학습했다. 씨앗 1–${all[0].length} 가운데 학습한 분자에서 가장 덜 틀린 것을 골랐다(${best.map((r) => r.seed).join(', ')}번) */\nimport type { Net } from './algo.ts';\nexport const WEIGHTS: Net[] = [\n${best.map((r, T) => `\t{ ${Object.entries(r.net).map(([k, v]) => `${k}: [${(T || k === 'emb' || k === 'r' ? (v as number[]) : (v as number[]).map(() => 0)).join(', ')}]`).join(', ')} }`).join(',\n')}\n];\n`);
-	console.log('고른 씨앗', best.map((r, T) => `T${T}: ${r.seed} (${r.taught.toFixed(1)} / ${r.unseen.toFixed(1)})`).join('  ')); console.log('씨앗 평균 학습한 분자', all.map((r) => mean(r.map((x) => x.taught)).toFixed(1)).join(' '), ' 처음 보는 분자', all.map((r) => mean(r.map((x) => x.unseen)).toFixed(1)).join(' '));
+	/* 가장 잘 맞힌 것이 아니라 가장 평범한 것을 싣는다: 쪽지 1–3번에서 학습한 분자와 처음 보는 분자의 성적이 씨앗 모두의 평균에 가장 가까운 씨앗(차이를 표준편차로 나누어 더한다) */
+	const all = Array.from({ length: MOST + 1 }, (_, T) => JSON.parse(fs.readFileSync(`${dir}/${T}.json`, 'utf8')) as { seed: number; taught: number; unseen: number; net: Net }[]), f1 = (v: number[]) => '[' + v.map((x) => Math.round(10 * x) / 10).join(', ') + ']';
+	const far = all.slice(1).flatMap((r) => (['taught', 'unseen'] as const).map((k) => { const v = r.map((x) => x[k]), m = mean(v), sd = Math.sqrt(mean(v.map((x) => (x - m) ** 2))); return v.map((x) => Math.abs(x - m) / sd); })), odd = all[0].map((_, i) => far.reduce((s, v) => s + v[i], 0)), pick = odd.indexOf(Math.min(...odd));
+	fs.writeFileSync(new URL('../../src/sims/mpnn/weights.ts', import.meta.url), `/* 쪽지를 0번, 1번, … ${MOST}번 주고받는 신경망 ${MOST + 1}개의 가중치. tools/train/mpnn.mts 가 만든 파일이다. 손으로 고치지 않는다.\n   분자 ${TAUGHT.length}개로 ${STEPS}번씩 고쳐 학습했다. 씨앗 1–${all[0].length} 가운데 성적이 모두의 평균에 가장 가까운 ${pick + 1}번이다 */\nimport type { Net } from './algo.ts';\nexport const WEIGHTS: Net[] = [\n${all.map((r, T) => `\t{ ${Object.entries(r[pick].net).map(([k, v]) => `${k}: [${(T || k === 'emb' || k === 'r' ? (v as number[]) : (v as number[]).map(() => 0)).join(', ')}]`).join(', ')} }`).join(',\n')}\n];\n`);
+	console.log(`실은 씨앗 ${pick + 1}:`, all.map((r, T) => `T${T} ${r[pick].taught.toFixed(1)} / ${r[pick].unseen.toFixed(1)}`).join('  '), ' 평균에서 떨어진 정도', odd.map((v) => v.toFixed(1)).join(' ')); console.log(`씨앗 ${all.map((r) => r.length).join(',')}개 평균 taught: ${f1(all.map((r) => mean(r.map((x) => x.taught))))}, unseen: ${f1(all.map((r) => mean(r.map((x) => x.unseen))))}`);
+	console.log('물:', JSON.stringify(all.map((r, T) => { const v = r.map((x) => Math.round(read(x.net, parse('O'), T).temp)); return [Math.min(...v), Math.max(...v)]; })));
 }

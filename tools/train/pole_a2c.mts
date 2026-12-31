@@ -1,13 +1,25 @@
 /* 액터-크리틱 편의 막대그래프와 글에 쓰는 숫자를 센다. 화면과 똑같은 algo.ts 로, 짝 없이(앞 편의 정책 경사, 막대를 세운 수레가 가장 많았던 크기 0.03) 그리고 짝이 배우는 크기마다 수레 100대(씨앗 1–100)를 400판씩 가르친다. 5분이면 끝난다.
 
-     node tools/train/pole_a2c.mts src/sims/a2c/measured.ts */
+     node tools/train/pole_a2c.mts src/sims/a2c/measured.ts
+     node tools/train/pole_a2c.mts --records src/sims/a2c/records.ts      ‘스무 대씩의 기록’에 그리는 수레가 판마다 버틴 시간(10초) */
 import fs from 'node:fs';
-import { ActorCritic, BETAS, LONE } from '../../src/sims/a2c/algo.ts';
+import { ActorCritic, BETAS, LONE, SIZE, TOTAL } from '../../src/sims/a2c/algo.ts';
 import { learned, Reinforce } from '../../src/sims/reinforce/algo.ts';
-import type { Learner } from '../../src/worlds/cartpole/crew.ts';
+import { pack, type Learner } from '../../src/worlds/cartpole/crew.ts';
 import { KNOTS } from '../../src/worlds/cartpole/curve.ts';
 
-const CARTS = 100, TOTAL = 400, EARLY = 30, WHEN = [50, 100, 200, 400];
+if (process.argv[2] === '--records') {
+	const all = (make: (seed: number) => Learner) => `'${pack(Array.from({ length: SIZE }, (_, i) => { const p = make(i + 1); while (p.out.length < TOTAL) p.go(); return p.out; }), TOTAL)}'`;
+	fs.writeFileSync(process.argv[3], `/* tools/train/pole_a2c.mts --records 가 만든 파일. 수레 ${SIZE}대(씨앗 1–${SIZE})가 ${TOTAL}판을 배우며 판마다 버틴 걸음 수다. SINGLE 은 짝 없이, PAIRED 는 짝이 배우는 크기(BETAS)마다. 푸는 법은 worlds/cartpole/crew.ts 의 unpack 에 있다 */
+export const SINGLE = ${all((s) => new Reinforce(s, LONE))};
+export const PAIRED = [
+${BETAS.map((b) => `\t${all((s) => new ActorCritic(s, b))}`).join(',\n')}
+];
+`);
+	process.exit(0);
+}
+
+const CARTS = 100, EARLY = 30, WHEN = [50, 100, 200, 400];
 const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 const at = (v: number[], q: number) => [...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(q * v.length))];
 /** 막대가 기우는 쪽으로 미는 곡선이 되려면 왼쪽 매듭은 내려가고 오른쪽 매듭은 올라가야 한다 */

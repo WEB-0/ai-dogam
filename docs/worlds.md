@@ -9,12 +9,12 @@
 | 펭귄 | `src/data/penguins.ts` | 부리 길이·부리 두께·날개 길이·몸무게·성별·섬을 잰 실제 자료 342마리 |
 | 실제 자료 | `src/data/*.ts` | 자전거 대여, 가라테 동아리, 책 별점, 종괴, 사진 (아래) |
 | 손글씨 숫자 | `src/worlds/digits/` | 숫자 그림, 그것을 알아맞히는 합성곱 신경망과 완전연결 신경망, 붓으로 쓰는 판 |
-| 낱말 지도 | `src/worlds/words/` | 한국어 낱말 559개의 벡터, 낱말 셈, 글자 조각, 직접 배우는 Word2Vec |
+| 낱말 지도 | `src/worlds/words/` | 한국어 낱말 559개의 벡터, 낱말 더하기·빼기, 글자 조각, 직접 배우는 Word2Vec |
 | 작은 이야기 세계 | `src/worlds/story/` | 이야기 200편, 낱말 조각, 처음부터 배운 작은 GPT 와 더 작은 초안 모델 |
 | 운동장 그림 | `src/worlds/scene/` | 시드로 그리는 운동장 그림과, 그것을 보는 모델(상자·분할·자세·물어서 오리기) |
 | 소리 | `src/worlds/sound/` | 낱말 녹음, 만들어 낸 소리, 푸리에 변환과 멜, CTC·받아쓰기·WaveNet 모델 |
 | 산 | `src/worlds/mountain/` | 봉우리가 넷인 안개 낀 산. 언덕 오르기, 담금질, 입자 군집, 유전 알고리즘, 베이지안 최적화 |
-| 네 칸 잇기 | `src/worlds/boardgame/` | 5×4 판의 규칙, 끝까지 따져 푸는 셈, 나무 탐색 |
+| 네 칸 잇기 | `src/worlds/boardgame/` | 5×4 판의 규칙, 끝까지 따져 푸는 계산, 나무 탐색 |
 | 자전거 | `src/worlds/bike/`, `seasons/`, `verdict/` | 기온과 대여 수의 점(회귀), 시간마다의 선(시계열), 유난히 다른 날(이상 탐지) |
 | 펭귄 평면 | `src/worlds/penguins/`, `trees/`, `clusters/` | 점과 경계, 질문 나무, 이름표 없이 묶기 |
 | 믿음 막대 | `src/worlds/belief/` | 확률을 막대와 글자로 보이기 |
@@ -39,6 +39,8 @@
 | 모형과 카메라 | `src/worlds/space/` | 사진 여러 장과 그것을 찍은 자리. NeRF, 3D 가우시안 |
 | 사진 바꾸기 | `src/worlds/change/` | 사진을 줄이고 늘리기 |
 | 빗금 | `src/worlds/unseen/` | 모델에게 안 보이는 곳을 덮는 빗금 |
+| 가볍게 하기 | `src/worlds/light/` | 크기·계산한 양·맞힌 비율 표와 숫자 시험지. 지식 증류, 양자화 등 모델 경량화 |
+| 조각난 글씨 | `src/worlds/pull/` | 손글씨를 조각으로 나누어 보는 모델과 그 그림. 비전 트랜스포머, 마스크 오토인코더 |
 
 각 폴더의 파일 맨 위에 쓰는 법이 적혀 있다. 아래에는 무엇이 있고, 무엇을 재어 두었고, 무엇을 조심할지만 적는다. 화면에 쓰는 숫자는 `measured.ts`처럼 재어 둔 값에서 가져오고, 없으면 그 자리에서 잰다.
 
@@ -167,11 +169,11 @@ TUMOR_MODEL: { mean; sd; w; bias };  TUMOR_CHECK: { tp; fn; fp; tn; auc }
 - 출처 표시: `SOURCE` (MNIST, CC BY-SA 3.0).
 
 ## 낱말 지도 `src/worlds/words/`
-- `words.ts`: `WORDS`(559개, 갈래와 지도 자리 `xy`), `vec`, `similarity`, `nearest`, `mix`, `analogy`, `plane`(몇 낱말을 평면에). `analogies.ts`: 잘되는 셈 `GOOD` 15개, 실패하는 셈 `BAD` 8개, 전체 성적 `TRIED`(221개 가운데 1위 116개, 3위 안 149개), 관계별 성적 `RELATIONS`.
+- `words.ts`: `WORDS`(559개, 갈래와 지도 자리 `xy`), `vec`, `similarity`, `nearest`, `mix`, `analogy`, `plane`(몇 낱말을 평면에). `analogies.ts`: 잘되는 계산 `GOOD` 15개, 실패하는 셈 `BAD` 8개, 전체 성적 `TRIED`(221개 가운데 1위 116개, 3위 안 149개), 관계별 성적 `RELATIONS`.
 - `pieces.ts`(300 KB, `await import`): 글자 조각의 벡터. `build('떡뽁이')`로 처음 보는 말의 벡터를 만들고 `why`로 조각마다의 몫을 본다. `UNSEEN`은 넣어 볼 만한 말. `ngrams.ts`: 자모와 글자 조각 나누기.
 - `word2vec.ts` + `corpus.ts`: 직접 쓴 작은 말뭉치로 브라우저에서 몇 초 안에 배운다. 잘되는 설정이 파일 머리에 적혀 있다.
 - `bias.ts`: 직업 낱말의 치우침. 머리말의 주의를 반드시 지킨다(흔들림이 상관없는 낱말보다 조금 클 뿐이다. 실제 직업의 성비를 말하지 않는다).
-- 조심: 이 벡터는 글자 조각으로 만든 것이라 끝 글자가 같은 말도 가까워진다. ‘왕 − 남자 + 여자’의 답을 셈에 쓴 낱말을 빼고 고른 것임을 화면에 밝힌다. 출처 `SOURCE` (CC BY-SA 4.0).
+- 조심: 이 벡터는 글자 조각으로 만든 것이라 끝 글자가 같은 말도 가까워진다. ‘왕 − 남자 + 여자’의 답을 계산에 쓴 낱말을 빼고 고른 것임을 화면에 밝힌다. 출처 `SOURCE` (CC BY-SA 4.0).
 
 ## 작은 이야기 세계 `src/worlds/story/`
 - `const gpt = await loadGpt()` → `gpt.forward(begin('민수는 공원에'))` 가 자리마다의 점수 `logits`, 주목 `attn[층][머리][자리][보이는 자리]`, 층마다의 값 `resid`를 준다. `gpt.cache()`와 한 조각씩 넣기(`step`), `pick(logits, rng, { T, topK, topP })`, `softmax`. `loadDraft()`는 더 작은 초안 모델.

@@ -4,7 +4,7 @@
     python tools/train/story_lora.py learn echo all     # 견주어 보려고, 표를 붙이지 않고 가중치 29만 개를 모두 고친다 → echo-all.pt
     python tools/train/story_lora.py export             # 좁은 표를 8비트로 줄여 src/sims/lora/strips.json 에, 시험의 기준값을 tests/lora.ref.json 에,
                                                         # 모두 고친 모델은 LORA_OUT 의 echo-all.json, zoo-all.json 에 쓴다
-    그다음 node --experimental-transform-types tools/train/lora_rates.mts 가 화면과 같은 셈으로 글을 써 보고 measured.ts 를 쓴다.
+    그다음 node --experimental-transform-types tools/train/lora_rates.mts 가 화면과 같은 계산으로 글을 써 보고 measured.ts 를 쓴다.
     STORY_CACHE(이야기를 담아 둘 폴더)와 LORA_OUT(.pt 가 놓일 폴더)을 환경 변수로 준다. 배우다 멈추면 LORA_OUT 에 남은 .ckpt 에서 이어 간다.
 
 가르치는 일 둘

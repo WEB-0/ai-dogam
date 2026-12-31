@@ -1,11 +1,12 @@
 """WaveNet 편의 소리와 모델을 만든다. src/sims/wavenet 의 voices.json, models.json, rates.json 을 쓴다.
 
-한 음으로 길게 낸 ‘아’를 흉내 낸 소리 셋(한 옥타브씩 차이 나는 도)을 만들고, 층의 수만 다른 작은 WaveNet 일곱 벌을 따로 가르친다.
-목청이 한 번 떨릴 때마다 같은 꼴이 되풀이되는데, 다음 떨림이 언제 시작하는지는 앞의 떨림을 들어야만 알 수 있다.
+한 음으로 길게 낸 목소리를 흉내 낸 소리 셋(한 옥타브씩 차이 나는 도)을 만들고, 층의 수만 다른 작은 WaveNet 일곱 벌을 따로 가르친다.
+목청이 한 번 떨릴 때마다 같은 마디가 되풀이된다. 울림이 금세 잦아들고 숨소리에 묻혀서, 다음 떨림이 언제 시작하는지는 앞의 떨림이 들려야만 알 수 있다.
+(울림을 진짜 목소리처럼 길게 두면 그 꼬리만 듣고도 때를 짐작해, 한 마디가 다 들리기 전 층에서 이미 고르게 이어 만든다)
 
     python tools/train/wavenet_depth.py <작업 폴더> check              # 기울기가 PyTorch 와 같은지
     python tools/train/wavenet_depth.py <작업 폴더> learn 6 7 5 4 3 2 1  # 층의 수마다 한 벌씩. <작업 폴더>/model_<층>.npy
-    python tools/train/wavenet_depth.py <작업 폴더> save               # 16비트로 줄여 싣고, 배우지 않은 소리로 얼마나 빗나가는지 잰다
+    python tools/train/wavenet_depth.py <작업 폴더> save               # 16비트로 줄여 싣고, 배우지 않은 소리로 얼마나 빗나가는지, 이어 만든 소리의 마디가 고른지 잰다
     python tools/train/wavenet_depth.py <작업 폴더> ref                # PyTorch 로 낸 값을 tests/fixtures/wavenet.json 에 적는다
 """
 import base64, ctypes, json, pathlib, subprocess, sys, time
@@ -17,8 +18,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 SIM, TESTS = HERE.parents[1] / 'src/sims/wavenet', HERE.parents[1] / 'tests/fixtures'
 RATE, UP, SEC = 8000, 4, 1.0
 #         key     이름     1초에 떨리는 횟수  입의 크기  울림이 잦아드는 빠르기
-VOICES = [('high', '높은', 261.63, 1.2, 8.0), ('mid', '중간', 130.81, 1.0, 4.2), ('low', '낮은', 65.41, 0.92, 2.5)]
-BREATH, WOBBLE, JITTER, SHIMMER, LOUD = 0.08, 0.002, 0.001, 0.05, 0.12
+VOICES = [('high', '높은', 261.63, 1.2, 18), ('mid', '중간', 130.81, 1.0, 9), ('low', '낮은', 65.41, 0.92, 4.5)]
+BREATH, WOBBLE, JITTER, SHIMMER, LOUD = 0.15, 0.002, 0.001, 0.05, 0.1
 # 앞쪽으로 번지면 다음 떨림을 미리 들키므로, 지나온 값만 쓰는 필터로 높은 소리를 거른다
 LOW = butter(4, 3500, fs=RATE * UP, output='sos')
 
@@ -83,10 +84,11 @@ def kernel(work):
     so = work / 'wavenet_kernel.so'
     subprocess.run(['gcc', '-Ofast', '-march=native', '-shared', '-fPIC', '-o', so, HERE / 'wavenet_kernel.c', '-lm'], check=True)
     K = ctypes.CDLL(str(so))
-    f, b, i = (np.ctypeslib.ndpointer(t, flags='C') for t in (np.float32, np.uint8, np.int32))
+    f, b, i, d = (np.ctypeslib.ndpointer(t, flags='C') for t in (np.float32, np.uint8, np.int32, np.float64))
     n, l, p, r = ctypes.c_int, ctypes.c_long, ctypes.c_void_p, ctypes.c_float
     K.run.restype, K.run.argtypes = ctypes.c_double, [f, p, p, b, b, i, n, l, n, n, n]
     K.learn.argtypes = [f, b, i, n, l, n, n, n, r, n, l, n, r, p, n, ctypes.c_uint64, f]
+    K.grow.argtypes = [f, b, n, b, d, n, n, r, n, n]
     return K
 
 
@@ -173,15 +175,30 @@ def miss(q, p):
     return float(np.sum((x[257:] - m[256:-1]) ** 2)), float(np.sum(x[257:] ** 2))
 
 
+def rhythm(K, w, L, j, heads, count=100):
+    """1초씩 count 번 이어 만들어, 마디 사이가 한 마디에서 4분의 1 넘게 벗어난 곳의 비율(평균)과, 그런 곳이 5분의 1을 넘을 만큼 틀어진 것이 몇 번인지 센다"""
+    P, share = RATE / VOICES[j][2], []
+    for seed in range(count):
+        out = np.zeros(RATE, np.uint8)
+        K.grow(w, np.ascontiguousarray(heads[seed % len(heads)][:256]), 256, out, np.random.default_rng(seed).random(RATE), RATE, j, 1.0, L, CONDS)
+        x, h = decode(out), round(P / 5)
+        at = [i for i in np.flatnonzero(x > x.max() / 2) if x[i] == x[max(0, i - h):i + h + 1].max() and x[i] > x[max(0, i - h):i].max(initial=-1)]
+        share.append(np.mean(np.abs(np.diff(at) - P) > P / 4) if len(at) > 3 else 1)
+    return round(float(np.mean(share)), 3), int(np.sum(np.array(share) > 0.2))
+
+
 def save(work):
+    K = kernel(work)
     packed = {L: pack(state(np.load(work / f'model_{L}.npy'), L), 16) for L in range(1, 8)}
     nets = {L: torch_net(unpacked(packed[L]), L) for L in packed}
     q, c = takes(4, 9000)
-    rates = {'takes': 4, 'miss': {key: [] for key, *_ in VOICES}}
+    rates = {'takes': 4, 'miss': {key: [] for key, *_ in VOICES}, 'uneven': {key: [] for key, *_ in VOICES}, 'lost': {key: [] for key, *_ in VOICES}}
     for L, net in nets.items():
         for j, (key, *_) in enumerate(VOICES):
             e, s = np.sum([miss(a, probs(net, a, j)) for a in q[c == j]], 0)
             rates['miss'][key].append(round(float(np.sqrt(e / s)), 4))
+            for name, value in zip(('uneven', 'lost'), rhythm(K, np.load(work / f'model_{L}.npy'), L, j, q[c == j])):
+                rates[name][key].append(value)
     # 들려줄 소리. 새 마디가 튀어 오르기 바로 앞에서 멈춘다. 층이 모자란 모델과 넉넉한 모델의 차이가 또렷한 자리를 고른다
     show = []
     for j, (key, name, hz, *_) in enumerate(VOICES):

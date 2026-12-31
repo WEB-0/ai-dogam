@@ -293,5 +293,5 @@
 	dd i { width: 14px; height: 14px; border: 1px solid var(--rule2); }
 	.none { min-height: 82px; margin: 0; font-size: 14px; color: var(--ink2); }
 	.title { margin: 0 0 10px; font-size: 16px; font-weight: 600; line-height: 1.5; }
-	.under { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink2); }
+	.under { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 </style>

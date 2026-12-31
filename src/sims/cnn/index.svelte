@@ -255,4 +255,5 @@
 		.note { font-size: 12px; } .cap { font-size: 14px; } .answers .cap { gap: 0 6px; } .read .cap span { font-size: 13px; }
 		.row { gap: 4px; }
 	}
+	@media (max-width: 345px) { .many { grid-template-columns: repeat(3, 21px); } }
 </style>

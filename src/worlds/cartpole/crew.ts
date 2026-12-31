@@ -3,9 +3,12 @@
    const crew = new Crew(20, 400, (i) => new Reinforce(i + 1, 0.03));   배우는 쪽은 go(), out, curve, doubt 를 갖춘 것이면 된다
    crew.work(ms, 100)                 모두 100판까지, 길어도 ms 동안 배운다. crew.ready 는 모두가 마친 판 수. Lesson 에 그대로 넘겨도 된다
    crew.outs                          수레마다, 판마다 버틴 시간 → <Rounds lines={[{ …, crowd: crew.outs }]} /> 로 겹쳐 그린다
-   crew.look(100)                     100판을 마친 때의 모습들 → <Carts items={…} /> */
+   crew.look(100)                     100판을 마친 때의 모습들 → <Carts items={…} />
+
+   스무 대를 화면에서 가르치면 느린 휴대전화에서 몇 초에서 몇십 초가 걸린다. 처음 설정의 기록은 미리 구해 싣고(pack), 화면에서는 풀어 쓴다: band(기록, 20) 은 Crew 처럼 outs, ready, work 를 갖는다 */
 import type { Curve } from './curve.ts';
 import { KNOTS } from './curve.ts';
+import { DT } from './physics.ts';
 
 export interface Learner { go(): boolean; readonly out: readonly number[]; readonly curve: Curve; /** 방금 판에서 걸음마다 반대쪽을 해 볼 확률(둘 가운데 작은 확률)의 평균 */ readonly doubt: number }
 /** up 세움: 최근 열 판을 평균 5초 넘게 버틴다. stuck 굳음: 1초도 못 버티는데 반대쪽을 해 볼 확률이 평균 10%도 안 된다. going 그 밖 */
@@ -45,3 +48,15 @@ export class Crew {
 		});
 	}
 }
+
+/* 한 판에 버틴 걸음 수(500까지)를 64진수 두 글자로 적는다 */
+const DIGIT = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+export const pack = (outs: readonly (readonly number[])[], total: number) => outs.flatMap((o) => o.slice(0, total).map((t) => { const k = Math.round(t / DT); return DIGIT[k >> 6] + DIGIT[k & 63]; })).join('');
+/** 수레 size 대의 기록을 푼다: 수레마다, 판마다 버틴 시간(초) */
+export function unpack(s: string, size: number): number[][] {
+	const total = s.length / 2 / size;
+	return Array.from({ length: size }, (_, i) => Array.from({ length: total }, (_, n) => { const k = 2 * (i * total + n); return (DIGIT.indexOf(s[k]) * 64 + DIGIT.indexOf(s[k + 1])) * DT; }));
+}
+/** 배우는 과정(Lesson)에 넘길 수 있는 수레 여러 대. 미리 구한 기록이면 벌써 끝까지 배운 것과 같다 */
+export type Band = Pick<Crew, 'ready' | 'outs' | 'work'>;
+export const band = (s: string, size: number): Band => { const outs = unpack(s, size); return { ready: outs[0].length, outs, work() {} }; };

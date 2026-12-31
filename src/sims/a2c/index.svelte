@@ -5,29 +5,31 @@
 	import Critic from '../../worlds/cartpole/Critic.svelte';
 	import Pole from '../../worlds/cartpole/Pole.svelte';
 	import Rounds from '../../worlds/cartpole/Rounds.svelte';
-	import { Crew, type Look } from '../../worlds/cartpole/crew';
+	import { band, Crew, type Band } from '../../worlds/cartpole/crew';
 	import { FAR, foresee, FULL } from '../../worlds/cartpole/critic';
 	import { chance, KNOTS, lean, walk } from '../../worlds/cartpole/curve';
 	import { DT, FORCE } from '../../worlds/cartpole/physics';
 	import { Ride } from '../../worlds/cartpole/ride.svelte';
-	import { Lesson, Tape } from '../../worlds/cartpole/tape.svelte';
+	import { Lesson, recent, Tape } from '../../worlds/cartpole/tape.svelte';
 	import { Reinforce, type Shot as Alone } from '../reinforce/algo';
-	import { ActorCritic, BETAS, LONE, trace, USUAL, type Shot } from './algo';
+	import { ActorCritic, BETAS, LONE, SIZE, TOTAL, trace, USUAL, type Shot } from './algo';
 	import { ALONE, CARTS, EARLY, PAIRS } from './measured';
+	import { PAIRED, SINGLE } from './records';
 	import { SIZES } from '../reinforce/measured';
 
 	/* 처음에 크게 보여 줄 수레(14번). 앞 편과 같은 수레라, 짝 없이 배우는 모습은 앞 편과 똑같다 */
-	const HOME = 13, SIZE = 20, TOTAL = 400, ZERO: readonly number[] = KNOTS.map(() => 0), VALLEY: readonly number[] = KNOTS.map((k) => Math.abs(k) / 12);
+	const HOME = 13, ZERO: readonly number[] = KNOTS.map(() => 0), VALLEY: readonly number[] = KNOTS.map((k) => Math.abs(k) / 12);
 	let pair = $state(true), level = $state(USUAL), who = $state(HOME), from = $state.raw(ZERO);
 
 	/* 한 번 배운 것은 남겨 두고 다시 쓴다. 짝의 첫 예상이 바뀌면 짝과 배운 것만 버린다 */
-	const solos = new Map<number, Tape<Alone>>(), duos = new Map<string, Tape<Shot>>(), crews = new Map<number, Crew>();
+	const solos = new Map<number, Tape<Alone>>(), duos = new Map<string, Tape<Shot>>(), crews = new Map<number, Band>();
 	let kept = ZERO;
 	function keep(f: readonly number[]) { if (f !== kept) { duos.clear(); crews.clear(); kept = f; } }
 	function soloOf(i: number) { let t = solos.get(i); if (!t) solos.set(i, (t = new Tape(new Reinforce(i + 1, LONE), TOTAL))); return t; }
 	function duoOf(k: number, i: number, f: readonly number[]) { keep(f); const key = `${k} ${i}`; let t = duos.get(key); if (!t) duos.set(key, (t = new Tape(new ActorCritic(i + 1, BETAS[k], f), TOTAL))); return t; }
-	function crewOf(k: number, f: readonly number[]) { keep(f); let c = crews.get(k); if (!c) crews.set(k, (c = new Crew(SIZE, TOTAL, (i) => new ActorCritic(i + 1, BETAS[k], f)))); return c; }
-	const lone = new Crew(SIZE, TOTAL, (i) => new Reinforce(i + 1, LONE));
+	/* 스무 대씩은 미리 구한 기록을 쓴다. 짝의 첫 예상을 바꾸었을 때만 그 자리에서 가르친다 */
+	function crewOf(k: number, f: readonly number[]) { keep(f); let c = crews.get(k); if (!c) crews.set(k, (c = f === ZERO ? band(PAIRED[k], SIZE) : new Crew(SIZE, TOTAL, (i) => new ActorCritic(i + 1, BETAS[k], f)))); return c; }
+	const lone = band(SINGLE, SIZE);
 	const solo = $derived(soloOf(who)), duo = $derived(duoOf(level, who, from)), crew = $derived(crewOf(level, from));
 
 	/* ‘한 판’은 그 판을 처음부터 보여 주고, ‘학습시키기’는 배운 곡선으로 계속 달리게 한다 */
@@ -65,8 +67,10 @@
 	const beta = $derived(String(BETAS[level])), bent = $derived(from !== ZERO), steps = $derived(round?.push.length ?? 0), cart = $derived(`${who + 1}번 수레`), thick = $derived(` (굵은 선이 ${who + 1}번)`);
 	const near = $derived(lean(ride.calm)), sec = (t: number) => (t > 9.99 ? '10' : fmt(t, 1));
 	const count = $derived.by(() => { let good = 0, bad = 0; const d = path?.d ?? [], m = live ? ride.shown : d.length; for (let k = 0; k < m; k++) if (d[k] < 0) bad++; else good++; return { good, bad }; });
-	const sum = (L: readonly Look[]) => ({ low: sec(Math.min(...L.map((c) => c.time))), high: sec(Math.max(...L.map((c) => c.time))), up: L.filter((c) => c.fate === 'up').length });
-	const ours = $derived(sum(crew.look(seen))), theirs = $derived(sum(lone.look(seen)));
+	const sum = (outs: Band['outs']) => { const t = outs.map((o) => recent(o, seen)); return { low: sec(Math.min(...t)), high: sec(Math.max(...t)), up: t.filter((q) => q >= 5).length }; };
+	const ours = $derived(sum(crew.outs)), theirs = $derived(sum(lone.outs));
+	/* 기록은 400판까지 다 있으니, 큰 그림의 수레가 배운 판까지만 그린다 */
+	const upto = (t: Band) => t.outs.map((o) => o.slice(0, (pair ? duo : solo).out.length));
 	/* 방금 판에서 가장 크게 칭찬받은 걸음. 식에 보이는 숫자로 다시 셈해도 맞도록 셋째 자리에서 반올림한 예상으로 센다 */
 	const best = $derived.by(() => { if (!path) return null; let k = 0; path.d.forEach((q, i) => { if (q > path.d[k]) k = i; }); const cut = (q: number) => Math.round(q * 1000) / 1000, now = cut(path.now[k]), next = cut((path.d[k] - DT + path.now[k]) / FAR); return { now, next, d: DT + FAR * next - now, u: path.u[k], right: !!mate.round!.push[k] }; });
 	const deg = (q: number) => `${q < 0 ? '왼쪽' : '오른쪽'}으로 ${fmt(Math.abs(q), 0)}도`;
@@ -105,7 +109,7 @@
 		{ title: '거꾸로 아는 짝', look: '막대가 기울수록 오래 버틴다고 짝에게 거꾸로 일러두었습니다. 네 판 만에 곡선이 거꾸로 휘어, 왼쪽으로 기울 때 오른쪽으로 더 자주 밀어 막대를 더 눕힙니다. ‘이어서’를 누르면 짝의 골짜기가 언덕으로 바뀌고, 곡선도 뒤따라 뒤집힙니다.', run: () => show(4, USUAL, true, VALLEY) },
 		{ title: '배우지 않는 짝', look: '짝의 예상이 0초에 붙어 있어 어느 쪽으로 밀든 0.02초만큼 똑같이 칭찬받습니다. 400판이 지나도 스무 대 모두 평균 1초를 버티지 못합니다. 이런 짝은 없는 편이 낫습니다. 짝 없이 배운 스무 대 가운데 열여섯 대는 막대를 세웁니다. ‘처음으로’를 누르고 주황 점으로 언덕을 그려 주면 결과가 달라집니다.', run: () => show(TOTAL, 0) }
 	]}
-	pre="‘막대 세우는 법을 배우기까지 걸린 판’ 그림과 ‘{CARTS}대’로 센 숫자(수레를 {CARTS}대씩 미리 가르쳐 셈)"
+	pre="‘스무 대씩의 기록’의 가는 선, ‘막대 세우는 법을 배우기까지 걸린 판’ 그림, ‘{CARTS}대’로 센 숫자(같은 계산으로 수레를 미리 가르쳐 잰 값)"
 >
 	{#snippet intro()}
 		<p>정책 경사로 배우는 수레는 판이 끝나야 점수를 받고, 잘못 민 걸음까지 똑같이 칭찬받습니다. 이번에는 짝이 옆에서 앞으로 얼마나 버틸지 걸음마다 내다보고, 민 뒤에 그 예상이 늘었는지 줄었는지 알려 줍니다.</p>
@@ -133,8 +137,8 @@
 			<div class="log">
 				<h3>스무 대씩의 기록 {#if n}<small>세움(평균 5초 넘음): 짝과 {ours.up}대, 짝 없이 {theirs.up}대</small>{/if}</h3>
 				<Rounds {lesson} at={seen} aspect={1.2} height={240} label="배운 판이 늘 때 수레 스무 대씩이 막대를 버틴 시간" empty="‘학습시키기’를 누르면 그려집니다" lead={pair ? 0 : 1} lines={[
-					{ name: `짝과 함께${pair ? thick : ''}`, tone: 'c4', out: pair ? duo.out : [], crowd: crew.outs },
-					{ name: `짝 없이${pair ? '' : thick}`, tone: 'c2', out: pair ? [] : solo.out, crowd: lone.outs }
+					{ name: `짝과 함께${pair ? thick : ''}`, tone: 'c4', out: pair ? duo.out : [], crowd: upto(crew) },
+					{ name: `짝 없이${pair ? '' : thick}`, tone: 'c2', out: pair ? [] : solo.out, crowd: upto(lone) }
 				]} />
 			</div>
 		</div>

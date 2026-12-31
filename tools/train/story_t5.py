@@ -4,6 +4,8 @@
     python tools/train/story_t5.py tasks t5-0-blank.pt # 이어서 여섯 가지 일을 섞어 배운다 → t5-0.pt
     python tools/train/story_t5.py export t5-0.pt      # 8비트로 줄여 src/sims/t5/model.json 으로 내보내고, 안 배운 이야기에서 재어
                                                        # src/sims/t5/measured.ts 와 tests/t5.ref.json 을 쓴다
+    python tools/train/story_t5.py scratch 0           # 견주어 볼 모델: 빈칸 채우기를 먼저 배우지 않고 바로 여섯 가지 일을 1,500걸음 배운다 → t5-0-scratch.pt
+                                                       # (씨앗 0, 1, 2 로 배운 셋이 ‘한 줄 영어로’에 저마다 다른 답을 쓴다. 쪽의 ‘한계’에 적었다)
     .pt 파일은 환경 변수 STORY_OUT 이 가리키는 폴더에 둔다. 글과 답은 t5_corpus.py 가 만든다.
 
 진짜 T5 와 같은 것: 모든 일을 ‘지시문 + 글 → 글’ 하나로 바꾸고 손실도 하나만 쓴다. 미리 배울 때는 이어진 구간을 여러 군데 가리고, 가린 자리마다
@@ -245,8 +247,9 @@ def export(m, w):
 if __name__ == '__main__':
     what = sys.argv[1]; torch.set_num_threads(1); w = World(); V = len(w.pieces); m = T5(V, **SIZE); E = lambda k, d: type(d)(os.environ.get(k, d))
     print(f'조각 {V}개, 가중치 {sum(p.numel() for p in m.parameters()):,}개, 배우는 이야기 {len(w.train):,}편, 빼 둔 이야기 {len(w.test):,}편', flush=True)
-    if what in ('blank', 'tasks'):
-        if what == 'blank': seed = int(sys.argv[2]); torch.manual_seed(seed); m = T5(V, **SIZE); hist, name = [], f't5-{seed}-blank'; learn(m, Feed(w, seed, only=True), E('STEPS', 3000), 4e-3, w, hist, '빈칸')
+    if what in ('blank', 'tasks', 'scratch'):
+        if what == 'scratch': seed = int(sys.argv[2]); torch.manual_seed(seed); m = T5(V, **SIZE); hist, name = [], f't5-{seed}-scratch'; learn(m, Feed(w, 100), E('STEPS', 1500), E('LR', 3e-3), w, hist, '여섯 일')
+        elif what == 'blank': seed = int(sys.argv[2]); torch.manual_seed(seed); m = T5(V, **SIZE); hist, name = [], f't5-{seed}-blank'; learn(m, Feed(w, seed, only=True), E('STEPS', 3000), 4e-3, w, hist, '빈칸')
         else: q = torch.load(out_dir() / sys.argv[2]); w.name(q['pieces']); m.load_state_dict(q['state']); hist = q['hist']; name = pathlib.Path(sys.argv[2]).stem.replace('-blank', ''); learn(m, Feed(w, 100 + len(hist)), E('STEPS', 7000), E('LR', 3e-3), w, hist, '여섯 일')
         torch.save(dict(state=m.state_dict(), hist=hist, pieces=w.pieces), out_dir() / f'{name}.pt')
     else: q = torch.load(out_dir() / sys.argv[2]); w.name(q['pieces']); m.load_state_dict(q['state']); m.eval(); export(m, w)

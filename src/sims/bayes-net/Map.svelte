@@ -64,4 +64,5 @@
 	.rule span { white-space: nowrap; }
 	.rule span:not(:last-child) { margin-right: 6px; }
 	.rule .now { color: var(--hand-ink); font-weight: 600; }
+	@media (max-width: 345px) { .top { gap: 3px; font-size: 13px; } .top b { font-size: 15px; } .want .top b { font-size: 17px; } }
 </style>

@@ -20,6 +20,7 @@
 	}
 	let { s, x, y, label, onmove, onend, axis = 'both', r = 9, bx, by, text, tone, inner }: Props = $props();
 	let held = $state(false);
+	const short = (v: number) => String(+v.toFixed(2));
 	const lim = (p: { x: number; y: number }) => {
 		const [x0, x1] = bx ?? s.xd, [y0, y1] = by ?? s.yd;
 		const snap = (v: number) => (s.grid ? Math.round(v / s.grid) * s.grid : v);
@@ -43,7 +44,7 @@
 	}
 </script>
 
-<g {@attach openSvg} data-grab class={['handle', { held }]} transform="translate({s.x(x)} {s.y(y)})" tabindex="0" role="slider" aria-label={label} aria-valuenow={axis === 'y' ? y : x} aria-valuetext="가로 {x.toFixed(2)}, 세로 {y.toFixed(2)}" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onkeydown={key}>
+<g {@attach openSvg} data-grab class={['handle', { held }]} transform="translate({s.x(x)} {s.y(y)})" tabindex="0" role="slider" aria-label={label} aria-valuenow={axis === 'y' ? y : x} aria-valuetext={axis === 'x' ? short(x) : axis === 'y' ? short(y) : `가로 ${short(x)}, 세로 ${short(y)}`} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onkeydown={key}>
 	<circle class="hit" r="24" />
 	<circle class="halo" r={r + 7} />
 	{#if tone}<circle class="ring" r={r + 4.5} />{/if}

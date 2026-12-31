@@ -27,7 +27,7 @@
 
 <style>
 	.track { min-width: 0; padding-top: 4px; }
-	.top { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-height: 38px; }
+	.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 5px; min-height: 38px; }
 	button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 8px; border: 1px solid var(--rule2); border-radius: 3px; background: var(--paper); font-size: 13.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; cursor: pointer; }
 	button:hover { border-color: var(--ink); }
 	button svg { fill: currentColor; flex: none; }

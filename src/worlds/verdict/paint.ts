@@ -53,6 +53,9 @@ export function place(s: Scale, labels: readonly Label[]) {
 			for (const o of labels) if (o !== q && gap(s.x(o.x), s.y(o.y)) < gap(px, py) + 6) cost += 4;
 			if (cost < best.cost) best = { cost, l, t, dx, dy };
 		}
+		/* 아주 좁은 화면에서는 어디에 놓아도 밖으로 나간다. 안으로 당기고, 그래서 제 점을 덮으면 위아래로 비킨다 */
+		const inside = Math.max(2, Math.min(best.l, s.w - w - 3));
+		if (inside !== best.l) { best.l = inside; if (inside < px + 8 && inside + w > px - 8 && Math.abs(best.dy) < 18) best.t = py + (best.dy < 0 || py > s.b - 40 ? -30 : 12); }
 		taken.push([best.l, best.t, best.l + w, best.t + 18]);
 		return { ...q, px, py, lx: best.l, ly: best.t + 14, far: Math.abs(best.dy) > 30, ex: best.dx > 0 ? best.l - 3 : best.l + w + 3, ey: best.t + 9 };
 	});

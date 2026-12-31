@@ -17,7 +17,8 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "shot": "node tools/shot.mjs",
-    "qa": "node tools/qa.mjs"
+    "qa": "node tools/qa.mjs",
+    "widths": "node tools/widths.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/hahmlet": "^5.3.1",

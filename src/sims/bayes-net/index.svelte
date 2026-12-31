@@ -138,7 +138,7 @@
 
 	{#snippet graph()}
 		<p class="title">아는 것에 따라 달라지는 {story.ask}</p>
-		<Bars label="아는 것에 따라 달라지는 {story.ask}" items={by} max={1} f={(v) => pct(v)} labelWidth="13em" />
+		<Bars label="아는 것에 따라 달라지는 {story.ask}" items={by} max={1} f={(v) => pct(v)} labelWidth="min(13em, 50vw)" />
 	{/snippet}
 
 	{#snippet limit()}

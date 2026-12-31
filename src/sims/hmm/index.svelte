@@ -231,8 +231,8 @@
 	.miss { fill: none; stroke: var(--err); stroke-width: 2.5; }
 	.n.wrong { fill: var(--err); font-weight: 650; }
 	.nb { white-space: nowrap; }
-	.cap { font-size: 13px; color: var(--ink2); margin: 0 0 4px; }
-	.rest { font-size: 13px; color: var(--ink2); margin: 2px 0 20px; }
+	.cap { font-size: 14px; line-height: 1.6; color: var(--ink2); margin: 0 0 4px; }
+	.rest { font-size: 14px; line-height: 1.6; color: var(--ink2); margin: 2px 0 20px; }
 	.over { margin: 10px 0 0; }
 	@media (max-width: 619px) {
 		.grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }

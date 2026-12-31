@@ -117,4 +117,5 @@
 		td b { font-size: 15px; }
 		.yes, .no { font-size: 13px; }
 	}
+	@media (max-width: 345px) { .head { grid-template-columns: 132px minmax(0, 1fr) 16%; } th, td { padding-right: 4px; } tbody th { font-size: 13px; } thead th { font-size: 12px; white-space: normal; word-break: keep-all; vertical-align: bottom; } td b { font-size: 14px; } .yes, .no { font-size: 12px; } }
 </style>

@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { ActorCritic, BETAS, LONE, trace, USUAL, type Shot } from '../src/sims/a2c/algo.ts';
+import { ActorCritic, BETAS, LONE, SIZE, TOTAL, trace, USUAL, type Shot } from '../src/sims/a2c/algo.ts';
 import { ALONE, CARTS, PAIRS } from '../src/sims/a2c/measured.ts';
+import { PAIRED, SINGLE } from '../src/sims/a2c/records.ts';
 import { learned, Reinforce } from '../src/sims/reinforce/algo.ts';
-import { Crew, type Learner } from '../src/worlds/cartpole/crew.ts';
+import { Crew, unpack, type Learner } from '../src/worlds/cartpole/crew.ts';
 import { Critic, FAR, foresee, FULL, gain } from '../src/worlds/cartpole/critic.ts';
 import { chance, KNOTS } from '../src/worlds/cartpole/curve.ts';
 /* 바깥 기준: PyTorch 의 자동 미분과 SGD 로 따로 짠 액터-크리틱, 그리고 반반으로 미는 정책의 예상을 연립방정식으로 푼 답(tools/train/pole_a2c_ref.py) */
 import REF from './a2c.ref.json';
 
-const HOME = 14, TOTAL = 400, VALLEY = KNOTS.map((k) => Math.abs(k) / 12);
+const HOME = 14, VALLEY = KNOTS.map((k) => Math.abs(k) / 12);
 const far = (a: ArrayLike<number>, b: ArrayLike<number>) => { let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return m; };
 const round = (p: ActorCritic) => { while (!p.go()); return p; };
 const teach = (p: ActorCritic, n = TOTAL) => { while (p.out.length < n) p.go(); return p; };
@@ -55,6 +56,11 @@ describe('액터-크리틱', () => {
 		expect([Math.min(...a), Math.max(...a)]).toEqual([36, 84]); expect([some.length, Math.min(...some), Math.max(...some)]).toEqual([18, 194, 364]);
 		expect(crew((i) => new ActorCritic(i + 1, BETAS[USUAL]), TOTAL).up).toBe(20); expect(crew((i) => new Reinforce(i + 1, LONE), TOTAL).up).toBe(16);
 		const c = crew((i) => new ActorCritic(i + 1, 0), TOTAL); expect(c.up).toBe(0); expect(c.high).toBeLessThan(1);
+	}, 120000);
+	it('실어 둔 스무 대의 기록은 그 자리에서 가르친 것과 끝자리까지 같다', () => {
+		const outs = (make: (i: number) => Learner, some: readonly number[]) => some.map((i) => { const p = make(i); while (p.out.length < TOTAL) p.go(); return [...p.out]; }), all = Array.from({ length: SIZE }, (_, i) => i);
+		expect(unpack(SINGLE, SIZE)).toEqual(outs((i) => new Reinforce(i + 1, LONE), all)); expect(unpack(PAIRED[USUAL], SIZE)).toEqual(outs((i) => new ActorCritic(i + 1, BETAS[USUAL]), all));
+		BETAS.forEach((b, k) => { const kept = unpack(PAIRED[k], SIZE), some = [3 * k, 19 - k]; expect(kept).toHaveLength(SIZE); for (const o of kept) expect(o).toHaveLength(TOTAL); expect(some.map((i) => kept[i])).toEqual(outs((i) => new ActorCritic(i + 1, b), some)); });
 	}, 120000);
 	it('배우지 않는 짝도 막대를 세우는 언덕을 그려 주면 스무 대가 모두 배운다', () => {
 		const c = crew((i) => new ActorCritic(i + 1, 0, KNOTS.map((k) => 1 - Math.abs(k) / 12)), 100); expect(c.up).toBe(20);

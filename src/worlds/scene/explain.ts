@@ -1,6 +1,7 @@
 /*
   설명 가능한 AI 용: 모델의 답이 그림의 어디에서 왔는지 되짚는 방법들.
   모두 '이 그림에 k 가 있는가' 의 점수(model.present 의 logits[k])를 설명한다. k 는 CLASSES 의 번호.
+  12×12 지도(f12)를 그림에 얹을 때 j번째 칸의 가운데는 픽셀 8j+4 가 아니라 8j 다. 예: src/sims/grad-cam/algo.ts 의 stretch.
 */
 import * as nn from '../../kit/nn.ts';
 import type { Layer } from './fast.ts';

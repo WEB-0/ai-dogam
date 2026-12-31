@@ -1,6 +1,6 @@
 <script lang="ts">
 	/*
-	  넣은 그림 → 네모난 가운데 → 되살린 그림. 가운데가 지도나 번호표처럼 큰 네모인 편이 Flow.svelte 대신 쓴다 (140번 VAE). 이름줄과 글쇠의 모양은 Flow 와 같다.
+	  넣은 그림 → 네모난 가운데 → 되살린 그림. 가운데가 지도나 번호표처럼 큰 네모인 편이 Flow.svelte 대신 쓴다 (140번 VAE). 이름줄의 모양은 Flow 와 같다.
 
 	    <Field {img} {out} onwrite={(v) => (img = v)}>
 	      {#snippet before()}<b>넣은 그림</b>{/snippet}

@@ -3,6 +3,8 @@
     길을 끊고 이은 네 모델이 종류마다 정답과 겹친 비율, 테두리에서의 거리마다 틀린 점의 비율
     raw   다 배운 모델에서 길만 끊었을 때 (다시 배우지 않음)
     wide  길 없이 가중치만 늘린 모델. 브라우저에는 싣지 않으므로 tests/unet.ref.json 에 파이썬이 적어 둔 값을 옮긴다
+    again 먼저 있던 none 과 both 를 나머지 두 모델과 같은 방법으로 다시 배웠을 때. 이것도 파이썬이 잰 값이다
+    whole 내려가는 길까지 풀어 놓고 똑같이 더 배웠을 때 (scene_unet.py --whole). 이것도 파이썬이 잰 값이다
   tools/train/scene_unet.py --export 가 같은 것을 PyTorch, SciPy, scikit-learn 으로 따로 재고, tests/unet.test.ts 가 둘을 견준다.
 
     node --experimental-transform-types tools/train/unet_rates.mts [600]
@@ -34,11 +36,13 @@ const rows = KEYS.map((k) => { const t = sum[k], by = t.hit.map((v, c) => v / t.
 fs.writeFileSync('src/sims/unet/rates.ts', `/* tools/train/unet_rates.mts 가 잰 값. 손으로 고치지 않는다. 배우지 않은 운동장 그림 ${N}장으로 쟀다
    weights 올라오는 길의 가중치 수 · all 여덟 종류의 겹친 비율(IoU)의 평균 · by 종류마다의 겹친 비율(SEG 의 차례) · wrong 틀린 점의 비율 · near 틀린 점 가운데 테두리에서 ${NEAR}화소 안에 있는 비율
    deep 테두리에서 5화소보다 멀리 있는 점 가운데 틀린 비율 · edge 테두리에서 1, 2, … ${FAR}화소 떨어진 점 가운데 틀린 비율 · worse 길을 모두 끊은 것보다 덜 틀리지 않은 그림의 수 · known 절반 넘는 점을 제 종류로 칠한 물체의 비율
-   none 모두 끊음 · mid 아래쪽 길만 · top 위쪽 길만 · both 모두 이음 · raw 다 배운 뒤 길만 끊음 · wide 길 없이 가중치만 늘림 */
+   none 모두 끊음 · mid 아래쪽 길만 · top 위쪽 길만 · both 모두 이음 · raw 다 배운 뒤 길만 끊음 · wide 길 없이 가중치만 늘림 · again 모두 끊음과 모두 이음을 나머지 둘과 같은 방법으로 다시 배웠을 때의 all · whole 셋을 내려가는 길까지 풀어 놓고 똑같이 더 배웠을 때의 all */
 export const RATES = {
 \tpictures: ${N}, things: ${things},
 ${rows.join(',\n')},
-\twide: ${JSON.stringify({ weights: ref.models.wide.weights, all: ref.models.wide.miou })}
+\twide: ${JSON.stringify({ weights: ref.models.wide.weights, all: ref.models.wide.miou })},
+\tagain: ${JSON.stringify({ none: ref.models.none2.miou, both: ref.models.both2.miou })},
+\twhole: ${JSON.stringify({ none: ref.whole.none.miou, wide: ref.whole.wide.miou, both: ref.whole.both.miou })}
 } as const;
 `);
 console.log(fs.readFileSync('src/sims/unet/rates.ts', 'utf8'));

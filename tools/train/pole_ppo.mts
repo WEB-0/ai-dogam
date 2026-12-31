@@ -1,11 +1,13 @@
 /* PPO 편의 그래프와 글에 쓰는 숫자를 센다. 화면과 똑같은 algo.ts 로 묶는 폭, 되풀이 횟수, 학습률마다 수레 100대(씨앗 1–100)를 150판씩 가르친다. 액터-크리틱 편도 같은 자로 잰다. 몇 분 걸린다.
 
      node tools/train/pole_ppo.mts src/sims/ppo/measured.ts
+     node tools/train/pole_ppo.mts --records src/sims/ppo/records.ts      ‘스무 대씩의 기록’에 그리는 수레가 판마다 버틴 시간(반 분)
      node tools/train/pole_ppo.mts --rounds      PyTorch 로 따로 짠 것(pole_ppo_ref.py)에 넘길 판들을 적는다. 배우기 전의 θ 와 짝의 예상, 걸음마다의 0.1초 뒤 기울기와 민 쪽, 넘어져서 끝났는지 */
 import fs from 'node:fs';
 import { ActorCritic, BETAS, USUAL as SAME } from '../../src/sims/a2c/algo.ts';
-import { ALPHA, broke, OFTEN, Ppo, RATES, TIMES, USUAL, WIDTHS, type Rule } from '../../src/sims/ppo/algo.ts';
+import { ALPHA, broke, nameOf, OFTEN, Ppo, RATES, SIZE, TIMES, TOTAL, USUAL, WIDTHS, type Rule } from '../../src/sims/ppo/algo.ts';
 import { learned } from '../../src/sims/reinforce/algo.ts';
+import { pack } from '../../src/worlds/cartpole/crew.ts';
 import { lean, walk } from '../../src/worlds/cartpole/curve.ts';
 
 if (process.argv[2] === '--rounds') {
@@ -14,7 +16,15 @@ if (process.argv[2] === '--rounds') {
 	process.exit(0);
 }
 
-const CARTS = 100, TOTAL = 150;
+if (process.argv[2] === '--records') {
+	/* 막대로 고를 수 있는 설정 모두와, 학습률을 키운 해 보기의 둘 */
+	const rules: Rule[] = [...TIMES.flatMap((times) => (times === 1 ? [Infinity] : WIDTHS).map((eps) => ({ eps, times, alpha: ALPHA }))), ...[WIDTHS[USUAL], Infinity].map((eps) => ({ eps, times: TIMES[OFTEN], alpha: RATES[RATES.length - 1] }))];
+	const lines = rules.map((r) => `\t'${nameOf(r)}': '${pack(Array.from({ length: SIZE }, (_, i) => { const p = new Ppo(i + 1, r); while (p.out.length < TOTAL) p.go(); return p.out; }), TOTAL)}'`);
+	fs.writeFileSync(process.argv[3], `/* tools/train/pole_ppo.mts --records 가 만든 파일. 수레 ${SIZE}대(씨앗 1–${SIZE})가 ${TOTAL}판을 배우며 판마다 버틴 걸음 수다. 이름은 ‘폭 되풀이 학습률’이고, 푸는 법은 worlds/cartpole/crew.ts 의 unpack 에 있다 */\nexport const RECORDS: Record<string, string> = {\n${lines.join(',\n')}\n};\n`);
+	process.exit(0);
+}
+
+const CARTS = 100;
 const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 const at = (v: number[], q: number) => [...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(q * v.length))];
 function count(make: (seed: number) => { go(): boolean; readonly out: readonly number[] }) {

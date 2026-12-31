@@ -57,4 +57,5 @@
 	.cap { margin-bottom: 6px; }
 	.keep { display: flex; align-items: baseline; gap: 10px; font-size: 14px; border-top: 1px solid var(--rule); padding-top: 12px; }
 	.keep b { font-size: 26px; line-height: 1; color: var(--model-ink); }
+	@media (max-width: 345px) { .back { flex-wrap: wrap; } }
 </style>

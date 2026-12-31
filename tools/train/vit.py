@@ -1,9 +1,9 @@
 """조각을 한 줄로 읽는 작은 비전 트랜스포머(src/worlds/pull)를 배우게 하고 잰다. ViT 편이 쓰고, 마스크 오토인코더 편이 이어받는다.
 
-    P=/home/user/ml-env/root/envs/ml/bin/python;  OMP_NUM_THREADS=1 $P tools/train/vit.py main  mnist.npz <중간 결과 폴더>   # 화면의 두 모델
+    P=/home/user/ml-env/root/envs/ml/bin/python;  OMP_NUM_THREADS=1 $P tools/train/vit.py main  mnist.npz <중간 결과 폴더> --epochs 12   # 화면의 두 모델 (nowhere 는 --epochs 24 --only nowhere)
     … vit.py few   mnist.npz <폴더>      # 그림 수에 따른 정답률 (ViT 와 CNN 편의 CNN)
-    … vit.py cuts  mnist.npz <폴더>      # 조각 수에 따른 정답률
-    … vit.py export mnist.npz <폴더>     # 화면용 가중치, measured.ts, tests/fixtures/vit.json
+    … vit.py cuts  mnist.npz <폴더>      # 조각 크기에 따른 정답률
+    … vit.py export mnist.npz <폴더>     # 화면용 가중치, measured.ts, tests/fixtures/vit.json (measured.ts 만 다시 쓰려면 publish)
 
 모델: 28×28 그림을 side×side 칸 조각으로 잘라(기본 7칸, 열여섯 장) 조각마다 숫자 d 개로 바꾸고, 맨 앞에 ‘답 칸’ 하나를 붙여 트랜스포머 인코더에 넣는다.
       층 3, 머리 4, d 48, 가운데 층 96. 층 정규화를 먼저 한다. 답 칸의 마지막 숫자로 0…9 의 점수를 낸다.
@@ -11,7 +11,7 @@
       앞뒤 층의 이름과 모양은 tools/train/story_bert.py 의 Bert 와 같다.
 자료: MNIST (Yann LeCun, Corinna Cortes), CC BY-SA 3.0. 읽는 법과 그림 비틀기는 digits.py, 비튼 그림을 담아 두는 법은 mobilenet.py 의 것을 쓴다.
 """
-import argparse, ctypes, hashlib, json, pathlib, subprocess, sys, tempfile, time
+import argparse, base64, ctypes, hashlib, json, pathlib, subprocess, sys, tempfile, time
 import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from export_weights import pack, unpacked
@@ -192,7 +192,7 @@ def main(T, tmp, epochs, lr, tag, only):
 
 
 # ---------- 그림 수에 따른 정답률 ----------
-SIZES = {100: 400, 300: 600, 1000: 1000, 3000: 1500, 10000: 2400, 60000: 4700}   # 그림 수: 걸음 수 (한 걸음에 128장, 100장일 때는 100장)
+SIZES = {100: 300, 1000: 600, 10000: 1200, 60000: 1404}   # 그림 수: 걸음 수 (한 걸음에 128장, 100장일 때는 100장). 6만 장은 세 바퀴
 KEEP = lambda f: json.loads(f.read_text()) if f.exists() else {}
 
 
@@ -221,7 +221,7 @@ def few(T, tmp, lr, kinds, seeds, sizes):
                 d = KEEP(out); d[key] = round(score, 4); out.write_text(json.dumps(d)); print(key, round(score, 4), f'{time.process_time() - t0:.0f}초 계산', flush=True)
 
 
-def cuts(T, tmp, seeds, sides, epochs=5):
+def cuts(T, tmp, seeds, sides, epochs=3):
     """조각의 크기만 바꾸어 6만 장으로 처음부터. 원래 그림만 쓴다"""
     x, Y, Xs, Ys, *_ = T; Xs, Y, Ys, out, n = Xs[:, 0].numpy(), Y.numpy(), Ys.numpy(), tmp / 'cuts.json', len(Y) // 128
     x = np.ascontiguousarray(x)
@@ -249,23 +249,44 @@ def moved(n, m, count, r):
 
 def export(T, tmp, tag):
     """가중치를 8비트로 줄여 적고, 줄인 가중치로 시험 그림 1만 장에서 잰다"""
-    x, Y, Xs, Ys, _, Xw = T; Xs, Xw, Ys = Xs[:, 0].numpy(), Xw[:, 0].numpy(), Ys.numpy(); here, got, fix = ROOT / 'src/worlds/pull', {}, {}
+    _, _, Xs, Ys, _, Xw = T; Xs, Xw, Ys = Xs[:, 0].numpy(), Xw[:, 0].numpy(), Ys.numpy(); here, got, n = ROOT / 'src/worlds/pull', {}, 16
+    r = np.random.default_rng(5); order, keep = r.permutation(n), np.sort(r.permutation(n)[:9]); pics = torch.tensor(Xs[:3]).reshape(3, 784).float() / 255
+    fix = {'images': [base64.b64encode(Xs[i].tobytes()).decode() for i in range(3)], 'order': order.tolist(), 'keep': keep.tolist()}
+    at = np.stack(np.meshgrid(range(4), range(4), indexing='ij'), -1).reshape(-1, 2); gap = abs(at[:, None] - at[None]).max(-1); far, other = torch.tensor(gap > 1).float(), torch.tensor(gap > 0).float()
     for name, where in (('vit', True), ('nowhere', False)):
         f = tmp / f'{name}{tag}.npy'; f = f if f.exists() else tmp / f'{name}{tag}.part.npy'
         m = load(Vit(where=where), np.load(f)); full = Fast(m).right(Xs, Ys); q = pack(names(m)); (here / f'{name}.json').write_text(json.dumps(q, separators=(',', ':')))
-        k = Fast(restore(Vit(where=where), q)); r = np.random.default_rng(7); n = 16
-        got[name] = {'params': int(sum(v.numel() for v in m.state_dict().values())), 'test': k.right(Xs, Ys), 'float32': full, 'warped': k.right(Xw, Ys),
-                     'moved': [round(k.right(Xs, Ys, slot=np.tile(np.arange(n), (len(Ys), 1)), tile=moved(n, c, len(Ys), r)), 4) if c != 1 else None for c in range(n + 1)],
-                     'out': [round(k.right(Xs, Ys, slot=np.stack([r.permutation(n)[:n - c] for _ in Ys])), 4) for c in range(n)]}
-        # 첫 층부터 얼마나 멀리 보나: 조각이 다른 조각을 본 몫 가운데 이웃(둘레 여덟)이 아닌 조각에 간 몫
-        look = []
-        with torch.no_grad(): k.net()(torch.tensor(Xs[:500]).reshape(-1, 784).float() / 255, look=look)
-        at = np.stack(np.meshgrid(range(4), range(4), indexing='ij'), -1).reshape(-1, 2); far = torch.tensor((abs(at[:, None] - at[None]).max(-1) > 1).astype(np.float32)); near = 1 - far - torch.eye(16)
-        got[name]['far'] = [[round(float((a[:, h, 1:, 1:] * far).sum() / (a[:, h, 1:, 1:] * (far + near)).sum()), 3) for h in range(4)] for a in look]
-        i = [int(v) for v in (0, 1, 2)]; got[name]['size'] = round((here / f'{name}.json').stat().st_size / 1024)
-        fix[name] = {'logits': [k.m(torch.tensor(Xs[i]).reshape(3, 784).float() / 255).detach().numpy().round(5).tolist()], 'order': [], }
-        print(name, {a: b for a, b in got[name].items()}, flush=True)
-    (tmp / f'got{tag}.json').write_text(json.dumps(got)); return got
+        m = restore(Vit(where=where), q); k = Fast(m); r = np.random.default_rng(7); seat = np.tile(np.arange(n), (len(Ys), 1)); look = []
+        with torch.no_grad(): m(torch.tensor(Xs[:1000]).reshape(-1, 784).float() / 255, look=look)
+        got[name] = {'params': sum(v.numel() for v in m.state_dict().values()), 'test': round(k.right(Xs, Ys), 4), 'full': round(full, 4), 'warped': round(k.right(Xw, Ys), 4),
+                     'moved': [None if c == 1 else round(k.right(Xs, Ys, slot=seat, tile=moved(n, c, len(Ys), r)), 4) for c in range(n + 1)],
+                     'out': [round(k.right(Xs, Ys, slot=np.stack([r.permutation(n)[:n - c] for _ in Ys])), 4) for c in range(n)],
+                     'far': [[round(float((a[:, h, 1:, 1:] * far).sum() / (a[:, h, 1:, 1:] * other).sum()), 3) for h in range(4)] for a in look]}
+        o, kk, look, say = torch.tensor(order).expand(3, n), torch.tensor(keep).expand(3, 9), [], lambda t: t.detach().numpy().astype(float).round(5).tolist()
+        fix[name] = {'plain': say(m(pics, look=look)), 'mixed': say(m(pics, order=o)), 'part': say(m(pics, keep=kk)), 'both': say(m(pics, order=o, keep=kk)), 'attn': say(look[1][0, 2])}
+        print(name, json.dumps(got[name]), flush=True)
+    (ROOT / 'tests/fixtures/vit.json').write_text(json.dumps(fix, separators=(',', ':')))
+    (tmp / f'got{tag}.json').write_text(json.dumps(got)); publish(tmp, tag)
+
+
+def publish(tmp, tag):
+    """재어 둔 것을 모아 measured.ts 로 적는다"""
+    got, F, C = KEEP(tmp / f'got{tag}.json'), KEEP(tmp / 'few.json'), KEEP(tmp / 'cuts.json')
+    mean = lambda d, *head: round(float(np.mean([v for k, v in d.items() if k.split()[:len(head)] == [str(h) for h in head] and len(k.split()) == len(head) + 1])), 4)
+    ns, sides = [v for v in SIZES if f'cnn {v} 0' in F and f'vit {v} 0' in F], [v for v in (14, 7, 4) if f'{v} 0' in C]
+    got['few'] = {'n': ns, 'vit': [mean(F, 'vit', v) for v in ns], 'cnn': [mean(F, 'cnn', v) for v in ns]}
+    got['cuts'] = [{'side': v, 'patches': (28 // v) ** 2, 'pairs': ((28 // v) ** 2 + 1) ** 2, 'acc': mean(C, v)} for v in sides]
+    (ROOT / 'src/worlds/pull/measured.ts').write_text("""/*
+  작은 ViT 를 배우지 않은 시험 그림 1만 장에서 재어 둔 값. tools/train/vit.py export 가 쓴다. 손으로 고치지 않는다.
+    vit, nowhere  화면의 두 모델. 8비트로 줄인 가중치로 쟀다(full 은 줄이기 전, warped 는 비튼 시험 그림)
+      moved[m]  그림마다 아무 조각이나 m 장이 제자리를 떠나게 섞었을 때의 정답률. 한 장만 옮길 수는 없어 null
+      out[m]    아무 조각이나 m 장 뺐을 때의 정답률
+      far[층][머리]  조각이 다른 조각을 본 몫 가운데 이웃(둘레 여덟)이 아닌 조각에 간 몫. 시험 그림 1천 장
+    few   원래 그림 n 장으로 처음부터 배웠을 때의 정답률. 씨앗마다 재어 평균 냈다. cnn 은 CNN 편과 같은 모양
+    cuts  조각 크기만 바꾸어 6만 장을 세 바퀴 배웠을 때. pairs 는 답 칸까지 서로 보는 짝의 수
+*/
+export const MEASURED = {
+""" + ',\n'.join(f'\t{k}: ' + json.dumps(v).replace('"', '') for k, v in got.items()) + '\n};\n')
 
 
 if __name__ == '__main__':
@@ -273,6 +294,7 @@ if __name__ == '__main__':
     a.add_argument('--epochs', type=int, default=8); a.add_argument('--lr', type=float, default=2e-3); a.add_argument('--tag', default=''); a.add_argument('--only', default='')
     a.add_argument('--kinds', nargs='+', default=['vit', 'cnn']); a.add_argument('--seeds', nargs='+', type=int, default=[0, 1, 2]); a.add_argument('--sizes', nargs='+', type=int, default=list(SIZES)); a.add_argument('--sides', nargs='+', type=int, default=[14, 7, 4])
     a = a.parse_args(); a.tmp.mkdir(parents=True, exist_ok=True)
+    if a.do == 'publish': publish(a.tmp, a.tag); sys.exit()
     T = tensors(a.mnist, a.tmp)
     if a.do == 'check': check(T)
     if a.do == 'main': main(T, a.tmp, a.epochs, a.lr, a.tag, a.only)
