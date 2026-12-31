@@ -254,7 +254,7 @@
 	.sum td:nth-child(2) { width: 40%; }
 	.tree { grid-column: 1 / -1; margin-top: 4px; min-height: 300px; }
 	.over { padding-top: 60px; text-align: center; color: var(--ink3); }
-	.note { margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: var(--ink2); }
+	.note { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	@media (max-width: 700px) {
 		.fig { grid-template-columns: minmax(0, 1fr); }
 		.fig > * { grid-area: auto; }

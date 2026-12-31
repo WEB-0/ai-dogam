@@ -254,7 +254,7 @@
 	.just :global(canvas) { outline: 2.5px solid var(--model); }
 	.out { color: var(--hand-ink); font-weight: 650; }
 	.out :global(canvas) { outline: 2px dashed var(--hand); opacity: 0.38; }
-	.note { font-size: 14px; color: var(--ink2); margin: 8px 0 0; }
+	.note { font-size: 14px; color: var(--ink2); margin: 8px 0 0; line-height: 1.6; }
 	@container (min-width: 640px) {
 		.all { gap: 14px 14px; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) minmax(0, 1.5fr); grid-template-rows: auto 1fr auto; grid-template-areas: 'pad like sum pick' 'pad like sum ink' 'parts parts parts parts'; }
 		.like { font-size: 26px; margin-bottom: 20px; }

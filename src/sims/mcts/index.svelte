@@ -249,7 +249,7 @@
 	.strip .on { background: var(--model-wash); color: var(--ink); font-weight: 650; box-shadow: inset 0 -3px 0 var(--model); }
 	.strip b { font-weight: 700; }
 	.line { margin: 8px 0 10px; min-height: 3.2em; font-size: 15px; line-height: 1.6; color: var(--ink2); }
-	.note { margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: var(--ink2); }
+	.note { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	@media (max-width: 860px) {
 		.lay { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 		.left { display: grid; gap: 14px; }

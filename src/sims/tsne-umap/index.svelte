@@ -285,7 +285,7 @@
 	.m.on { border-color: var(--model); background: var(--model); }
 	.two { display: grid; gap: 12px 40px; }
 	.picks { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 12px; }
-	.note { font-size: 14px; color: var(--ink2); margin: 8px 0 0; }
+	.note { font-size: 14px; color: var(--ink2); margin: 8px 0 0; line-height: 1.6; }
 	@container (min-width: 640px) {
 		.all { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: 'main other' 'strip strip'; }
 		.strip { min-height: 128px; }

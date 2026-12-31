@@ -204,7 +204,7 @@
 	.chain { min-height: 424px; }
 	.cap { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink3); }
 	.note { color: var(--ink2); }
-	.survey { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--ink2); }
+	.survey { margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	:global(.bars) + .survey { margin-top: 12px; }
 	@media (max-width: 760px) { .pair { grid-template-columns: minmax(0, 1fr); gap: 12px; } .plant { height: 150px; } }
 </style>

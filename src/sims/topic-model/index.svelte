@@ -74,7 +74,7 @@
 	/* 글마다 묶음이 차지한 몫을 아래부터 쌓은 색 */
 	const shades = $derived.by(() => { void beat; return model.inDoc.map((c, d) => { let s = 0; const part = 100 / model.docs[d].length; return `linear-gradient(to top, ${Array.from(c, (n, k) => `${tone(k)} 0 ${((s += n) * part).toFixed(1)}%`).join(', ')})`; }); });
 
-	/* 실제 주제와 견주기 */
+	/* 실제 주제 보기 */
 	const lines = $derived(truth ? PICK.map((label, h) => ({ label, items: ORDER.filter((d) => TRUTH[d] === h).sort((a, b) => main[a] - main[b] || a - b) })) : null);
 	const verdict = $derived.by(() => {
 		const t = cross(main, TRUTH, model.K, PICK.length), good = matched(t), BIG = 4, out: string[] = []; // 네 편보다 적게 든 것은 섞였다고 치지 않는다
@@ -93,7 +93,7 @@
 		options: ['두 묶음은 빈 채로 남는다', '한 주제가 여러 묶음으로 갈라진다', '세 개면 된다고 알려 준다'],
 		answer: 1,
 		because: '컴퓨터는 주제가 몇 가지인지 모릅니다. 정해 준 수만큼 묶음을 채울 뿐입니다. 200번 돌려 보았더니 빈 묶음은 한 번도 나오지 않았고, 200번 모두 한 주제가 둘 이상으로 갈라졌습니다.',
-		check: '‘묶음의 수’를 5개로 옮겨 돌리고, 멈추면 ‘실제 주제와 견주기’를 켜 보세요.'
+		check: '‘묶음의 수’를 5개로 옮겨 돌리고, 멈추면 ‘실제 주제 보기’를 켜 보세요.'
 	}}
 	tries={[
 		{ title: '도서관에 책을 두고 온 글', look: '‘책’과 ‘도서관’은 책 이야기의 색이고, ‘두고’, ‘왔다’, ‘잃어버리지’는 잃어버린 물건 이야기의 색입니다. 글 한 편을 한 묶음에 통째로 넣지 않고, 섞인 비율로 나타냅니다.', run: () => set({ seed: 6, at: LEFT, word: '책' }) },
@@ -150,8 +150,8 @@
 		<Player {run} play="토픽 찾기" step="한 바퀴" reset="다시 뒤섞기" always />
 		<Slider label="묶음의 수" bind:value={K} min={2} max={5} f={(v) => `${v}개`} onchange={remake} />
 		<div class="pair">
-			<Toggle label="흔한 말 빼고 세기" bind:checked={shave} onchange={remake} />
-			<Toggle label="실제 주제와 견주기" bind:checked={truth} disabled={!run.done} />
+			<Toggle label="흔한 말 빼기" bind:checked={shave} onchange={remake} />
+			<Toggle label="실제 주제 보기" bind:checked={truth} disabled={!run.done} />
 		</div>
 	{/snippet}
 
@@ -163,7 +163,7 @@
 		{:else if truth}
 			<p>{verdict}</p>
 		{:else}
-			<p>{LAST}바퀴에서 멈췄습니다. 글마다 가장 많은 색이 평균 <b class="num">{pct(focus)}</b>를 차지합니다. 목록을 보고 묶음마다 이름을 붙인 다음, ‘실제 주제와 견주기’를 켜 보세요.</p>
+			<p>{LAST}바퀴에서 멈췄습니다. 글마다 가장 많은 색이 평균 <b class="num">{pct(focus)}</b>를 차지합니다. 목록을 보고 묶음마다 이름을 붙인 다음, ‘실제 주제 보기’를 켜 보세요.</p>
 		{/if}
 		<p>‘{name}’{jo(name, '을')} 다시 뽑으면 <b class="num">{odd(best.p)}</b>의 확률로 묶음 {L[top]}에 들어갑니다. {#if same}이 글의 다른 낱말은 {tags.length - 1}개 가운데 {best.here}개, 다른 곳의 ‘{name}’{jo(name, '은')} {same}개 가운데 {best.there}개가 {L[top]}에 있습니다.{:else}이 글의 다른 낱말 {tags.length - 1}개 가운데 {best.here}개가 {L[top]}에 있고, ‘{name}’{jo(name, '은')} 다른 곳에 나오지 않습니다.{/if}</p>
 	{/snippet}
@@ -184,7 +184,7 @@
 	{/snippet}
 
 	{#snippet graph()}
-		<Chart label="바퀴마다 글 한 편이 한 색으로 모이는 정도와, 다른 묶음으로 옮긴 낱말의 비율" series={[{ name: '글마다 가장 많은 색의 몫', data: line.focus, tone: 'model' }, { name: '다른 묶음으로 옮긴 낱말', data: line.moved, tone: 'ink2', dash: true }]} x={[0, LAST]} y={[0, 100]} height={230} xlabel="바퀴" fy={(v) => `${v}%`} empty="재생하면 여기에 그려집니다" />
+		<Chart label="바퀴마다 글 한 편이 한 색으로 모이는 정도와, 다른 묶음으로 옮긴 낱말의 비율" series={[{ name: '글마다 가장 많은 색의 몫', data: line.focus, tone: 'model' }, { name: '다른 묶음으로 옮긴 낱말', data: line.moved, tone: 'ink2', dash: true }]} x={[0, LAST]} y={[0, 100]} height={230} xlabel="바퀴" fy={(v) => `${v}%`} empty="‘토픽 찾기’를 누르면 그려집니다" />
 	{/snippet}
 
 	{#snippet limit()}

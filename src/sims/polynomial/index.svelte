@@ -211,5 +211,5 @@
 	.f .k { border-color: var(--err); }
 	.was { font-size: 13px; font-weight: 550; fill: var(--ink2); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
 	.held { font-size: 14px; font-weight: 600; fill: var(--hand-ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; pointer-events: none; }
-	.cap { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
+	.cap { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 </style>

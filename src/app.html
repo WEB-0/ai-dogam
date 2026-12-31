@@ -12,6 +12,15 @@
 				if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 				document.documentElement.setAttribute('data-theme', t);
 			})();
+			/* 통신이 잠깐 끊겨 파일 하나를 받지 못하면 화면이 멈춘 채로 남는다. 조금 뒤에 한 번만 다시 연다 */
+			addEventListener('vite:preloadError', function () {
+				try {
+					var k = 'again', last = Number(sessionStorage.getItem(k)) || 0;
+					if (Date.now() - last < 30000) return;
+					sessionStorage.setItem(k, String(Date.now()));
+				} catch (e) { return; }
+				setTimeout(function () { location.reload(); }, 1200);
+			});
 		</script>
 		%sveltekit.head%
 	</head>

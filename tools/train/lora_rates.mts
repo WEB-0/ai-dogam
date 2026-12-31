@@ -4,7 +4,7 @@
 
     LORA_OUT=폴더 node --experimental-transform-types tools/train/lora_rates.mts            # 재어서 measured.ts 를 쓴다
     node --experimental-transform-types tools/train/lora_rates.mts show 1 40                 # 씨앗 1–40 으로 쓴 글을 폭마다 찍어 본다
-    node --experimental-transform-types tools/train/lora_rates.mts first 2                   # 처음 화면의 글(씨앗 2, 메아리, 폭 8칸)을 first.ts 에 적어 둔다
+    node --experimental-transform-types tools/train/lora_rates.mts first 288                 # 처음 화면의 글(씨앗 288, 메아리, 폭 4칸)을 first.ts 에 적어 둔다
 */
 import { register } from 'node:module';
 import fs from 'node:fs';
@@ -15,15 +15,15 @@ if (process.argv[2] === 'show') {
 	const [a, b] = process.argv.slice(3).map(Number), made = (['echo', 'zoo'] as const).map((job) => A.RANKS.map((r) => A.attach(gpt, strips[job][r])));
 	for (let s = a; s <= b; s++) {
 		const base = A.write(gpt, s); console.log(`\n${s} 원래 (${base.length}) ${decode(base)}`);
-		JOBS.forEach((job, j) => A.RANKS.forEach((r, i) => { const ids = A.write(made[j][i], s), t = A.tally(ids, job); console.log(`   ${job} ${String(r).padStart(2)} ${t.right}/${t.all} (${ids.length}) ${A.bits(ids, job).map((x) => (x.kind === 'plain' ? x.text : { right: `[${x.text}]`, wrong: `<${x.text}>`, none: '<없음>' }[x.kind])).join('')}`); }));
+		JOBS.forEach((job, j) => A.RANKS.forEach((r, i) => { const ids = A.write(made[j][i], s), t = A.tally(ids, job, base); console.log(`   ${job} ${String(r).padStart(2)} ${t.right}/${t.all} (${ids.length}) ${A.bits(ids, job, base).map((x) => (x.kind === 'plain' ? x.text : { right: `[${x.text}]`, wrong: `<${x.text}>`, none: '<없음>' }[x.kind])).join('')}`); }));
 	}
 } else if (process.argv[2] === 'first') {
 	const seed = Number(process.argv[3]);
-	fs.writeFileSync(new URL('../../src/sims/lora/first.ts', import.meta.url), `/* 모델을 받기 전에 먼저 보여 줄 글. 씨앗 HOME 으로 원래 모델(old)과 폭 8칸짜리 메아리 표를 덧붙인 모델(now)이 쓴 조각 번호다. tools/train/lora_rates.mts first 가 적었고, tests/lora.test.ts 가 모델이 쓴 것과 같은지 견준다 */
+	fs.writeFileSync(new URL('../../src/sims/lora/first.ts', import.meta.url), `/* 모델을 받기 전에 먼저 보여 줄 글. 씨앗 HOME 으로 원래 모델(old)과 폭 4칸짜리 메아리 표를 덧붙인 모델(now)이 쓴 조각 번호다. tools/train/lora_rates.mts first 가 적었고, tests/lora.test.ts 가 모델이 쓴 것과 같은지 견준다 */
 export const HOME = ${seed};
 export const FIRST: { old: readonly number[]; now: readonly number[] } = {
 	old: ${JSON.stringify(A.write(gpt, seed)).replaceAll(',', ', ')},
-	now: ${JSON.stringify(A.write(A.attach(gpt, strips.echo[8]), seed)).replaceAll(',', ', ')}
+	now: ${JSON.stringify(A.write(A.attach(gpt, strips.echo[4]), seed)).replaceAll(',', ', ')}
 };
 `);
 } else {

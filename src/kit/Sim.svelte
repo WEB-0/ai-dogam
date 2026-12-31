@@ -167,6 +167,7 @@
 		.predict { grid-column: 2; grid-row: 1; padding: 18px 0 20px; border-top: 0; border-bottom: 1px solid var(--rule); }
 		.now { grid-column: 2; grid-row: 2; border-top: 0; }
 		.work { display: block; min-width: 0; grid-column: 1; grid-row: 1 / 3; }
+		.controls { gap: 14px 20px; }
 	}
 	.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 10px; padding: 0; font-size: 14px; line-height: 1.5; color: var(--ink2); }
 	.legend li { display: flex; align-items: center; gap: 7px; }

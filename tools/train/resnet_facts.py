@@ -3,7 +3,9 @@
 1. 층 수와 지름길마다 200번 고친 뒤, 배운 그림 200장과 처음 보는 그림 1,000장 가운데 맞힌 수
 2. 열 층짜리에서 층을 두 개씩 빼 보았을 때 맞힌 수
 3. 층마다의 값에서 무늬가 가장 닮은 다른 그림이 같은 숫자인 그림의 수 (배우기 전과 배운 뒤, 서른 층)
-  python tools/train/resnet_facts.py tests/resnet.ref.json"""
+  python tools/train/resnet_facts.py tests/resnet.ref.json
+지름길 없는 20층과 30층을 열 배 오래 가르친 결과(algo.ts 의 LONGER)는 파일에 적지 않고 보여 주기만 한다.
+  python tools/train/resnet_facts.py long"""
 import base64, json, math, re, sys
 import torch
 from torch import nn
@@ -63,14 +65,14 @@ def layers(net):
     return [mates(h) for h in seen]
 
 
-def run(depth, skip, seed):
+def run(depth, skip, seed, steps=STEPS):
     torch.manual_seed(seed)
     net, ce, k = Net(depth, skip), nn.CrossEntropyLoss(), 0
     opt = torch.optim.SGD(net.parameters(), lr=LR)
     start = layers(net)  # 배우기 전에는 함께 넣은 200장의 평균과 폭으로 맞춘다
     for m in net.norm:
         m.reset_running_stats()
-    while k < STEPS:
+    while k < steps:
         p = torch.randperm(200)
         for i in range(0, 200, BATCH):
             loss = ce(net(X[p[i : i + BATCH]]), Y[p[i : i + BATCH]])
@@ -84,6 +86,10 @@ def run(depth, skip, seed):
     return {"right": right, "unseen": unseen, "gone": gone, "start": start, "end": layers(net)}
 
 
+if sys.argv[1] == "long":
+    for depth in [20, 30]:
+        print(depth, [run(depth, False, s, 10 * STEPS)["right"] for s in SEEDS], flush=True)
+    sys.exit()
 res = {}
 for depth in [2, 6, 10, 14, 18, 22, 26, 30]:
     for skip in [False, True]:

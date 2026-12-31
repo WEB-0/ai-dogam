@@ -116,7 +116,7 @@
 	{/snippet}
 
 	{#snippet controls()}
-		<Player {run} play="한 겹씩 쌓기" step="한 겹 더" always={k !== START || order !== 'strong'} />
+		<Player {run} play="겹 쌓기" step="한 겹 더" always={k !== START || order !== 'strong'} />
 		<Slider label="남길 겹의 수" value={k} min={1} max={N} f={(v) => v + '겹'} onchange={keep} />
 		<Choice label="사진" value={shot} options={SHOTS.map(({ value, label }) => ({ value, label }))} onchange={(v: Shot) => { run.pause(); peek = false; shot = v; }} />
 	{/snippet}
@@ -190,5 +190,5 @@
 	.store b { font-size: 20px; }
 	.more { color: var(--err-ink); font-weight: 650; }
 	.tag { font-size: 13px; font-weight: 600; fill: var(--ink2); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
-	.note { font-size: 14px; color: var(--ink2); margin: 8px 0 0; }
+	.note { font-size: 14px; color: var(--ink2); margin: 8px 0 0; line-height: 1.6; }
 </style>

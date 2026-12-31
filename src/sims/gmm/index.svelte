@@ -150,7 +150,7 @@
 		{ title: 'K-평균처럼 딱 잘라 나누기', look: '사이에 놓인 펭귄이 통째로 한 무리에 들어가고, 중심도 하나만 끌려옵니다. 경계를 조금 넘기면 통째로 다른 무리로 바뀝니다.', run: () => go('penguins', 'hard', HOME, 40) },
 		{ title: '굽은 산책로에 맞추기', look: '긴 타원 하나가 위쪽 산책로의 왼쪽만 덮고, 남은 사람은 모두 큰 타원 하나에 들었습니다. 엉뚱하게 묶인 38명도 비율은 모두 90%가 넘습니다.', run: () => go('paths', 'soft', [110.6, 74], 1) }
 	]}
-	data={`${PENGUIN_SOURCE}. 공원 사람들의 자리는 설명하려고 만든 것입니다`}
+	data={`${PENGUIN_SOURCE}. 공원 사람들의 자리는 직접 만듦, CC0`}
 >
 	{#snippet intro()}
 		<p>펭귄 342마리의 날개와 부리 길이입니다. K-평균은 한 마리를 반드시 한 무리에만 넣었습니다. 그런데 두 무리 사이에 어중간하게 놓인 펭귄도 있습니다.</p>
@@ -204,7 +204,7 @@
 			아래에 더한 수는 차례로 1번부터 {no(K - 1)}까지 구름마다 {set.new}의 자리에 점이 나올 법한 정도입니다. 큰 무리일수록, 그 자리가 빽빽할수록 큽니다(보기 좋게 {['100', '1,000', '1만'][up - 2] ?? `10의 ${up}제곱`}을 곱했습니다). 그 합에서 {no(best)} 구름이 차지하는 만큼이 <span class="k-model">비율 r</span>입니다.{mode === 'hard' ? ' 지금 그림의 K-평균은 이 비율을 구하지 않고 가장 가까운 무리에 100%를 줍니다.' : ''}
 		</Formula>
 		<Formula html={tex`\model{\mu}=\frac{\sum_i r_i\,x_i}{\sum_i r_i}=\frac{\live{a}{1}\times\live{b}{1}+\hand{\live{c}{1}}\times\hand{\live{d}{1}}}{\live{e}{1}+\hand{\live{f}{1}}}=\model{\live{g}{1}}`} live={{ a: fmt(own, 1), b: fmt(mid, 1), c: fmt(part * many, 1), d: fmt(spot[0], 1), e: fmt(own, 1), f: fmt(part * many, 1), g: fmt(moved, 1) }} say="타원의 중심은 점의 자리에 비율을 곱해 더하고, 비율의 합으로 나눈 값">
-			타원의 <span class="k-model">중심 μ</span>는 점의 자리 x를 비율 r만큼만 계산에 넣은 평균입니다. 숫자는 {no(best)} 무리의 {birds ? '날개 길이(mm)' : '가로 자리(m)'}입니다. 이미 있던 {fmt(own, 1)}{set.who} 몫의 평균에 <span class="k-hand">{set.new} {fmt(part * many, 1)}{set.who} 몫</span>이 더해집니다. 폭과 기울기도 같은 비율로 다시 잽니다.
+			타원의 <span class="k-model">중심 μ</span>는 점의 자리 x를 비율 r만큼만 계산에 넣은 평균입니다. 숫자는 {no(best)} 무리의 {birds ? '날개 길이(mm)입니다' : '가로 자리(m)입니다'}. 이미 있던 {fmt(own, 1)}{set.who} 몫의 평균에 <span class="k-hand">{set.new} {fmt(part * many, 1)}{set.who} 몫</span>이 더해집니다. 폭과 기울기도 같은 비율로 다시 잽니다.
 		</Formula>
 	{/snippet}
 

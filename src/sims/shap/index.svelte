@@ -268,7 +268,7 @@
 	.tri { bottom: 1px; width: 12px; height: 10px; margin-left: -6px; background: var(--ink); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 	.meter { grid-column: 3; height: 6px; background: var(--rule); } .meter i { display: block; height: 100%; background: var(--ink3); }
 	.sum { display: flex; align-items: center; font-size: 14px; color: var(--ink2); }
-	.cap { margin: 0 0 8px; font-size: 15px; line-height: 1.6; color: var(--ink2); }
+	.cap { margin: 0 0 8px; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	.key { margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--ink2); } .key span { display: inline-flex; align-items: center; gap: 6px; }
 	.key i { width: 9px; height: 9px; border-radius: 50%; } .key .wet { background: var(--c2); } .key .dry { background: var(--c1); } .key .this { width: 13px; height: 13px; border: 2.5px solid var(--hand); }
 	circle { pointer-events: none; } circle.wet { fill: var(--c2); } circle.dry { fill: var(--c1); } circle.this { fill: none; stroke: var(--hand); stroke-width: 2.5px; }

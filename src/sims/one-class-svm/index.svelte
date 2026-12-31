@@ -191,6 +191,6 @@
 	.note { margin-top: 10px; min-height: 26px; }
 	.note p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink2); }
 	.pull { font-size: 14px; font-weight: 600; fill: var(--hand-ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; pointer-events: none; }
-	.cap { margin: 0 0 4px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+	.cap { margin: 0 0 4px; font-size: 14px; font-weight: 600; line-height: 1.6; }
 	@media (max-width: 640px) { .note { min-height: 50px; } }
 </style>

@@ -5,7 +5,7 @@
     python tools/train/restore.py $P ae 2 5      # 씨앗 5로 배운다. 이미 있는 파일보다 배운 그림을 덜 틀리게 되살릴 때만 바꾸어 적는다
     python tools/train/restore.py $P people      # 시험 그림에서 고른 글씨 네 장씩을 people.ts 로
     python tools/train/restore.py $P measure     # 시험 그림 1만 장으로 재어 measured.json 과 tests/restore.ref.json 으로
-    python tools/train/restore.py $P vae 1       # 가운데 숫자 32개짜리 VAE 를 모으는 세기 1로 배워 vae1.json 으로. 0.1, 0.3, 1, 3, 10 을 하나씩 (저마다 CPU 2분 안쪽)
+    python tools/train/restore.py $P vae 1       # 가운데 숫자 32개짜리 VAE 를 모으는 세기 1로 배워 vae1.json 으로. 0.3, 1, 3, 10 을 하나씩 (저마다 CPU 2분 안쪽)
     python tools/train/restore.py $P clouds      # VAE 를 재어 clouds.json 과 tests/vae.ref.json 으로
 
 자료: MNIST (Yann LeCun, Corinna Cortes), CC BY-SA 3.0. 받는 곳은 digits.py 에 적어 두었다.
@@ -28,7 +28,7 @@ OUT = ROOT / 'src/worlds/restore'
 KS = (2, 4, 8, 16, 32)
 MAPS, WIDE, MANY = 8, 64, 16    # 7×7 표의 장 수, 완전연결의 폭, 되살리는 합성곱의 장 수
 BIG = 4096                      # 이보다 큰 가중치만 8비트로 (나머지는 16비트)
-FORCE = (0.1, 0.3, 1, 3, 10)    # 140번 VAE 를 모으는 세기. 0은 ae32.json 이 맡는다
+FORCE = (0.3, 1, 3, 10)    # 140번 VAE 를 모으는 세기. 0은 ae32.json 이 맡는다
 # 숫자마다 네 장. MNIST 시험 그림의 번호. 글씨 버릇이 눈에 띄게 다른 것으로 손수 골랐다
 PEOPLE = {0: (7161, 608, 9439, 4617), 1: (3132, 5970, 7869, 9336), 2: (1177, 4506, 4187, 6132), 3: (1923, 6075, 4796, 9670), 4: (5559, 9928, 2375, 5631),
           5: (8909, 9675, 3929, 7793), 6: (100, 2140, 3800, 7792), 7: (64, 4357, 229, 4225), 8: (3519, 6659, 7814, 2834), 9: (6039, 8949, 3459, 6081)}
@@ -176,7 +176,8 @@ def clouds(X, Xs, Ys):
     """세기마다 시험 그림 1만 장과, 무작위로 짚은 1만 자리에서 잰다. 무작위 자리는 가운데 숫자마다 평균 0, 퍼짐 1인 정규분포에서 뽑는다(오토인코더는 배운 그림에서 나온 평균과 퍼짐에 맞춘다).
     read 되살린 그림을 CNN 이 제 숫자로 읽은 비율,  cells 되살린 그림에서 짙기가 절반 넘게 달라진 칸의 수,  far 구름이 벗어난 만큼의 평균,
     same 무작위로 짚은 그림을 CNN 과 완전연결 신경망이 같은 숫자로 읽은 비율,  apart 무작위로 짚은 두 장이 서로 다른 칸의 수,
-    used 쓰는 숫자(그림마다 구름의 평균이 달라지는 숫자)의 번호. 많이 쓰는 것부터.  mean, std 오토인코더의 가운데 숫자가 배운 그림에서 퍼진 평균과 퍼짐"""
+    cover 무작위로 짚은 2천 자리 가운데 배운 글씨 6만 장의 구름이 하나라도 덮은 몫. 구름에서 뽑은 자리의 95%가 드는 둘레까지를 구름으로 본다(자유도 32인 카이제곱 분포),
+    used 쓰는 숫자의 번호. 많이 쓰는 것부터. 배운 그림마다 구름의 평균이 달라지는(분산이 0.01을 넘는) 숫자다.  mean, std 오토인코더의 가운데 숫자가 배운 그림에서 퍼진 평균과 퍼짐"""
     cnn = digits.restore(digits.Cnn(), json.loads((ROOT / 'src/worlds/digits/cnn.json').read_text())); mlp = digits.restore(digits.Mlp(), json.loads((ROOT / 'src/worlds/digits/mlp.json').read_text()))
     says = lambda m, o: torch.cat([m(b.reshape(-1, 1, 28, 28)).argmax(1) for b in o.split(1000)]); same = lambda o: round(float(says(cnn, o).eq(says(mlp, o)).float().mean()), 4)
     draw = lambda net, z: torch.cat([torch.sigmoid(net.decode(c)) for c in z.split(1000)]).flatten(1); y = torch.tensor(Ys); x = ink(Xs).flatten(1); n = len(Xs)
@@ -186,11 +187,12 @@ def clouds(X, Xs, Ys):
     def rows(o, back, far): return dict(read=round(float(says(cnn, back).eq(y).float().mean()), 4), cells=round(float(((back - x).abs() > .5).sum(1).float().mean()), 1), far=far, same=same(o), apart=round(float(((o[::2] - o[1::2]).abs() > .5).sum(1).float().mean()), 1))
     for k in KS:
         net = load(OUT / f'ae{k}.json', k); z = torch.cat([net.encode(b) for b in batches(X)]); m, s = z.mean(0), z.std(0); o = draw(net, dice(k) * s + m); got['narrow'][k] = same(o)
-        if k == 32: got['net']['0'] = {**rows(o, redraw(net, Xs).flatten(1), None), 'used': list(range(32)), 'mean': np.round(m.numpy(), 5).tolist(), 'std': np.round(s.numpy(), 5).tolist()}
+        if k == 32: got['net']['0'] = {**rows(o, redraw(net, Xs).flatten(1), None), 'cover': 0, 'used': list(range(32)), 'mean': np.round(m.numpy(), 5).tolist(), 'std': np.round(s.numpy(), 5).tolist()}
     for beta in FORCE:
         net = cloudy(OUT / f'vae{beta:g}.json'); h = torch.cat([net.encode(b) for b in batches(Xs)]); m, l = h.chunk(2, 1); d = .5 * (m * m + l.exp() - 1 - l)
-        u = m.var(0); used = [int(j) for j in u.argsort(descending=True) if u[j] > .02]
-        got['net'][f'{beta:g}'] = {**rows(draw(net, dice(32)), draw(net, m), round(float(d.sum(1).mean()), 2)), 'used': used}
+        M, S = torch.cat([net.encode(b) for b in batches(X)]).chunk(2, 1); w = torch.exp(-S); at = dice(32)[:2000]; u = M.var(0); used = [int(j) for j in u.argsort(descending=True) if u[j] > .01]
+        deep = torch.cat([(a ** 2) @ w.T - 2 * a @ (M * w).T + (M * M * w).sum(1) for a in at.split(200)]).min(1)[0]
+        got['net'][f'{beta:g}'] = {**rows(draw(net, dice(32)), draw(net, m), round(float(d.sum(1).mean()), 2)), 'cover': round(float((deep <= 46.194).float().mean()), 3), 'used': used}
         m, l = net.encode(three).chunk(2, 1); kl = torch.distributions.kl_divergence(torch.distributions.Normal(m, torch.exp(l / 2)), torch.distributions.Normal(0., 1.)).sum(1)
         ref[f'{beta:g}'] = {'m': np.round(m.numpy(), 5).tolist(), 's': np.round(torch.exp(l / 2).numpy(), 5).tolist(), 'far': np.round(kl.numpy(), 4).tolist(), 'out': np.round(draw(net, m).numpy()[:, 200:584:7], 5).tolist()}
     for k, v in got['net'].items(): print(k, {a: b for a, b in v.items() if a not in ('mean', 'std')}, flush=True)

@@ -203,7 +203,7 @@
 		<Slider label="새로 만들 점" bind:value={n} min={0} max={MAX} f={(v) => v + '개'} ends={['그대로', '수를 같게']} onchange={hold} />
 		<Player {run} play="하나씩 만들기" step="한 점" always />
 		<Choice label="만드는 방법" bind:value={how_} options={[{ value: 'between', label: '사이에 (SMOTE)' }, { value: 'copy', label: '복사' }]} onchange={hold} />
-		<Btn onclick={() => { seed++; hold(); }}>새 200건 뽑기</Btn>
+		<Btn onclick={() => { seed++; hold(); }}>다시 뽑기</Btn>
 	{/snippet}
 
 	{#snippet now()}

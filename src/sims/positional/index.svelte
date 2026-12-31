@@ -209,7 +209,7 @@
 	.dials text { text-anchor: middle; font-size: 15px; font-weight: 650; fill: var(--ink); }
 	.wedge { fill: var(--model); opacity: 0.18; }
 	.late { stroke: var(--ink); }
-	.more { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
+	.more { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	.mat :global(th) { padding: 0; font-size: 13px; line-height: 15px; }
 	.mat :global(tbody th) { padding-right: 4px; }
 	@media (max-width: 720px) {

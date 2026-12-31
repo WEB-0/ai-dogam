@@ -11,7 +11,7 @@
 </div>
 
 <style>
-	.slider { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; min-width: min(200px, 100%); flex: 1 1 220px; max-width: 340px; font-size: 15px; line-height: 1.4; }
+	.slider { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; min-width: min(190px, 100%); flex: 1 1 190px; max-width: 340px; font-size: 15px; line-height: 1.4; }
 	label { font-weight: 550; }
 	output { font-weight: 650; color: var(--hand-ink); }
 	input { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: none; cursor: pointer; }

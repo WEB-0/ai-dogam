@@ -131,7 +131,7 @@
 	]}
 >
 	{#snippet intro()}
-		<p>나중에 둘로 갈라진 가라테 동아리입니다. 사범과 회장이 어느 편인지만 알려 주고, 저마다 지닌 숫자를 친구끼리 섞어 나머지의 편을 맞힙니다.</p>
+		<p>나중에 둘로 갈라진 가라테 동아리입니다. 사범과 회장에게만 편을 적은 이름표를 달아 주고, 저마다 지닌 숫자를 친구끼리 섞어 나머지의 편을 맞힙니다.</p>
 	{/snippet}
 
 	{#snippet stage()}
@@ -210,7 +210,7 @@
 			<br />논문의 식은 친구가 많은 이웃의 몫을 조금 더 줄입니다. 여기서는 알아보기 쉽게 똑같이 나눴습니다. 층이 두 개일 때 맞힌 사람은 평균 {fmt(CURVE.ours, 1)}명으로, 논문의 식을 쓴 {fmt(CURVE.paper, 1)}명과 거의 같았습니다.
 		</Formula>
 		<Formula html={tex`z=\frac{\live{s}{0.00}}{\live{k}{1}}=\live{z}{0.00},\qquad P(\text{회장 편})=\frac{1}{1+e^{-z}}=\model{\live{p}{0.50}}`} live={{ s: fmt(sum, 2), k: String(senders.length), z: fmt(sum / senders.length, 2), p: fmt(mine, 2) }} say="점수 z는 자기와 친구들이 보낸 점수의 합을 사람 수로 나눈 것이고, 회장 편일 확률은 1 나누기 1 더하기 e의 마이너스 z 제곱">
-			마지막 층에서 {name(picked)}의 답을 구한 셈입니다. 점수 <M t={itex`z`} />가 0보다 크면 회장 편, 작으면 사범 편 쪽입니다. {#if !got.layers}층이 없으니 자기 점수만 씁니다.{:else if few}{#each senders as i, k (i)}{k ? ', ' : ''}{name(i)} {fmt(got.votes[i], 2)}{/each}{josa(fmt(got.votes[senders[senders.length - 1]], 2), '을').slice(-1)} 더해 {josa(senders.length, '으로')} 나눕니다.{:else}자기와 친구 {friends}명이 보낸 점수를 모두 더해 {josa(senders.length, '으로')} 나눕니다.{/if}
+			마지막 층에서 {name(picked)}의 답을 구한 계산입니다. 점수 <M t={itex`z`} />가 0보다 크면 회장 편, 작으면 사범 편 쪽입니다. {#if !got.layers}층이 없으니 자기 점수만 씁니다.{:else if few}{#each senders as i, k (i)}{k ? ', ' : ''}{name(i)} {fmt(got.votes[i], 2)}{/each}{josa(fmt(got.votes[senders[senders.length - 1]], 2), '을').slice(-1)} 더해 {josa(senders.length, '으로')} 나눕니다.{:else}자기와 친구 {friends}명이 보낸 점수를 모두 더해 {josa(senders.length, '으로')} 나눕니다.{/if}
 		</Formula>
 	{/snippet}
 

@@ -25,4 +25,5 @@
 	input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 	label:has(:focus-visible) { outline: 2px solid var(--hand); outline-offset: 2px; }
 	fieldset:disabled { opacity: 0.45; }
+	@media (min-width: 1040px) { label { padding: 0 11px; } }
 </style>

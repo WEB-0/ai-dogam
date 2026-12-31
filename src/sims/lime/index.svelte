@@ -195,7 +195,7 @@
 	{/snippet}
 
 	{#snippet graph()}
-		<Chart label="물은 횟수에 따라 바뀌는 몫" series={curves} x={[0, MAX]} y={[-30, 100]} height={280} xlabel="가린 그림을 물은 횟수" ylabel="몫 (%포인트)" empty="‘자동으로 묻기’를 누르면 몫이 자리를 잡아 가는 모습이 그려집니다." />
+		<Chart label="물은 횟수에 따라 바뀌는 몫" series={curves} x={[0, MAX]} y={[-30, 100]} height={280} xlabel="가린 그림을 물은 횟수" ylabel="몫 (%포인트)" empty="‘자동으로 묻기’를 누르면 몫이 자리 잡는 모습이 그려집니다" />
 	{/snippet}
 
 	{#snippet limit()}

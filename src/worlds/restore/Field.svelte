@@ -29,7 +29,7 @@
 
 	let W = $state(828);
 	const narrow = $derived(W < 560);
-	const S = $derived(narrow ? Math.round(W * 0.61) : Math.min(344, Math.round(W * 0.415)));
+	const S = $derived(narrow ? Math.round(W * 0.61) : Math.min(332, Math.round(W * 0.4)));
 	const P = $derived(narrow ? W - S - 10 : Math.floor((W - S) / 2) - 44);
 	const M = $derived(W - 2 * P), x = $derived((M - S) / 2);
 </script>

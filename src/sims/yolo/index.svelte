@@ -238,7 +238,7 @@
 	li i { position: absolute; left: 4px; right: 4px; bottom: 0; height: 4px; background: linear-gradient(to right, var(--model) calc(var(--p) * 100%), var(--rule) calc(var(--p) * 100%)); }
 	.top b { color: var(--model-ink); font-weight: 700; }
 	.fate { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink2); min-height: 23px; }
-	.say { margin: 4px 0 26px; font-size: 15px; line-height: 1.65; color: var(--ink2); } .say:last-child { margin-bottom: 0; }
+	.say { margin: 4px 0 26px; font-size: 14px; line-height: 1.6; color: var(--ink2); } .say:last-child { margin-bottom: 0; }
 	@media (max-width: 640px) {
 		.two { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 		.ans { order: 1; } .raw { order: 2; } .note { min-height: 0; }

@@ -286,5 +286,5 @@
 <style>
 	.hit { fill: transparent; cursor: grab; touch-action: none; }
 	.hit:hover { fill: var(--hand); fill-opacity: 0.18; }
-	.note { margin: 8px 0 0; font-size: 15px; line-height: 1.7; color: var(--ink2); }
+	.note { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 </style>

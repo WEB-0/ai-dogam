@@ -184,6 +184,6 @@
 	.day { font-size: 13px; fill: var(--ink2); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
 	.miss { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 24px; align-items: center; margin-top: 8px; }
 	.miss p { margin: 0; font-size: 14px; font-weight: 550; line-height: 1.5; color: var(--ink2); }
-	.small { margin: 8px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
+	.small { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	@media (max-width: 640px) { .miss { grid-template-columns: minmax(0, 1fr); } .miss br { display: none; } }
 </style>

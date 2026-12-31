@@ -236,5 +236,5 @@
 	.f dd { color: var(--err-ink); }
 	.k { width: 16px; height: 0; border-top: 3px solid var(--ink); }
 	.f .k { border-color: var(--err); }
-	.cap { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
+	.cap { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 </style>

@@ -159,5 +159,5 @@
 
 <style>
 	.cap { font-size: 13px; fill: var(--ink2); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; pointer-events: none; }
-	.small { margin: 8px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
+	.small { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 </style>

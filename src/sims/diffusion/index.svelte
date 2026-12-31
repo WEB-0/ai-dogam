@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Sim, Plot, Chart, Player, Slider, Choice, Toggle, Btn, Formula, M, Runner, tex, itex, rng, fmt, alpha, mark, text, type Scale } from '#kit';
+	import { Sim, Plot, Chart, Player, Slider, Toggle, Btn, Formula, M, Runner, tex, itex, rng, fmt, alpha, mark, text, type Scale } from '#kit';
 	import { SHAPES, draw as pick, noise, onShape, perGroup } from '../../worlds/dots/shapes';
 	import { clearing, ddpm, guess, when, type FieldKey, type Trip } from '../../worlds/dots/field';
 	import { FRAME, chosen, cloud, specks, track } from '../../worlds/dots/paint';
@@ -123,7 +123,7 @@
 	{#snippet stage()}
 		<div class="show" bind:clientWidth={wide}>
 			<div>
-				<p class="cap">{#if time === -1}<b>진짜 {name}</b>{:else if !back}<b>잡음 섞기</b> 진짜 {name}에서 시작{:else if time === 0}<b>새로 뿌린 점</b> 앞의 점은 모두 버렸습니다{:else if time < 1}<b>잡음 걷기</b> 새로 뿌린 점에서 {times(split)}{:else}<b>다 걷은 뒤</b> {times(split)} 걷은 결과{/if}</p>
+				<p class="cap">{#if time === -1}<b>진짜 {name}</b>{:else if !back}<b>잡음 섞기</b> 진짜 {name}에서 시작{:else if time === 0}<b>새로 뿌린 점</b> 앞의 점은 모두 버렸습니다{:else if time < 1}<b>잡음 걷기</b> 새로 뿌린 점에서 {times(split)}{:else}<b>다 걷은 뒤</b> {times(split)} 걷은 결과{/if}<button type="button" class="swap" onclick={() => { shape = shape === 'heart' ? 'ring' : 'heart'; last = null; }}>{shape === 'heart' ? '여덟 무리로' : '하트로'} 바꾸기</button></p>
 				<Plot {...FRAME} square axes={false} maxHeight={narrow ? 250 : 400} label="{back ? '모델이 옮기는' : '진짜'} 점 400개. 잡음의 세기 {fmt(s)}" draw={big} onpress={choose} cursor="pointer" />
 			</div>
 			<div>
@@ -150,7 +150,6 @@
 		<Btn onclick={() => again(time === 1)}>새로 뿌리기</Btn>
 		<Slider label="시간" bind:value={time} min={-1} max={1} step={0.01} f={(v) => (v === -1 ? '진짜 점' : v < 0 ? `섞는 중, 잡음 ${fmt(1 + v)}` : v === 0 ? '모두 잡음' : v < 1 ? `걷는 중, 잡음 ${fmt(1 - v)}` : '다 걷음')} ends={['진짜 점', '모델이 만든 점']} onchange={seek} />
 		<Toggle label="모델의 짐작 보기" bind:checked={hint} />
-		<Choice label="모양" bind:value={shape} options={[{ value: 'heart', label: '하트' }, { value: 'ring', label: '여덟 무리' }]} hideLabel onchange={() => (last = null)} />
 	{/snippet}
 
 	{#snippet now()}
@@ -205,6 +204,8 @@
 	@media (min-width: 760px) { .show { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); } }
 	.cap { margin: 0 0 6px; font-size: 14px; line-height: 1.4; color: var(--ink2); min-height: 1.4em; }
 	.cap b { color: var(--ink); margin-right: 4px; }
+	.swap { float: right; min-height: 34px; margin-block: -7px; padding: 0 4px; border: 0; background: none; font-size: 14px; font-weight: 500; color: var(--ink2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+	.swap:hover { color: var(--ink); }
 	.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 	@media (min-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; } }
 	.grid > * { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: baseline; padding: 2px 2px 3px; border: 2px solid var(--rule); border-radius: 3px; background: var(--paper); color: var(--ink); font-size: 14px; line-height: 1.35; text-align: left; min-width: 0; }

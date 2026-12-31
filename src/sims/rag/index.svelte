@@ -252,7 +252,7 @@
 	.board { display: block; width: 100%; max-width: 348px; height: auto; }
 	.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 	.wires path { fill: none; stroke: var(--model); stroke-width: 2; stroke-opacity: 0.6; }
-	.gcap { margin: 0 0 6px; font-size: 14px; line-height: 1.5; color: var(--ink2); }
+	.gcap { margin: 0 0 6px; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	.gcap.under { margin-top: 8px; }
 	.odds { display: grid; gap: 10px; margin-bottom: 22px; }
 	.odds p { margin: 0 0 2px; font-size: 14px; font-weight: 600; }

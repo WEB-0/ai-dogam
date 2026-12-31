@@ -226,7 +226,7 @@
 	.why { display: grid; grid-template-columns: 102px minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 12px; min-height: 80px; }
 	.why p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink2); }
 	.why b { color: var(--model-ink); font-size: 16px; }
-	.nine { display: grid; grid-template-columns: repeat(3, 34px); }
+	.nine { display: grid; grid-template-columns: repeat(3, minmax(0, 34px)); }
 	.nine span { display: grid; place-items: center; height: 26px; font-size: 13px; line-height: 1; font-weight: 550; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 0.5px var(--rule2); }
 	.many { display: grid; grid-template-columns: repeat(4, 21px); gap: 6px; }
 	.many div { display: grid; grid-template-columns: repeat(3, 7px); outline: 1px solid var(--rule2); }

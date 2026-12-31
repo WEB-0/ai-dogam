@@ -24,6 +24,9 @@ test('부호 뒤의 조사가 다음 줄로 떨어지지 않게 붙인다', () =
 	expect(bar('<p>‘기차’를 (라쏘)는 8%의 {pct(p)}가 <b>{pct(p)}</b>로 A*는 “네”라고</p>')).toBe('<p>‘기차’|를 (라쏘)|는 8%|의 {pct(p)}|가 <b>{pct(p)}</b>|로 A*|는 “네”|라고</p>');
 	expect(bar('<p><M t={x} />가 (<M t={y} />) <b><M t={z} /></b>는 <M t={w} />, 끝</p>')).toBe('<p><M t={x} />|가 (|<M t={y} />) <b><M t={z} /></b>|는 <M t={w} />, 끝</p>');
 	expect(bar('<script>const a = `${n}%의`;</script>')).toBe('<script>const a = `${n}%|의`;</script>');
+	expect(bar('<script>const share = (v: number) => pct(v), per = (v: number) => `${v}%`, n = (v: number) => int(v);</script><p>{share(a)}를 <b>{per(b)}</b>로 {n(c)}을</p>')).toBe('<script>const share = (v: number) => pct(v), per = (v: number) => `${v}%`, n = (v: number) => int(v);</script><p>{share(a)}|를 <b>{per(b)}</b>|로 {n(c)}을</p>');
+	expect(bar("<p><b>{n}%</b>{other === null ? '입니다.' : `, 앞은 ${m}%`}</p>")).toBe("<p><b>{n}%</b>|{other === null ? '입니다.' : `, 앞은 ${m}%`}</p>");
+	expect(bar("<p>‘{word}’{jo(word, '을')} 고름 ({n}){#if a}b{/if}</p>")).toBe("<p>‘{word}’|{jo(word, '을')} 고름 ({n}){#if a}b{/if}</p>");
 	for (const s of ['<script>const r = /^([가-힣]+)은 (.*)원$/, q = s.replace(/[’”]을/g, ""); // (칸)은</script>', '<script>if (/(기차)를/.test(a)) b();</script>', '<style>/* (칸)은 */</style>', '<p>‘기차’ 를 8% 늘고 {n}개</p>', '{#if (a)}가{/if}']) expect(bar(s)).toBe(s);
 });
 

@@ -188,8 +188,8 @@
 	{/snippet}
 
 	{#snippet formula()}
-		<Formula html={tex`K=\frac{\model{P}}{\model{P}+\hand{R}}=\frac{\live{p}{000}}{\live{p}{000}+\live{r}{000}}=\live{k}{0.00}`} live={{ p: big(eq.p), r: big(eq.r), k: fmt(eq.k) }} say="섞는 비율 K는 어림의 분산을, 어림의 분산과 신호의 분산을 더한 값으로 나눈 것">
-			P는 어림한 자리가, R는 신호가 빗나가는 정도를 제곱한 값입니다. 파란 동그라미와 주황 동그라미의 넓이에 비례합니다. {eq.i === 1 ? '첫' : `${eq.i}번째`} 걸음의 숫자이고, 신호가 없으면 K는 0입니다.
+		<Formula html={tex`K=\frac{\model{P}}{\model{P}+\hand{R}}=\frac{\live{p}{000}}{\live{p}{000}+\live{r}{000}}=\live{k}{0.00}`} live={{ p: big(eq.p), r: Number.isFinite(eq.z) ? big(eq.r) : '∞', k: fmt(eq.k) }} say="섞는 비율 K는 어림의 분산을, 어림의 분산과 신호의 분산을 더한 값으로 나눈 것">
+			P는 어림한 자리가, R는 신호가 빗나가는 정도를 제곱한 값입니다. 파란 동그라미와 주황 동그라미의 넓이에 비례합니다. {eq.i === 1 ? '첫' : `${eq.i}번째`} 걸음의 숫자입니다. 신호가 없는 걸음에서는 R를 무한대로 보아 K가 0이 됩니다.
 		</Formula>
 		<Formula html={tex`\model{\hat{x}}=x^{-}+K\,(z-x^{-})=\model{\live{a}{000}}`} live={{ a: fmt(eq.a, 0) }} say="새 짐작은 어림한 자리에, 신호와 어림의 차이에 K를 곱한 만큼을 더한 것">
 			어림한 자리 x⁻에서 신호 z 쪽으로 K만큼 당깁니다. 동쪽으로 잰 값으로 보면 어림은 {fmt(eq.x, 0)} m, 신호는 {Number.isFinite(eq.z) ? `${fmt(eq.z, 0)} m` : '없음'}, 섞은 답은 {fmt(eq.a, 0)} m입니다.

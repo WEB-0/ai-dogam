@@ -157,6 +157,6 @@
 
 <style>
 	.pair { display: grid; gap: 18px 22px; }
-	.small { margin: 8px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
+	.small { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	@media (min-width: 640px) { .pair { grid-template-columns: 1fr 1fr; } }
 </style>

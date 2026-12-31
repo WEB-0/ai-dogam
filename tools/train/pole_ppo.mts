@@ -1,4 +1,4 @@
-/* PPO 편의 그래프와 글에 쓰는 숫자를 센다. 화면과 똑같은 algo.ts 로 묶는 폭, 되풀이 횟수, 학습률마다 수레 100대(씨앗 1–100)를 150판씩 가르친다. 앞 편의 액터-크리틱도 같은 자로 잰다. 몇 분 걸린다.
+/* PPO 편의 그래프와 글에 쓰는 숫자를 센다. 화면과 똑같은 algo.ts 로 묶는 폭, 되풀이 횟수, 학습률마다 수레 100대(씨앗 1–100)를 150판씩 가르친다. 액터-크리틱 편도 같은 자로 잰다. 몇 분 걸린다.
 
      node tools/train/pole_ppo.mts src/sims/ppo/measured.ts
      node tools/train/pole_ppo.mts --rounds      PyTorch 로 따로 짠 것(pole_ppo_ref.py)에 넘길 판들을 적는다. 배우기 전의 θ 와 짝의 예상, 걸음마다의 0.1초 뒤 기울기와 민 쪽, 넘어져서 끝났는지 */
@@ -33,7 +33,7 @@ fs.writeFileSync(process.argv[2], `/* tools/train/pole_ppo.mts 가 만든 파일
    learned 다섯 판을 내리 10초 버틴 적이 있는 수레, when 은 10%, 50%, 90%가 그렇게 되기까지 걸린 판(못 하면 0), broke 는 그렇게 배운 뒤에 최근 열 판의 평균이 5초 밑으로 떨어진 적이 있는 수레
    up 끝에 막대를 세우는(최근 열 판 평균 5초 넘는) 수레, miss 배운 뒤에도 10초를 못 버틴 판의 %, low 는 끝의 최근 열 판 평균의 아래 10% 자리(초) */
 export const CARTS = ${CARTS}, ROUNDS = ${TOTAL};
-/** 앞 편의 액터-크리틱(걸음마다 한 번) */
+/** 액터-크리틱 편(걸음마다 한 번) */
 export const ONCE = ${say(once)};
 /** 되풀이 ${TIMES[OFTEN]}번, 묶는 폭마다 */
 export const WIDE = [

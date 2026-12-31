@@ -312,7 +312,7 @@
 	li { display: grid; grid-template-columns: 1fr auto; font-size: 13px; line-height: 18px; color: var(--ink2); padding-bottom: 5px; } li b { font-weight: 550; } li.top { color: var(--ink); } li.top b { font-weight: 700; }
 	li i { grid-column: 1 / -1; height: 4px; background: linear-gradient(to right, var(--model) calc(var(--p) * 100%), var(--rule) calc(var(--p) * 100%)); }
 	.wait { grid-column: 1 / -1; margin: 0; min-height: 82px; font-size: 13px; color: var(--ink3); }
-	.say { margin: 4px 0 26px; font-size: 15px; line-height: 1.65; color: var(--ink2); } .say:last-child { margin: 10px 0 0; }
+	.say { margin: 4px 0 26px; font-size: 14px; line-height: 1.6; color: var(--ink2); } .say:last-child { margin: 10px 0 0; }
 	table { width: 100%; } .in { padding-left: 1em; }
 	@media (max-width: 640px) {
 		.two { grid-template-columns: minmax(0, 1fr); gap: 16px; }

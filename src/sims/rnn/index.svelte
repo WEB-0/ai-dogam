@@ -144,7 +144,7 @@
 </Sim>
 
 <style>
-	.note { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink2); }
+	.note { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	.bar { display: block; height: 14px; min-width: 2px; background: var(--model); border-radius: 0 3px 3px 0; }
 	.one { display: contents; }
 	/* 휴대전화에서는 막대와 단추를 한 줄에 놓아 조작부를 낮춘다. 그래야 화면 아래에 붙고 답 줄도 덜 가린다 */

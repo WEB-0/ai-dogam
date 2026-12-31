@@ -1,6 +1,6 @@
 <script lang="ts">
 	/* 단계나 시간에 따라 변하는 값의 선그래프. 마우스를 올리면 그 자리의 값을 모두 읽을 수 있다. */
-	import { roughWidth, ticks, tickText } from './scale';
+	import { fold, roughWidth, ticks, tickText } from './scale';
 	import { auto, int } from './format';
 	import type { Tone } from './theme.svelte';
 
@@ -111,7 +111,7 @@
 			{#if ylabel}<text class="name" x="0" y="14">{ylabel}</text>{/if}
 			{#if hline && hname}<line class="ref" x1={L} x2={W - R} y1={sy(hline.at)} y2={sy(hline.at)} /><text class="reft" x={hname.x} y={hname.y} text-anchor={hname.anchor}>{hline.text}</text>{/if}
 			{#if vline && vname}<line class="ref" x1={sx(vline.at)} x2={sx(vline.at)} y1={T} y2={B} /><text class="reft" x={vname.x} y={vname.y} text-anchor={vname.anchor}>{vline.text}</text>{/if}
-			{#if !all.length}<text class="empty" x={(L + W - R) / 2} y={(T + B) / 2} text-anchor="middle">{empty}</text>{/if}
+			{#if !all.length}{const lines = $derived(fold(empty, W - R - L - 6, 14))}{#each lines as line, i (i)}<text class="empty" x={(L + W - R) / 2} y={(T + B) / 2 + 20 * (i - (lines.length - 1) / 2)} text-anchor="middle">{line}</text>{/each}{/if}
 			{#each series as s, i (s.name)}
 				{#if s.area && pts[i].length > 1}<path d="{path(pts[i])}L{sx(pts[i][pts[i].length - 1][0])} {B}L{sx(pts[i][0][0])} {B}Z" fill="var(--{s.tone})" opacity="0.1" />{/if}
 				<path class={['line', { dash: s.dash }]} d={path(pts[i])} stroke="var(--{s.tone})" />

@@ -235,7 +235,7 @@
 
 <style>
 	.cap { margin: 0 0 8px; font-size: 14px; line-height: 1.55; color: var(--ink2); }
-	.cap2 { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
+	.cap2 { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	.sheet { display: grid; margin-bottom: 6px; font-size: 14px; }
 	.row { display: grid; grid-template-columns: minmax(80px, 1fr) repeat(var(--n), minmax(38px, 0.42fr)); align-items: center; width: 100%; min-height: 27px; padding: 0; border: 0; background: none; text-align: left; line-height: 1.3; }
 	.head > span { font-size: 13px; color: var(--ink2); }

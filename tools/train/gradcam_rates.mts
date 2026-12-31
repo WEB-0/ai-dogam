@@ -3,7 +3,7 @@
     on    지도가 가장 짙은 화소가 그 물건의 상자 안(둘레 2화소까지)에 있는가
     dark  지도를 가장 많이 덮게 놓은 가리개로 가렸을 때의 확률
     any   같은 가리개를 아무 데나 놓았을 때의 확률
-  를 세어 src/sims/grad-cam/rates.ts 를 만든다. tests/grad-cam.test.ts 가 앞의 40장을 다시 세어 견준다.
+  를 세어 src/sims/grad-cam/rates.ts 를 만든다. tests/grad-cam.test.ts 가 앞의 6장을 다시 세어 견준다.
 
     node --experimental-transform-types tools/train/gradcam_rates.mts [첫 시드 앞자리]     다른 앞자리를 주면 파일을 쓰지 않고 재기만 한다
 */

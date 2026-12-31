@@ -198,7 +198,7 @@
 	.t { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink2); }
 	.t b { display: block; font-size: 15px; color: var(--ink); }
 	.s { margin: 14px 0 2px; font-size: 14px; font-weight: 550; }
-	.note { margin: 12px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
+	.note { margin: 12px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	@media (max-width: 640px) {
 		.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
 		.one { grid-column: 1 / -1; }

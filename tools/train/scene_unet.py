@@ -7,7 +7,9 @@
     wide         길을 모두 끊고, 그 대신 가중치를 둘 다 이은 모델보다 많게 늘렸다
 
     python tools/train/scene_unet.py <자료 폴더> <저장.pt> [--steps 3000] [--minutes 9.5]     100걸음마다 <저장.pt>.part 에 남긴다. 같은 명령을 다시 부르면 이어서 배운다
-    python tools/train/scene_unet.py <자료 폴더> <저장.pt> --export                            src/sims/unet/paths.json 으로 내보내고 시험 그림 600장으로 잰다
+    python tools/train/scene_unet.py <자료 폴더> <저장.pt> --export                            src/sims/unet/paths.json 으로 내보내고, 시험 그림 600장으로 재어 tests/unet.ref.json 에 담는다
+
+화면에 싣는 숫자(src/sims/unet/rates.ts)는 브라우저와 같은 코드로 unet_rates.mts 가 잰다. 여기서는 신경망은 PyTorch 로, 테두리까지의 거리는 SciPy 로, 채점은 scikit-learn 으로 따로 계산한다.
 """
 import argparse, json, math, os, pathlib, sys, time
 os.environ.setdefault('KMP_BLOCKTIME', '0')
@@ -69,7 +71,7 @@ def run(w, f, mid, top):
 
 
 def load(folder, split):
-    return {k: np.load(f'{folder}/{split}_{k}.npy', mmap_mode='r') for k in ('img', 'soft') if split != 'test'} or {k: np.load(f'{folder}/test_{k}.npy', mmap_mode='r') for k in ('img', 'seg')}
+    return {k: np.load(f'{folder}/{split}_{k}.npy', mmap_mode='r') for k in ('img', 'soft') if split != 'test'} or {k: np.load(f'{folder}/test_{k}.npy', mmap_mode='r') for k in ('img', 'seg', 'inst')}
 
 
 def batch(d, ix, rs):
@@ -84,18 +86,29 @@ def batch(d, ix, rs):
 
 @torch.no_grad()
 def grade(nets, d, n):
-    """96×96 화소로 늘린 답을 정답과 견준다: 종류마다의 IoU, 맞힌 화소의 비율"""
-    I, U, hit = ({k: np.zeros(s) for k in nets} for s in (2 + NC, 2 + NC, 1))
+    """96×96 화소로 늘린 답을 정답과 견준다: 종류마다의 IoU, 맞힌 점의 비율, 테두리에서 1…6화소 떨어진 점마다 틀린 비율, 절반 넘게 제 종류로 칠한 물체의 비율"""
+    from scipy.ndimage import distance_transform_cdt
+    from sklearn.metrics import confusion_matrix
+    table, off, total, first, known = {k: np.zeros((2 + NC, 2 + NC), int) for k in nets}, {k: np.zeros(6) for k in nets}, np.zeros(6), {k: [] for k in nets}, {k: [] for k in nets}
     for a in range(0, n, 25):
-        f = fixed.backbone(torch.from_numpy(np.ascontiguousarray(d['img'][a:a + 25])).permute(0, 3, 1, 2).float() / 255)
-        t = torch.from_numpy(np.ascontiguousarray(d['seg'][a:a + 25])).long()
+        f = fixed.backbone(torch.from_numpy(np.array(d['img'][a:a + 25])).permute(0, 3, 1, 2).float() / 255)
+        t = np.array(d['seg'][a:a + 25])
+        far = np.stack([np.max([distance_transform_cdt(q == c, metric='chessboard') if (q == c).any() and (q != c).any() else np.zeros_like(q, int) for c in range(2 + NC)], 0) for q in t])
+        total += [(far == e + 1).sum() for e in range(6)]
         for k, net in nets.items():
-            p = F.interpolate(torch.softmax(net(f), 1), size=(96, 96), mode='bilinear', align_corners=False).argmax(1)
-            hit[k] += float((p == t).float().mean((1, 2)).sum())
-            for c in range(2 + NC):
-                q, r = p == c, t == c
-                I[k][c] += float((q & r).sum()); U[k][c] += float((q | r).sum())
-    return {k: {'miou': round(float((I[k] / U[k]).mean()), 4), 'iou': [round(float(v), 3) for v in I[k] / U[k]], 'accuracy': round(float(hit[k][0]) / n, 4)} for k in nets}
+            p = F.interpolate(torch.softmax(net(f), 1), size=(96, 96), mode='bilinear', align_corners=False)
+            q = p.argmax(1).numpy()
+            table[k] += confusion_matrix(t.ravel(), q.ravel(), labels=range(2 + NC))
+            off[k] += [((q != t) & (far == e + 1)).sum() for e in range(6)]
+            for one, right in zip(np.array(d['inst'][a:a + 25]), q == t):  # 20점 넘게 보이는 물체마다 절반 넘게 맞았는가
+                known[k] += [bool(right[one == j].mean() > .5) for j in np.unique(one) if j and (one == j).sum() >= 20]
+            if a == 0:  # 첫 세 그림에서 아홉 점의 확률
+                first[k] = [[[round(float(v), 4) for v in p[i, :, y, x]] for y in (20, 50, 80) for x in (20, 50, 80)] for i in range(3)]
+    out = {}
+    for k, m in table.items():
+        hit = np.diag(m); by = hit / (m.sum(0) + m.sum(1) - hit)
+        out[k] = {'miou': round(float(by.mean()), 4), 'iou': [round(float(v), 4) for v in by], 'accuracy': round(float(hit.sum() / m.sum()), 5), 'edge': [round(float(v), 4) for v in off[k] / total], 'known': round(float(np.mean(known[k])), 4), 'things': len(known[k]), 'first': first[k]}
+    return out
 
 
 if __name__ == '__main__':
@@ -112,10 +125,14 @@ if __name__ == '__main__':
         small = {k: unpacked(__import__('export_weights').pack(flat[k])) for k in names}
         save({f'{k}{n}': v for k in ('top', 'mid') for n, v in flat[k].items()}, ROOT / 'src/sims/unet/paths.json')
         test = load(a.data, 'test')
-        looks = {**{k: (lambda f, k=k: run(small[k], f, *PLAN[k][:2])) for k in names}, 'u (이미 있던 것)': fixed.unet, 'n (이미 있던 것)': fixed.noskip}
         size = {k: sum(int(np.prod(v.shape)) for n, v in flat[k].items() if not n.endswith('.s')) for k in names}
-        for k, v in grade(looks, test, 600).items():
-            print(k, size.get(k, ''), json.dumps(v), flush=True)
+        blank = lambda f: [torch.zeros_like(f[0]), torch.zeros_like(f[1]), f[2]]  # 다 배운 모델에서 건너오는 값만 0 으로
+        looks = {**{k: (lambda f, k=k: run(small[k], f, *PLAN[k][:2])) for k in ('top', 'mid', 'wide')}, 'both': fixed.unet, 'none': fixed.noskip, 'raw': lambda f: fixed.unet(blank(f)), 'both2': lambda f: run(small['both'], f, True, True), 'none2': lambda f: run(small['none'], f, False, False)}
+        rows = grade(looks, test, 600)
+        for k, v in rows.items():
+            if k in size and k not in ('both', 'none'): v['weights'] = size[k]
+            print(k, json.dumps({q: w for q, w in v.items() if q != 'first'}), flush=True)
+        (ROOT / 'tests/unet.ref.json').write_text(json.dumps({'pictures': 600, 'note': 'tools/train/scene_unet.py --export 가 PyTorch, SciPy, scikit-learn 으로 잰 값. both2 와 none2 는 이미 있던 두 모델과 같은 짜임을 같은 방법으로 다시 배운 것', 'models': rows}, ensure_ascii=False))
         sys.exit()
     opt, step, ema, log = torch.optim.AdamW(net.parameters(), 3e-3, betas=(.9, .99), weight_decay=.02), 0, None, {}
     if os.path.exists(half):

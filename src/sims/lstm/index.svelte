@@ -192,4 +192,5 @@
 	@media (max-width: 700px) {
 		.long { display: none; }
 	}
+	@media (max-width: 345px) { .sums .num { white-space: normal; } }
 </style>

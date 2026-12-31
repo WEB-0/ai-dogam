@@ -265,7 +265,7 @@
 	.reach svg { flex: none; }
 	.reach rect { fill: var(--model); stroke: var(--rule2); stroke-width: 0.8; }
 	.swap { padding: 4px 0; margin: -4px 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--hand-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-	.note { font-size: 14px; color: var(--ink2); margin: 8px 0 0; }
+	.note { font-size: 14px; color: var(--ink2); margin: 8px 0 0; line-height: 1.6; }
 	@container (min-width: 640px) {
 		.all { grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); grid-template-areas: 'main other' 'strip strip'; }
 		.main .fit { max-width: 398px; }

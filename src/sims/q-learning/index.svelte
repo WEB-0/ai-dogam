@@ -271,5 +271,5 @@
 	.count p { margin: 0 0 4px; font-size: 14px; color: var(--ink2); }
 	/* 숫자를 넣은 식이 길어져도 휴대전화에서 쪽 전체가 넓어지지 않고 식만 옆으로 밀리게 */
 	.fit { contain: inline-size; }
-	@media (min-width: 680px) { .both { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); } }
+	@media (min-width: 680px) { .both { grid-template-columns: minmax(0, 560px) minmax(206px, 1fr); } }
 </style>

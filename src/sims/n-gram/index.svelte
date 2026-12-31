@@ -285,7 +285,7 @@
 	.story .old { background: var(--k-old); color: var(--ink); }
 	.story .here { position: relative; z-index: 1; background: var(--hand-wash); box-shadow: 0 0 0 2px var(--hand); color: var(--ink); }
 	.nb { white-space: nowrap; }
-	.more { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
+	.more { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	@media (max-width: 640px) {
 		.text { --rows: 4; }
 		.board { min-height: 720px; }

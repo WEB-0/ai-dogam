@@ -1,12 +1,13 @@
 """122번 Grad-CAM 의 시험 기준값을 만든다 → tests/grad-cam.ref.json
     node --experimental-transform-types tools/train/gradcam_data.mts <자료 폴더>
     python tools/train/gradcam_ref.py <자료 폴더> <captum 패키지를 푼 폴더>
-브라우저 코드와 나누어 쓰는 것은 가중치 파일과 그림의 화소뿐이다.
+captum 0.9.0 과 tqdm 의 wheel 을 한 폴더에 풀어 두면 된다(설치하지 않아도 된다). 브라우저 코드와 나누어 쓰는 것은 가중치 파일과 그림의 화소뿐이다.
   1. 점수, 특징마다의 무게, 12×12 지도: PyTorch 의 자동 미분
   2. 같은 지도: Captum 0.9.0 의 LayerGradCam (바깥에서 만든 Grad-CAM)
   3. 그림에 맞추어 늘린 지도: torch 의 interpolate. 칸의 가운데가 그림의 8j 번째 화소에 오게 89화소로 늘리고 끝을 이어 붙인다
 """
 import json, pathlib, sys
+from unittest.mock import MagicMock
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -17,6 +18,9 @@ sys.path.append(sys.argv[2])
 from export_weights import unpacked
 from scene_export import join
 from scene_net import Flat
+# captum 은 결과를 그릴 때만 matplotlib 을 부른다. 여기서는 그리지 않으므로 없어도 되게 빈 것으로 채운다
+for name in ('matplotlib', *('matplotlib.' + n for n in ('axes', 'axes_grid1', 'cm', 'collections', 'colors', 'figure', 'image', 'patches', 'pyplot', 'ticker', 'transforms')), 'mpl_toolkits', 'mpl_toolkits.axes_grid1'):
+    sys.modules.setdefault(name, MagicMock())
 from captum.attr import LayerGradCam
 
 torch.set_num_threads(1)
@@ -43,7 +47,7 @@ class Whole(torch.nn.Module):
         return net.L('g2', x.mean((2, 3), keepdim=True))[..., 0, 0]
 
 
-whole, cam = Whole(), None
+whole = Whole()
 cam = LayerGradCam(whole, whole.last)
 out = {}
 for name in ('basket', 'soccer', 'bag'):

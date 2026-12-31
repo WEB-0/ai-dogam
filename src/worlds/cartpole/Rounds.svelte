@@ -5,6 +5,7 @@
 	   lead 는 주황 점을 붙이고 맨 위에 그릴 줄의 번호. 고르는 무리가 바뀌어도 범례의 차례를 그대로 두고 싶을 때 쓴다
 	   aspect 는 가로 ÷ 세로. 반쪽 자리에 놓을 때는 1.2쯤으로 낮추고 height 로 높이를 맞춘다 */
 	import { Handle, Plot, alpha, fmt, type Scale, type Tone } from '#kit';
+	import { fold } from '#kit/scale.ts';
 	import { recent, type Lesson } from './tape.svelte';
 	import { mine } from './ride.svelte';
 	interface Line { name: string; tone: Tone; out: readonly number[]; mark?: boolean; dash?: boolean; crowd?: readonly (readonly number[])[] }
@@ -47,7 +48,7 @@
 			{#if main.length}
 				<path class="cur" d="M{s.x(n)} {s.t}V{s.b}" />
 				<Handle {s} x={n} y={Math.min(long, recent(main, Math.min(n, main.length)))} axis="x" r={8} label="보고 있는 판" onmove={(p) => lesson.seek(p.x)} />
-			{:else}<text class="none" x={(s.l + s.r) / 2} y={(s.t + s.b) / 2} text-anchor="middle">{empty}</text>{/if}
+			{:else}{const words = $derived(fold(empty, s.r - s.l - 6, 14))}{#each words as line, i (i)}<text class="none" x={(s.l + s.r) / 2} y={(s.t + s.b) / 2 + 20 * (i - (words.length - 1) / 2)} text-anchor="middle">{line}</text>{/each}{/if}
 		{/snippet}
 	</Plot>
 </div>

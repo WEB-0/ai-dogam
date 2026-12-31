@@ -243,7 +243,7 @@
 	.cut { fill: none; stroke: var(--ink3); stroke-width: 2; } .soft { fill: none; stroke: var(--model); stroke-width: 2.5; stroke-linejoin: round; }
 	.keep { white-space: nowrap; }
 	.cap { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink3); }
-	.survey { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--ink2); }
+	.survey { margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	@media (max-width: 760px) {
 		.four { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'words' 'speed' 'fans' 'rules'; gap: 34px 0; }
 		.fans { max-width: 300px; margin: -18px auto 0; width: 100%; } .rules { margin-top: -16px; }

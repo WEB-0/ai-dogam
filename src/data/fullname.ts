@@ -73,7 +73,7 @@ export const FULL: Record<number, readonly [string, string]> = {
 	68: ['다층 퍼셉트론', 'Multilayer Perceptron (MLP)'],
 	69: ['', 'Gradient Descent'],
 	70: ['', 'Backpropagation'],
-	71: ['', 'Hopfield Network'],
+	71: ['홉필드 네트워크', 'Hopfield Network'],
 	72: ['', 'Optimizer, Momentum, RMSProp, Adam'],
 	73: ['', 'Weight Initialization, Xavier, He'],
 	74: ['', 'Dropout'],

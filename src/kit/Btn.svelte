@@ -15,4 +15,5 @@
 	:global([data-theme='dark']) .main { color: #17181a; }
 	.main:hover:not(:disabled) { border-color: var(--hand-ink); filter: brightness(1.08); }
 	.main:disabled { background: var(--paper2); color: var(--ink3); border-color: var(--rule); }
+	@media (min-width: 1040px) { button { padding: 6px 13px; } }
 </style>

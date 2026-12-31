@@ -21,14 +21,15 @@ export function auto(v: number): string {
 
 const DIGIT = [true, true, false, true, false, false, true, true, true, false]; // 영 일 이 삼 사 오 육 칠 팔 구
 const LETTER = 'LMNRlmn';
-/** 끝 글자만으로는 알 수 없는, 받침으로 읽는 영문 끝 (넷, 벡, 프롭, 클립, 유맵, 업, 스톱) */
-const CLOSED = /(net|vec|prop|clip|umap|up|stop)$/i;
+/** 끝 글자만으로는 알 수 없는, 받침으로 읽는 영문 끝 (넷, 벡, 스톱·스텝·맵처럼 짧은 홀소리 + p, 슬립, 그룹) */
+const CLOSED = /(net|vec|(^|[^aeiou])[aeiou]p|eep|roup)$/i;
 function tail(word: string): { has: boolean; rieul: boolean } {
 	const s = word.replace(/[)\]'"’”%\s]+$/g, '');
 	const ch = s[s.length - 1] ?? '';
 	const code = ch.charCodeAt(0);
 	if (word.trim().endsWith('%')) return { has: false, rieul: false }; // 퍼센트
 	if (code >= 0xac00 && code <= 0xd7a3) { const j = (code - 0xac00) % 28; return { has: j > 0, rieul: j === 8 }; }
+	if (code >= 0x3131 && code <= 0x3163) return { has: code <= 0x314e, rieul: ch === 'ㄹ' }; // 낱자: 기역, 니은 … / 아, 야 …
 	if (ch >= '0' && ch <= '9') { const d = Number(ch); return { has: DIGIT[d], rieul: d === 1 || d === 7 || d === 8 }; }
 	return { has: LETTER.includes(ch) || CLOSED.test(s), rieul: ch === 'L' || ch === 'l' || ch === 'R' };
 }

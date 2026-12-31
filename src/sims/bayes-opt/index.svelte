@@ -169,7 +169,7 @@
 		<Formula html={tex`\model{\live{m}{56.8}}+\hand{\live{k}{2.0}}\times\live{s}{17.3}=\live{w}{91.4}`} live={{ m: fmt(mind.mean[at], 1), k: fmt(bold, 1), s: fmt(sd(mind, at), 1), w: fmt(worth(mind, at, bold), 1) }} say="예측한 점수 더하기 카파 곱하기 모르는 폭">
 			{x}도의 값입니다. {own === null || own === advice ? (done ? '한 번 더 구울 수 있다면 여기를 굽습니다.' : '아직 안 구운 온도 가운데 가장 높습니다.') : `가장 높은 자리는 ${advice}도이고 ${fmt(worth(mind, AT.indexOf(advice), bold), 1)}입니다.`}
 		</Formula>
-		<Formula html={tex`\live{a}{50.0}+\live{g}{0.88}\times(\live{y}{54}-\live{b}{50.0})=\live{r}{54.1}`} live={{ a: fmt(past.mean[by], 1), g: fmt(pull(past, was, by), 2), y: last.y, b: fmt(past.mean[was], 1), r: fmt(mind.mean[by], 1) }} say="앞의 예측에, 빗나간 만큼의 일부를 더하면 새 예측">
+		<Formula html={tex`\live{a}{50.0}+\live{g}{0.880}\times(\live{y}{54}-\live{b}{50.0})=\live{r}{54.1}`} live={{ a: fmt(past.mean[by], 1), g: fmt(pull(past, was, by), 3), y: last.y, b: fmt(past.mean[was], 1), r: fmt(mind.mean[by], 1) }} say="앞의 예측에, 빗나간 만큼의 일부를 더하면 새 예측">
 			{last.x}도를 굽고 나서 5도 옆 {near}도의 예측을 고치는 계산입니다. 괄호 안은 {last.x}도에서 예측이 빗나간 만큼이고, 앞의 수는 두 온도의 맛이 얼마나 함께 움직이는지입니다. 멀수록 0에 가까워집니다.
 		</Formula>
 	{/snippet}

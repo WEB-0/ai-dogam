@@ -26,5 +26,7 @@
 	.go:disabled { background: var(--paper2); color: var(--ink3); border-color: var(--rule); }
 	/* 화면 너비가 320px인 휴대전화에서도 단추 셋이 한 줄에 놓이게 */
 	@media (max-width: 359px) { button { padding: 0 12px; } }
+	/* 작은 노트북에서 조작부가 되도록 한 줄에 들게 */
+	@media (min-width: 1040px) { button { padding: 0 13px; } .go { min-width: 96px; } }
 	svg { fill: currentColor; }
 </style>

@@ -83,4 +83,5 @@
 	.now { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
 	.now.down { fill: var(--err); }
 	p { display: flex; justify-content: space-between; gap: 4px; margin: 3px 0 0; font-size: 12px; line-height: 1.35; color: var(--ink2); white-space: nowrap; }
+	@media (max-width: 345px) { p { font-size: 11.5px; } p span:nth-child(2) { display: none; } }
 </style>

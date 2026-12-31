@@ -226,6 +226,6 @@
 	.line { min-width: 0; }
 	.way .cap { margin-bottom: 0; }
 	.title { margin: 0 0 10px; font-size: 16px; font-weight: 600; line-height: 1.5; }
-	.say { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
+	.say { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	@media (max-width: 640px) { .way { grid-template-columns: 108px minmax(0, 1fr); gap: 8px; } }
 </style>

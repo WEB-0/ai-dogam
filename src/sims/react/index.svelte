@@ -217,7 +217,7 @@
 	.table button[aria-pressed='true'] { box-shadow: inset 3px 0 0 var(--hand); font-weight: 600; }
 	.table b { text-align: right; font-weight: 600; }
 	.blank { grid-column: 2 / -1; text-align: right; font-weight: 400; color: var(--ink3); }
-	.gcap { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--ink2); }
+	.gcap { margin: 0 0 8px; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 	.gcap.under { margin-top: 10px; }
 	@media (max-width: 640px) {
 		.q { font-size: 18px; line-height: 1.7; }

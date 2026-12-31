@@ -40,3 +40,10 @@ export function roughWidth(text: string, px = 13): number {
 	for (const ch of text) w += /[가-힣]/.test(ch) ? 0.9 : /[\s.,:·°]/.test(ch) ? 0.3 : 0.62;
 	return w * px;
 }
+/** 폭에 넘치는 짧은 글을 가운데에 가장 가까운 빈칸에서 두 줄로 나눈다 */
+export function fold(text: string, width: number, px = 13): string[] {
+	const words = text.split(' ');
+	if (roughWidth(text, px) <= width || words.length < 2) return [text];
+	const cut = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]), gap = (l: string[]) => Math.abs(roughWidth(l[0], px) - roughWidth(l[1], px));
+	return cut.reduce((a, b) => (gap(b) < gap(a) ? b : a));
+}
